@@ -5,185 +5,322 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#102b46">
+<meta name="description" content="NyayaAI - AI-powered legal case file and moot court memorial generator">
 <title>NyayaAI - Legal Assistant</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#182638}
 header{background:#102b46;color:white;padding:20px}
 header h1{margin:0;font-size:25px}
 header p{margin:6px 0 0;color:#c6d5e4;font-size:13px}
-main{max-width:850px;margin:auto;padding:16px}
+main{max-width:900px;margin:auto;padding:16px}
 .card{background:white;border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 15px #102b4610}
 h2{font-size:19px;margin:0 0 12px}
 textarea{width:100%;min-height:190px;padding:14px;border:1px solid #ccd6e1;border-radius:10px;font-size:15px;resize:vertical;line-height:1.5}
 button{border:0;border-radius:9px;padding:13px 16px;font-weight:bold;font-size:14px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 .primary{background:#173e63;color:white;width:100%;margin-top:12px}
 .secondary{background:#e8eef5;color:#173e63}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .actions button{flex:1}
-#status{font-size:13px;color:#526477;margin-top:10px}
+#status{font-size:13px;color:#526477;margin-top:10px;white-space:pre-wrap}
 #output{display:none}
 .section{border:1px solid #dce4ed;border-radius:10px;margin:12px 0;overflow:hidden}
 .section h3{background:#edf2f7;padding:12px;margin:0;font-size:15px}
-.editor{padding:13px;min-height:90px;outline:none;line-height:1.6;white-space:pre-wrap}
+.editor{padding:13px;min-height:100px;outline:none;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.editor:focus{background:#fbfdff;outline:2px solid #9bb8d4}
 .small{font-size:12px;color:#718096;line-height:1.5}
-input{width:100%;padding:12px;border:1px solid #ccd6e1;border-radius:8px}
 footer{text-align:center;padding:20px;color:#758397;font-size:12px}
+@media(max-width:500px){
+ main{padding:10px}
+ .card{padding:14px}
+ .actions button{min-width:100%}
+}
 @media print{
-header,.input-area,.actions,.no-print,footer{display:none!important}
-body{background:white}
-main{max-width:none;padding:0}
-.card{box-shadow:none;padding:0}
-#output{display:block!important}
-.section{break-inside:avoid}
+ header,.input-area,.actions,.no-print,footer{display:none!important}
+ body{background:white}
+ main{max-width:none;padding:0}
+ .card{box-shadow:none;padding:0}
+ #output{display:block!important}
+ .section{break-inside:avoid}
+ .editor{padding:10px}
 }
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>⚖️ NyayaAI</h1>
 <p>AI-Powered Legal Case File & Moot Court Memorial Generator</p>
 </header>
 
 <main>
+
 <div class="card input-area">
 <h2>Create Your Legal Case File</h2>
-<p class="small">Paste your case facts below. NyayaAI will analyse the case and identify the parties, legal issues and appropriate documents.</p>
+
+<p class="small">
+Paste your raw case facts below. NyayaAI will analyse the facts,
+identify the parties, legal issues, applicable laws and appropriate
+legal document structure automatically.
+</p>
 
 <textarea id="facts" placeholder="Paste your complete case facts here..."></textarea>
 
-<button class="primary" onclick="generateCase()">✨ Generate Complete Case File</button>
+<button class="primary" id="generateButton" onclick="generateCase()">
+✨ Generate Complete Case File
+</button>
+
 <div id="status"></div>
-<p class="small">Do not enter confidential client information unless you have appropriate consent and secure data protection.</p>
+
+<p class="small">
+Do not enter confidential client information unless you have
+appropriate consent and secure data protection.
+</p>
 </div>
 
 <div id="output" class="card">
+
 <div class="actions no-print">
 <button class="secondary" onclick="saveDraft()">Save Draft</button>
 <button class="secondary" onclick="window.print()">Download PDF</button>
+<button class="secondary" onclick="copyDocument()">Copy Document</button>
 <button class="secondary" onclick="newCase()">New Case</button>
 </div>
-<h2 id="documentTitle">Generated Legal Memorial</h2>
-<p class="small">All sections below are editable. Review legal authorities and facts before use.</p>
+
+<h2 id="documentTitle">Generated Legal Case File</h2>
+
+<p class="small">
+All sections are editable. Review facts, laws, authorities and
+citations before using any generated document.
+</p>
+
 <div id="sections"></div>
 </div>
+
 </main>
 
-<footer>NyayaAI • Legal research and drafting assistant</footer>
+<footer>NyayaAI • Legal Research and Drafting Assistant</footer>
 
 <script>
-const sectionNames = [
-"Cover Page",
-"Table of Contents",
-"List of Abbreviations",
-"Index of Authorities",
-"Books and Commentaries",
-"Websites and Online Sources",
-"Statement of Jurisdiction",
-"Statement of Facts",
-"Chronology of Events",
-"Statement of Issues",
-"Summary of Arguments",
-"Arguments Advanced",
-"Prayer",
-"Evidence and Documents Index",
-"Annexures and Supporting Documents",
-"Missing Information and Review Checklist"
-];
 
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- })[c]);
-}
+// YOUR CLOUDFLARE WORKER URL
+const API_URL =
+"https://mute-glade-dd87nyayaai-api.ravinder7018686.workers.dev/";
 
 function showSections(data){
+
  const root=document.getElementById("sections");
  root.innerHTML="";
+
  document.getElementById("documentTitle").textContent =
  data.title || "Generated Legal Case File";
 
- (data.sections || []).forEach((item,i)=>{
-  const box=document.createElement("div");
-  box.className="section";
-  const heading=document.createElement("h3");
-  heading.textContent=(i+1)+". "+item.title;
-  const editor=document.createElement("div");
-  editor.className="editor";
-  editor.contentEditable="true";
-  editor.spellcheck=true;
-  editor.textContent=item.content || "";
-  box.append(heading,editor);
-  root.appendChild(box);
+ let sections = data.sections || [];
+
+ // If backend returns plain text, split it into editable sections.
+ if(!sections.length && data.text){
+
+   const lines=data.text.split("\n");
+   let currentTitle="Complete Legal Case File";
+   let currentContent="";
+   sections=[];
+
+   const headingPattern=/^(#{1,3}\s+.+|\d+[\.\)]\s+.+)$/;
+
+   lines.forEach(line=>{
+
+     if(headingPattern.test(line.trim())){
+
+       if(currentContent.trim()){
+         sections.push({
+           title:currentTitle,
+           content:currentContent.trim()
+         });
+       }
+
+       currentTitle=line.trim().replace(/^#{1,3}\s*/,"");
+       currentContent="";
+
+     }else{
+       currentContent+=line+"\n";
+     }
+
+   });
+
+   if(currentContent.trim()){
+     sections.push({
+       title:currentTitle,
+       content:currentContent.trim()
+     });
+   }
+
+   if(!sections.length){
+     sections=[{
+       title:"Complete Legal Case File",
+       content:data.text
+     }];
+   }
+ }
+
+ sections.forEach((item,i)=>{
+
+   const box=document.createElement("div");
+   box.className="section";
+
+   const heading=document.createElement("h3");
+   heading.textContent=(i+1)+". "+item.title;
+
+   const editor=document.createElement("div");
+   editor.className="editor";
+   editor.contentEditable="true";
+   editor.spellcheck=true;
+   editor.textContent=item.content || "";
+
+   box.append(heading,editor);
+   root.appendChild(box);
+
  });
+
  document.getElementById("output").style.display="block";
- document.getElementById("output").scrollIntoView({behavior:"smooth"});
+ document.getElementById("output").scrollIntoView({
+   behavior:"smooth"
+ });
 }
 
 async function generateCase(){
+
  const facts=document.getElementById("facts").value.trim();
  const status=document.getElementById("status");
- if(!facts){alert("Please paste your case facts first.");return;}
+ const button=document.getElementById("generateButton");
 
- status.textContent="Analysing your case...";
- const button=document.querySelector(".primary");
+ if(!facts){
+   alert("Please paste your case facts first.");
+   return;
+ }
+
+ if(facts.length<30){
+   alert("Please provide more detailed case facts.");
+   return;
+ }
+
+ status.textContent="Analysing your case with NyayaAI...";
  button.disabled=true;
 
  try{
-  // Replace this URL after setting up your secure AI backend.
-  const API_URL="";
-  if(!API_URL) throw new Error("AI backend is not connected yet. Please configure your secure backend API URL.");
 
-  const response=await fetch(API_URL,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({facts:facts})
-  });
-  if(!response.ok) throw new Error("AI service error: "+response.status);
-  const data=await response.json();
-  if(!Array.isArray(data.sections)) throw new Error("Invalid response from AI service.");
-  showSections(data);
-  status.textContent="Case file generated. Review all details.";
+   const response=await fetch(API_URL,{
+     method:"POST",
+     headers:{
+       "Content-Type":"application/json"
+     },
+     body:JSON.stringify({
+       facts:facts
+     })
+   });
+
+   const data=await response.json();
+
+   if(!response.ok){
+     throw new Error(data.error || "AI service error: "+response.status);
+   }
+
+   if(!data.text && !Array.isArray(data.sections)){
+     throw new Error("Invalid response from AI backend.");
+   }
+
+   showSections(data);
+
+   status.textContent="Case file generated successfully. Please review all details.";
+
  }catch(error){
-  status.textContent=error.message;
+
+   status.textContent=
+   "Generation failed: "+error.message+
+   "\nPlease check your internet connection or backend configuration.";
+
  }finally{
-  button.disabled=false;
+
+   button.disabled=false;
+
  }
+
+}
+
+function getDraftData(){
+
+ const editors=[...document.querySelectorAll(".section")];
+
+ return {
+   title:document.getElementById("documentTitle").textContent,
+   facts:document.getElementById("facts").value,
+   sections:editors.map(box=>({
+     title:box.querySelector("h3").textContent.replace(/^\d+\.\s*/,""),
+     content:box.querySelector(".editor").innerText
+   }))
+ };
+
 }
 
 function saveDraft(){
- const editors=[...document.querySelectorAll(".section")];
- const data={
-  title:document.getElementById("documentTitle").textContent,
-  facts:document.getElementById("facts").value,
-  sections:editors.map(box=>({
-   title:box.querySelector("h3").textContent.replace(/^\d+\.\s*/,""),
-   content:box.querySelector(".editor").innerText
-  }))
- };
+
+ const data=getDraftData();
+
  localStorage.setItem("nyayaAI_draft",JSON.stringify(data));
+
  alert("Draft saved on this device.");
+
+}
+
+async function copyDocument(){
+
+ const data=getDraftData();
+
+ const text=data.title+"\n\n"+
+ data.sections.map(s=>s.title+"\n\n"+s.content).join("\n\n");
+
+ try{
+   await navigator.clipboard.writeText(text);
+   alert("Document copied.");
+ }catch(e){
+   alert("Copy is unavailable in this browser. You can use Download PDF.");
+ }
+
 }
 
 function newCase(){
- if(!confirm("Start a new case? Save your current draft first."))return;
+
+ if(!confirm("Start a new case? Save your current draft first.")){
+   return;
+ }
+
  document.getElementById("facts").value="";
  document.getElementById("sections").innerHTML="";
  document.getElementById("output").style.display="none";
  document.getElementById("status").textContent="";
+
 }
 
 window.addEventListener("load",()=>{
+
  const saved=localStorage.getItem("nyayaAI_draft");
+
  if(saved){
-  try{
-   const data=JSON.parse(saved);
-   document.getElementById("facts").value=data.facts || "";
-   showSections(data);
-  }catch(e){}
+
+   try{
+     const data=JSON.parse(saved);
+     document.getElementById("facts").value=data.facts || "";
+     showSections(data);
+   }catch(e){
+     console.error("Draft could not be loaded.");
+   }
+
  }
+
 });
+
 </script>
 </body>
-  </html>
-  
+</html>

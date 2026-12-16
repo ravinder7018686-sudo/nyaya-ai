@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b46">
+<title>NyayaAI - Legal Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#182638}
+header{background:#102b46;color:white;padding:20px}
+header h1{margin:0;font-size:25px}
+header p{margin:6px 0 0;color:#c6d5e4;font-size:13px}
+main{max-width:850px;margin:auto;padding:16px}
+.card{background:white;border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 15px #102b4610}
+h2{font-size:19px;margin:0 0 12px}
+textarea{width:100%;min-height:190px;padding:14px;border:1px solid #ccd6e1;border-radius:10px;font-size:15px;resize:vertical;line-height:1.5}
+button{border:0;border-radius:9px;padding:13px 16px;font-weight:bold;font-size:14px;cursor:pointer}
+.primary{background:#173e63;color:white;width:100%;margin-top:12px}
+.secondary{background:#e8eef5;color:#173e63}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.actions button{flex:1}
+#status{font-size:13px;color:#526477;margin-top:10px}
+#output{display:none}
+.section{border:1px solid #dce4ed;border-radius:10px;margin:12px 0;overflow:hidden}
+.section h3{background:#edf2f7;padding:12px;margin:0;font-size:15px}
+.editor{padding:13px;min-height:90px;outline:none;line-height:1.6;white-space:pre-wrap}
+.small{font-size:12px;color:#718096;line-height:1.5}
+input{width:100%;padding:12px;border:1px solid #ccd6e1;border-radius:8px}
+footer{text-align:center;padding:20px;color:#758397;font-size:12px}
+@media print{
+header,.input-area,.actions,.no-print,footer{display:none!important}
+body{background:white}
+main{max-width:none;padding:0}
+.card{box-shadow:none;padding:0}
+#output{display:block!important}
+.section{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>⚖️ NyayaAI</h1>
+<p>AI-Powered Legal Case File & Moot Court Memorial Generator</p>
+</header>
+
+<main>
+<div class="card input-area">
+<h2>Create Your Legal Case File</h2>
+<p class="small">Paste your case facts below. NyayaAI will analyse the case and identify the parties, legal issues and appropriate documents.</p>
+
+<textarea id="facts" placeholder="Paste your complete case facts here..."></textarea>
+
+<button class="primary" onclick="generateCase()">✨ Generate Complete Case File</button>
+<div id="status"></div>
+<p class="small">Do not enter confidential client information unless you have appropriate consent and secure data protection.</p>
+</div>
+
+<div id="output" class="card">
+<div class="actions no-print">
+<button class="secondary" onclick="saveDraft()">Save Draft</button>
+<button class="secondary" onclick="window.print()">Download PDF</button>
+<button class="secondary" onclick="newCase()">New Case</button>
+</div>
+<h2 id="documentTitle">Generated Legal Memorial</h2>
+<p class="small">All sections below are editable. Review legal authorities and facts before use.</p>
+<div id="sections"></div>
+</div>
+</main>
+
+<footer>NyayaAI • Legal research and drafting assistant</footer>
+
+<script>
+const sectionNames = [
+"Cover Page",
+"Table of Contents",
+"List of Abbreviations",
+"Index of Authorities",
+"Books and Commentaries",
+"Websites and Online Sources",
+"Statement of Jurisdiction",
+"Statement of Facts",
+"Chronology of Events",
+"Statement of Issues",
+"Summary of Arguments",
+"Arguments Advanced",
+"Prayer",
+"Evidence and Documents Index",
+"Annexures and Supporting Documents",
+"Missing Information and Review Checklist"
+];
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function showSections(data){
+ const root=document.getElementById("sections");
+ root.innerHTML="";
+ document.getElementById("documentTitle").textContent =
+ data.title || "Generated Legal Case File";
+
+ (data.sections || []).forEach((item,i)=>{
+  const box=document.createElement("div");
+  box.className="section";
+  const heading=document.createElement("h3");
+  heading.textContent=(i+1)+". "+item.title;
+  const editor=document.createElement("div");
+  editor.className="editor";
+  editor.contentEditable="true";
+  editor.spellcheck=true;
+  editor.textContent=item.content || "";
+  box.append(heading,editor);
+  root.appendChild(box);
+ });
+ document.getElementById("output").style.display="block";
+ document.getElementById("output").scrollIntoView({behavior:"smooth"});
+}
+
+async function generateCase(){
+ const facts=document.getElementById("facts").value.trim();
+ const status=document.getElementById("status");
+ if(!facts){alert("Please paste your case facts first.");return;}
+
+ status.textContent="Analysing your case...";
+ const button=document.querySelector(".primary");
+ button.disabled=true;
+
+ try{
+  // Replace this URL after setting up your secure AI backend.
+  const API_URL="";
+  if(!API_URL) throw new Error("AI backend is not connected yet. Please configure your secure backend API URL.");
+
+  const response=await fetch(API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({facts:facts})
+  });
+  if(!response.ok) throw new Error("AI service error: "+response.status);
+  const data=await response.json();
+  if(!Array.isArray(data.sections)) throw new Error("Invalid response from AI service.");
+  showSections(data);
+  status.textContent="Case file generated. Review all details.";
+ }catch(error){
+  status.textContent=error.message;
+ }finally{
+  button.disabled=false;
+ }
+}
+
+function saveDraft(){
+ const editors=[...document.querySelectorAll(".section")];
+ const data={
+  title:document.getElementById("documentTitle").textContent,
+  facts:document.getElementById("facts").value,
+  sections:editors.map(box=>({
+   title:box.querySelector("h3").textContent.replace(/^\d+\.\s*/,""),
+   content:box.querySelector(".editor").innerText
+  }))
+ };
+ localStorage.setItem("nyayaAI_draft",JSON.stringify(data));
+ alert("Draft saved on this device.");
+}
+
+function newCase(){
+ if(!confirm("Start a new case? Save your current draft first."))return;
+ document.getElementById("facts").value="";
+ document.getElementById("sections").innerHTML="";
+ document.getElementById("output").style.display="none";
+ document.getElementById("status").textContent="";
+}
+
+window.addEventListener("load",()=>{
+ const saved=localStorage.getItem("nyayaAI_draft");
+ if(saved){
+  try{
+   const data=JSON.parse(saved);
+   document.getElementById("facts").value=data.facts || "";
+   showSections(data);
+  }catch(e){}
+ }
+});
+</script>
+</body>
+  </html>
+  

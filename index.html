@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -840,4 +841,75 @@ root.appendChild(box);
 }
 
 function restoreDraft(id){
-const
+const drafts=JSON.parse(localStorage.getItem("nyayaAI_drafts")||"[]");
+const draft=drafts.find(item=>item.id===id);
+
+if(!draft)return;
+
+currentDocument=draft;
+
+document.getElementById("facts").value=draft.facts||"";
+document.getElementById("mode").value=draft.mode||"case_analysis";
+document.getElementById("documentType").value=draft.documentType||"";
+document.getElementById("side").value=draft.side||"";
+document.getElementById("language").value=draft.language||"English";
+
+showPage("workspace");
+showSections(draft);
+setStatus("Saved draft restored.");
+}
+
+function deleteDraft(id){
+if(!confirm("Delete this saved draft?"))return;
+
+const drafts=JSON.parse(localStorage.getItem("nyayaAI_drafts")||"[]");
+localStorage.setItem(
+"nyayaAI_drafts",
+JSON.stringify(drafts.filter(item=>item.id!==id))
+);
+
+renderSaved();
+}
+
+async function copyDocument(){
+const data=getCurrentData();
+
+if(!data){
+alert("Generate a document first.");
+return;
+}
+
+const text=data.title+"\n\n"+
+data.sections.map(section=>
+section.title+"\n\n"+section.content
+).join("\n\n");
+
+try{
+await navigator.clipboard.writeText(text);
+alert("Document copied.");
+}catch{
+alert("Copy unavailable. Use browser copy or Download PDF.");
+}
+}
+
+function newCase(){
+if(!confirm("Start a new case? Save your current draft first."))return;
+
+currentDocument=null;
+
+document.getElementById("facts").value="";
+document.getElementById("documentType").value="";
+document.getElementById("side").value="";
+document.getElementById("sections").innerHTML="";
+document.getElementById("researchResults").innerHTML="";
+document.getElementById("missingResults").innerHTML="";
+document.getElementById("warningsResults").innerHTML="";
+document.getElementById("output").classList.add("hidden");
+
+setStatus("");
+window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+
+</body>
+</html>

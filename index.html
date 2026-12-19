@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,1388 +7,426 @@
 <meta name="description" content="NyayaAI - AI Legal Research, Case Analysis, Moot Court and Drafting Platform">
 <title>NyayaAI | Legal AI Platform</title>
 
+<!-- Genuine DOCX export library. Internet is required when exporting DOCX. -->
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+
 <style>
 *{box-sizing:border-box}
-
-:root{
---navy:#102b46;
---blue:#17466f;
---light:#f2f5f9;
---border:#dce4ed;
---text:#192b3d;
---muted:#718096;
-}
-
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:var(--light);
-color:var(--text);
-}
-
-header{
-background:var(--navy);
-color:white;
-padding:17px 20px;
-}
-
-.header-inner{
-max-width:1100px;
-margin:auto;
-display:flex;
-align-items:center;
-justify-content:space-between;
-gap:10px;
-}
-
+:root{--navy:#102b46;--blue:#17466f;--light:#f2f5f9;--border:#dce4ed;--text:#192b3d;--muted:#718096}
+body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:var(--text)}
+header{background:var(--navy);color:white;padding:17px 20px}
+.header-inner{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{font-size:24px;font-weight:bold}
-
-.brand small{
-display:block;
-font-size:11px;
-font-weight:normal;
-color:#c5d6e7;
-margin-top:4px;
-}
-
-.version{
-font-size:11px;
-background:#ffffff20;
-padding:7px 10px;
-border-radius:20px;
-}
-
-nav{
-background:white;
-border-bottom:1px solid var(--border);
-position:sticky;
-top:0;
-z-index:5;
-}
-
-.nav-inner{
-max-width:1100px;
-margin:auto;
-display:flex;
-gap:5px;
-overflow-x:auto;
-padding:8px 12px;
-}
-
-.nav-btn{
-background:transparent;
-color:#42556a;
-white-space:nowrap;
-padding:10px 13px;
-font-size:13px;
-}
-
-.nav-btn.active{
-background:#e8f0f8;
-color:var(--blue);
-}
-
-main{
-max-width:1100px;
-margin:auto;
-padding:20px 15px;
-}
-
-.card{
-background:white;
-border:1px solid var(--border);
-border-radius:14px;
-padding:19px;
-margin-bottom:16px;
-box-shadow:0 3px 12px #102b4608;
-}
-
-h1{font-size:25px;margin:0 0 8px}
-h2{font-size:19px;margin:0 0 13px}
-h3{font-size:15px}
-p{line-height:1.6}
-
-.small{
-font-size:12px;
-color:var(--muted);
-line-height:1.6;
-}
-
-.hero{
-background:linear-gradient(120deg,#102b46,#1c527e);
-color:white;
-border:0;
-padding:25px;
-}
-
-.hero p,.hero .small{color:#d2e0ed}
-
-.grid{
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:12px;
-}
-
-.feature{
-border:1px solid var(--border);
-border-radius:12px;
-padding:16px;
-background:white;
-cursor:pointer;
-text-align:left;
-color:var(--text);
-}
-
-.feature:hover{
-border-color:#7c9fbe;
-background:#f8fbff;
-}
-
-.feature .emoji{font-size:25px}
-.feature strong{display:block;margin:10px 0 5px}
-
-textarea,select,input{
-width:100%;
-padding:13px;
-border:1px solid #cbd6e2;
-border-radius:9px;
-font-size:14px;
-background:white;
-color:var(--text);
-}
-
-textarea{
-min-height:180px;
-resize:vertical;
-line-height:1.6;
-}
-
-label{
-display:block;
-font-size:13px;
-font-weight:bold;
-margin:13px 0 7px;
-}
-
-button{
-border:0;
-border-radius:9px;
-padding:12px 15px;
-font-weight:bold;
-font-size:13px;
-cursor:pointer;
-}
-
+.brand small{display:block;font-size:11px;font-weight:normal;color:#c5d6e7;margin-top:4px}
+.version{font-size:11px;background:#ffffff20;padding:7px 10px;border-radius:20px}
+nav{background:white;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.nav-inner{max-width:1100px;margin:auto;display:flex;gap:5px;overflow-x:auto;padding:8px 12px}
+button{border:0;border-radius:9px;padding:11px 13px;font-weight:bold;font-size:13px;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
-
-.primary{
-background:var(--blue);
-color:white;
-width:100%;
-margin-top:15px;
-}
-
-.secondary{background:#e9eff5;color:var(--blue)}
-.danger{background:#fceaea;color:#a42b2b}
-
-.actions{
-display:flex;
-flex-wrap:wrap;
-gap:8px;
-margin-bottom:15px;
-}
-
-.actions button{flex:1}
-
+.nav-btn{background:transparent;color:#42556a;white-space:nowrap}
+.nav-btn.active{background:#e8f0f8;color:var(--blue)}
+main{max-width:1100px;margin:auto;padding:20px 15px}
+.card{background:white;border:1px solid var(--border);border-radius:14px;padding:19px;margin-bottom:16px;box-shadow:0 3px 12px #102b4608}
+h1{font-size:25px;margin:0 0 8px}h2{font-size:19px;margin:0 0 13px}h3{font-size:15px}
+p{line-height:1.6}
+.small{font-size:12px;color:var(--muted);line-height:1.6}
+.hero{background:linear-gradient(120deg,#102b46,#1c527e);color:white;border:0;padding:25px}
+.hero p,.hero .small{color:#d2e0ed}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.feature{border:1px solid var(--border);border-radius:12px;padding:16px;background:white;cursor:pointer;text-align:left;color:var(--text)}
+.feature:hover{border-color:#7c9fbe;background:#f8fbff}
+.feature .emoji{font-size:25px}.feature strong{display:block;margin:10px 0 5px}
+textarea,select,input{width:100%;padding:13px;border:1px solid #cbd6e2;border-radius:9px;font-size:14px;background:white;color:var(--text)}
+textarea{min-height:180px;resize:vertical;line-height:1.6}
+label{display:block;font-size:13px;font-weight:bold;margin:13px 0 7px}
+.primary{background:var(--blue);color:white;width:100%;margin-top:15px}
+.secondary{background:#e9eff5;color:var(--blue)}.danger{background:#fceaea;color:#a42b2b}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}.actions button{flex:1}
 .hidden{display:none!important}
+#status{white-space:pre-wrap;font-size:13px;line-height:1.6;margin-top:12px;color:#53677d}
+.section{border:1px solid var(--border);border-radius:10px;margin:12px 0;overflow:hidden;background:white}
+.section h3{background:#edf2f7;padding:12px;margin:0}
+.editor{padding:14px;min-height:100px;outline:none;line-height:1.7;overflow-wrap:anywhere;white-space:normal}
+.editor:focus{background:#fbfdff;outline:2px solid #9bb8d4}
+.editor p{margin:0 0 10px}.editor ul,.editor ol{padding-left:28px}
+.info{background:#eef5fb;border-left:4px solid #477ba7;padding:12px;border-radius:5px;font-size:13px;line-height:1.6;margin:8px 0}
+.warning{background:#fff6e6;border-left:4px solid #d59a30;padding:12px;border-radius:5px;font-size:13px;line-height:1.6}
+.item{padding:13px 0;border-bottom:1px solid var(--border)}.item:last-child{border:0}
+footer{text-align:center;padding:25px;font-size:12px;color:var(--muted)}
+.memorial-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.memorial-tab{background:#e9eff5;color:var(--blue);border:1px solid #cbd6e2}
+.memorial-tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.memorial-panel h2{margin:15px 0;padding-bottom:10px;border-bottom:2px solid var(--border)}
+.research-link{display:inline-block;margin:5px 0;color:#17466f;font-weight:bold;overflow-wrap:anywhere}
+#documentMeta{margin:8px 0 15px;line-height:1.7}
 
-#status{
-white-space:pre-wrap;
-font-size:13px;
-line-height:1.6;
-margin-top:12px;
-color:#53677d;
-}
-
-.section{
-border:1px solid var(--border);
-border-radius:10px;
-margin:12px 0;
-overflow:hidden;
-background:white;
-}
-
-.section h3{
-background:#edf2f7;
-padding:12px;
-margin:0;
-}
-
-.editor{
-padding:14px;
-min-height:100px;
-outline:none;
-white-space:pre-wrap;
-line-height:1.7;
-overflow-wrap:anywhere;
-}
-
-.editor:focus{
-background:#fbfdff;
-outline:2px solid #9bb8d4;
-}
-
-.info{
-background:#eef5fb;
-border-left:4px solid #477ba7;
-padding:12px;
-border-radius:5px;
-font-size:13px;
-line-height:1.6;
-margin:8px 0;
-}
-
-.warning{
-background:#fff6e6;
-border-left:4px solid #d59a30;
-padding:12px;
-border-radius:5px;
-font-size:13px;
-line-height:1.6;
-}
-
-.item{
-padding:13px 0;
-border-bottom:1px solid var(--border);
-}
-
-.item:last-child{border:0}
-
-footer{
-text-align:center;
-padding:25px;
-font-size:12px;
-color:var(--muted);
-}
-
-.spinner{
-display:inline-block;
-width:14px;
-height:14px;
-border:2px solid #ccd6e1;
-border-top-color:var(--blue);
-border-radius:50%;
-animation:spin .8s linear infinite;
-margin-right:7px;
-vertical-align:middle;
-}
-
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* Moot Court memorial tabs */
-
-.memorial-tabs{
-display:flex;
-flex-wrap:wrap;
-gap:8px;
-margin:15px 0;
-}
-
-.memorial-tab{
-background:#e9eff5;
-color:var(--blue);
-border:1px solid #cbd6e2;
-}
-
-.memorial-tab.active{
-background:var(--navy);
-color:white;
-border-color:var(--navy);
-}
-
-.memorial-panel h2{
-margin:15px 0;
-padding-bottom:10px;
-border-bottom:2px solid var(--border);
-}
-
-.research-link{
-display:inline-block;
-margin:5px 0;
-color:#17466f;
-font-weight:bold;
-overflow-wrap:anywhere;
-}
-
-#documentMeta{
-margin:8px 0 15px;
-line-height:1.7;
-}
-
+/* Rich text editor toolbar */
+.editor-tools{position:sticky;top:54px;z-index:8;background:#f7f9fc;border:1px solid var(--border);border-radius:10px;padding:9px;margin:12px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.editor-tools button{padding:8px 10px;background:white;border:1px solid #d3dde7;color:#243b53;min-width:34px}
+.editor-tools button:hover{background:#e8f0f8}
+.editor-tools select{width:auto;min-width:90px;padding:8px;font-size:12px}
+.editor-tools input[type=color]{width:36px;height:34px;padding:2px}
+.tool-label{font-size:11px;color:#53677d;font-weight:bold}
+.page-preview{background:#e9edf2;padding:18px 8px;border-radius:8px}
+.document-page{background:white;width:100%;max-width:794px;min-height:1123px;margin:0 auto 18px;padding:76px 76px 70px;box-shadow:0 2px 12px #102b4618}
+.editor{font-family:"Times New Roman",serif;font-size:12pt;color:#111;text-align:justify;line-height:1.5}
+.section h3{font-family:Arial,sans-serif}
+.save-status{font-size:11px;color:#47724f;margin-left:auto}
+footer{line-height:1.7}
 @media(max-width:700px){
-.grid{grid-template-columns:repeat(2,1fr)}
-main{padding:12px 10px}
-.card{padding:15px}
-.hero{padding:20px}
+.grid{grid-template-columns:repeat(2,1fr)}main{padding:12px 10px}.card{padding:15px}.hero{padding:20px}
+.document-page{padding:35px 25px;min-height:700px}.editor-tools{top:52px}
 }
-
-@media(max-width:380px){
-.grid{grid-template-columns:1fr}
-}
-
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+@page{size:A4;margin:18mm 18mm 20mm}
 @media print{
-@page{margin:16mm}
-
 body{background:white;color:black}
-
-header,nav,footer,.no-print,.input-area{
-display:none!important;
-}
-
-main{
-padding:0;
-max-width:none;
-}
-
-.card{
-box-shadow:none;
-border:0;
-padding:0;
-}
-
-#output{
-display:block!important;
-}
-
-.section{
-break-inside:avoid;
-border:1px solid #bbb;
-}
-
-.section h3{
-background:#eee!important;
-color:black!important;
-}
-
-.editor{
-color:black;
-}
-
-.memorial-tabs{
-display:none!important;
-}
-
-.memorial-panel{
-display:block!important;
-break-before:page;
-}
-
-.memorial-panel:first-of-type{
-break-before:auto;
-}
-
-.research-link{
-color:black;
-text-decoration:underline;
-}
+header,nav,footer,.no-print,.input-area,.editor-tools{display:none!important}
+main{padding:0;max-width:none}
+.card{box-shadow:none;border:0;padding:0}
+#output{display:block!important}
+.page-preview{background:white;padding:0}
+.document-page{box-shadow:none;max-width:none;min-height:0;margin:0;padding:0}
+.section{break-inside:auto;border:0;margin:0 0 12px}
+.section h3{background:white!important;color:black!important;padding:0 0 8px;border:0;font-size:12pt}
+.editor{color:black;padding:0;font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5}
+.memorial-tabs{display:none!important}
+.memorial-panel{display:block!important;break-before:page}
+.memorial-panel:first-of-type{break-before:auto}
+.research-link{color:black;text-decoration:underline}
+.info,.warning{background:white;border:0;padding:4px}
 }
 </style>
 </head>
-
 <body>
-
-<header>
-<div class="header-inner">
-<div class="brand">
-⚖️ NyayaAI
-<small>AI Legal Research & Drafting Platform</small>
-</div>
-<div class="version">V5.0</div>
-</div>
-</header>
-
-<nav class="no-print">
-<div class="nav-inner">
+<header><div class="header-inner"><div class="brand">⚖️ NyayaAI<small>AI Legal Research & Drafting Platform</small></div><div class="version">V6.0</div></div></header>
+<nav class="no-print"><div class="nav-inner">
 <button class="nav-btn active" data-page="home">Home</button>
 <button class="nav-btn" data-page="workspace">AI Workspace</button>
 <button class="nav-btn" data-page="saved">Saved Drafts</button>
 <button class="nav-btn" data-page="help">Help & Legal</button>
-</div>
-</nav>
-
+</div></nav>
 <main>
-
-<!-- HOME -->
-
 <section id="home" class="page">
-
-<div class="card hero">
-<h1>Welcome to NyayaAI</h1>
-<p>Your AI-powered legal research, analysis and drafting workspace.</p>
-<div class="small">
-Designed for law students, moot court participants and legal research learners.
-</div>
-</div>
-
-<div class="card">
-<h2>Choose Your Legal Tool</h2>
-
-<div class="grid">
-
-<button class="feature" onclick="openWorkspace('case_analysis')">
-<div class="emoji">⚖️</div>
-<strong>Case Analysis</strong>
-<div class="small">Analyse facts, issues, laws and arguments.</div>
-</button>
-
-<button class="feature" onclick="openWorkspace('moot_court')">
-<div class="emoji">🎓</div>
-<strong>Moot Court</strong>
-<div class="small">Generate separate Petitioner and Respondent memorials.</div>
-</button>
-
-<button class="feature" onclick="openWorkspace('legal_research')">
-<div class="emoji">🔍</div>
-<strong>Legal Research</strong>
-<div class="small">Identify laws, legal principles and research gaps.</div>
-</button>
-
-<button class="feature" onclick="openWorkspace('legal_drafting')">
-<div class="emoji">📝</div>
-<strong>Legal Drafting</strong>
-<div class="small">Prepare preliminary legal document drafts.</div>
-</button>
-
-<button class="feature" onclick="openWorkspace('document_analysis')">
-<div class="emoji">📄</div>
-<strong>Document Analysis</strong>
-<div class="small">Analyse extracted document text.</div>
-</button>
-
-<button class="feature" onclick="showPage('saved')">
-<div class="emoji">💾</div>
-<strong>Saved Drafts</strong>
-<div class="small">View drafts saved on this device.</div>
-</button>
-
-</div>
-</div>
-
-<div class="card">
-<h2>Important Notice</h2>
-<div class="warning">
-NyayaAI generates AI-assisted legal information and preliminary drafts.
-It is not a substitute for a qualified advocate. Verify all legal provisions,
-judgments, citations, court rules and facts before relying on any output.
-</div>
-</div>
-
+<div class="card hero"><h1>Welcome to NyayaAI</h1><p>Your AI-powered legal research, analysis and drafting workspace.</p><div class="small">Designed for law students, moot court participants and legal research learners.</div></div>
+<div class="card"><h2>Choose Your Legal Tool</h2><div class="grid">
+<button class="feature" onclick="openWorkspace('case_analysis')"><div class="emoji">⚖️</div><strong>Case Analysis</strong><div class="small">Analyse facts, issues, laws and arguments.</div></button>
+<button class="feature" onclick="openWorkspace('moot_court')"><div class="emoji">🎓</div><strong>Moot Court</strong><div class="small">Generate separate Petitioner and Respondent memorials.</div></button>
+<button class="feature" onclick="openWorkspace('legal_research')"><div class="emoji">🔍</div><strong>Legal Research</strong><div class="small">Identify laws, legal principles and research gaps.</div></button>
+<button class="feature" onclick="openWorkspace('legal_drafting')"><div class="emoji">📝</div><strong>Legal Drafting</strong><div class="small">Prepare preliminary legal document drafts.</div></button>
+<button class="feature" onclick="openWorkspace('document_analysis')"><div class="emoji">📄</div><strong>Document Analysis</strong><div class="small">Analyse extracted document text.</div></button>
+<button class="feature" onclick="showPage('saved')"><div class="emoji">💾</div><strong>Saved Drafts</strong><div class="small">View and edit drafts saved on this device.</div></button>
+</div></div>
+<div class="card"><h2>Important Notice</h2><div class="warning">NyayaAI generates AI-assisted legal information and preliminary drafts. It is not a substitute for a qualified advocate. Verify all legal provisions, judgments, citations, court rules and facts before relying on any output.</div></div>
 </section>
 
-<!-- WORKSPACE -->
-
 <section id="workspace" class="page hidden">
-
 <div class="card input-area">
-<h2>AI Legal Workspace</h2>
-<p class="small">Select a tool, enter your facts and generate your document.</p>
-
-<label for="mode">Select AI Tool</label>
-<select id="mode">
-<option value="case_analysis">Case Analysis</option>
-<option value="moot_court">Moot Court Memorial</option>
-<option value="legal_research">Legal Research</option>
-<option value="legal_drafting">Legal Drafting</option>
-<option value="document_analysis">Document Analysis</option>
+<h2>AI Legal Workspace</h2><p class="small">Select a tool, enter your facts and generate your document.</p>
+<label for="mode">Select AI Tool</label><select id="mode">
+<option value="case_analysis">Case Analysis</option><option value="moot_court">Moot Court Memorial</option><option value="legal_research">Legal Research</option><option value="legal_drafting">Legal Drafting</option><option value="document_analysis">Document Analysis</option>
 </select>
-
-<label for="documentType">Document Type (if applicable)</label>
-<input id="documentType" placeholder="Example: Bail Application, Plaint, Legal Notice">
-
-<label for="side">Your Side</label>
-<select id="side">
-<option value="">Not specified</option>
-<option value="Petitioner">Petitioner</option>
-<option value="Respondent">Respondent</option>
-<option value="Plaintiff">Plaintiff</option>
-<option value="Defendant">Defendant</option>
-<option value="Complainant">Complainant</option>
-<option value="Accused">Accused</option>
-<option value="Both sides">Both sides</option>
+<label for="documentType">Document Type (if applicable)</label><input id="documentType" placeholder="Example: Bail Application, Plaint, Legal Notice">
+<label for="side">Your Side</label><select id="side">
+<option value="">Not specified</option><option value="Petitioner">Petitioner</option><option value="Respondent">Respondent</option><option value="Plaintiff">Plaintiff</option><option value="Defendant">Defendant</option><option value="Complainant">Complainant</option><option value="Accused">Accused</option><option value="Both sides">Both sides</option>
 </select>
-
-<div class="small" id="sideNote">
-For Moot Court, NyayaAI generates both memorials separately regardless of this selection.
-</div>
-
-<label for="language">Output Language</label>
-<select id="language">
-<option value="English">English</option>
-<option value="Hindi">Hindi</option>
-<option value="Simple English">Simple English</option>
-</select>
-
-<label for="facts">Case Facts / Legal Problem</label>
-<textarea id="facts" placeholder="Enter complete case facts, moot proposition or legal problem here..."></textarea>
-
-<div class="small">
-Provide accurate facts. Do not enter confidential client information
-or sensitive personal data into this development version.
-</div>
-
-<button class="primary" id="generateButton" onclick="generateCase()">
-✨ Generate Legal Document
-</button>
-
+<div class="small" id="sideNote">For Moot Court, NyayaAI generates both memorials separately regardless of this selection.</div>
+<label for="language">Output Language</label><select id="language"><option value="English">English</option><option value="Hindi">Hindi</option><option value="Simple English">Simple English</option></select>
+<label for="facts">Case Facts / Legal Problem</label><textarea id="facts" placeholder="Enter complete case facts, moot proposition or legal problem here..."></textarea>
+<div class="small">Provide accurate facts. Do not enter confidential client information or sensitive personal data into this development version.</div>
+<button class="primary" id="generateButton" onclick="generateCase()">✨ Generate Legal Document</button>
 <div id="status" role="status" aria-live="polite"></div>
 </div>
 
 <div id="output" class="card hidden">
-
 <div class="actions no-print">
-<button class="secondary" onclick="saveDraft()">Save Draft</button>
-<button class="secondary" onclick="copyDocument()">Copy</button>
-<button class="secondary" onclick="window.print()">Download PDF</button>
-<button class="secondary" onclick="newCase()">New Case</button>
+<button class="secondary" onclick="saveDraft()">Save Draft</button><button class="secondary" onclick="copyDocument()">Copy</button><button class="secondary" onclick="window.print()">Download PDF</button><button class="secondary" onclick="downloadDOCX()">Download DOCX</button><button class="secondary" onclick="newCase()">New Case</button>
 </div>
-
-<h2 id="documentTitle">Generated Legal Document</h2>
-<div id="documentMeta" class="small"></div>
-
-<div class="info">
-All generated sections are editable. Review every fact, provision and citation.
+<h2 id="documentTitle">Generated Legal Document</h2><div id="documentMeta" class="small"></div>
+<div class="info no-print">Select any editable section below, then use the formatting toolbar. Defaults: A4 page, Times New Roman, 12 pt, 1.5 line spacing and justified text. Adjust according to your university, moot rules or court requirements.</div>
+<div class="editor-tools no-print" id="editorToolbar">
+<span class="tool-label">FONT</span>
+<select id="fontFamily" aria-label="Font family" onchange="applyFont()"><option value="Times New Roman">Times New Roman</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Calibri">Calibri</option></select>
+<select id="fontSize" aria-label="Font size" onchange="applyFontSize()"><option value="10pt">10</option><option value="11pt">11</option><option value="12pt" selected>12</option><option value="13pt">13</option><option value="14pt">14</option><option value="16pt">16</option><option value="18pt">18</option></select>
+<button type="button" onclick="format('bold')" title="Bold"><b>B</b></button><button type="button" onclick="format('italic')" title="Italic"><i>I</i></button><button type="button" onclick="format('underline')" title="Underline"><u>U</u></button>
+<button type="button" onclick="format('insertUnorderedList')" title="Bullets">• List</button><button type="button" onclick="format('insertOrderedList')" title="Numbered list">1. List</button>
+<button type="button" onclick="format('justifyLeft')" title="Align left">Left</button><button type="button" onclick="format('justifyCenter')" title="Center">Center</button><button type="button" onclick="format('justifyFull')" title="Justify">Justify</button>
+<button type="button" onclick="format('undo')" title="Undo">↶</button><button type="button" onclick="format('redo')" title="Redo">↷</button>
+<span class="tool-label">TEXT COLOUR</span><input type="color" id="textColor" value="#111111" onchange="applyColor()" aria-label="Text colour">
+<button type="button" onclick="insertPageBreak()">Page Break</button>
+<span class="save-status" id="autosaveStatus">Editing mode</span>
 </div>
-
-<div id="sections"></div>
-
-<div id="researchResults"></div>
-<div id="missingResults"></div>
-<div id="warningsResults"></div>
-
-<p class="small" id="researchNotice"></p>
-<p class="small" id="legalNotice"></p>
-
+<div class="page-preview"><div class="document-page" id="documentPage">
+<div id="sections"></div><div id="researchResults"></div><div id="missingResults"></div><div id="warningsResults"></div>
+<p class="small" id="researchNotice"></p><p class="small" id="legalNotice"></p>
+</div></div>
 </div>
 </section>
 
-<!-- SAVED DRAFTS -->
-
-<section id="saved" class="page hidden">
-<div class="card">
-<h2>Saved Drafts</h2>
-<p class="small">
-Drafts are stored locally in this browser on this device.
-They are not synced to an account.
-</p>
-<div id="savedList"></div>
-</div>
-</section>
-
-<!-- HELP AND LEGAL -->
-
-<section id="help" class="page hidden">
-
-<div class="card">
-<h2>Help & Legal Center</h2>
-<p class="small">Important information about using NyayaAI.</p>
-
-<div class="item">
-<h3>Privacy Policy</h3>
-<p class="small">
-This development version sends submitted facts and text to the configured
-AI service through the NyayaAI backend for processing. Drafts saved using
-the Save Draft feature are stored in this browser's local storage.
-Do not submit confidential client information or sensitive personal data.
-A complete policy describing the final data practices must be published
-before public launch.
-</p>
-</div>
-
-<div class="item">
-<h3>Terms & Conditions</h3>
-<p class="small">
-Use NyayaAI lawfully and responsibly. Users are responsible for the
-accuracy and legality of information they submit. AI-generated material
-must be independently reviewed before academic, professional or court use.
-</p>
-</div>
-
-<div class="item">
-<h3>Legal Disclaimer</h3>
-<p class="small">
-NyayaAI is an AI-assisted legal education, research and drafting tool.
-It does not establish an advocate-client relationship and does not
-provide guaranteed legal advice. AI outputs may contain errors,
-outdated provisions or incorrect citations. Verify all legal material
-from authoritative sources and consult a qualified advocate where needed.
-</p>
-</div>
-
-<div class="item">
-<h3>Data Deletion</h3>
-<p class="small">
-Locally saved drafts can be deleted from the Saved Drafts section.
-A complete account-data deletion process will be provided if and when
-account functionality is introduced.
-</p>
-</div>
-
-<div class="item">
-<h3>Copyright Policy</h3>
-<p class="small">
-Users must ensure they have the right to submit documents and other
-content. Do not upload or reproduce copyrighted material unlawfully.
-The final ownership and permitted-use policy will be published before launch.
-</p>
-</div>
-
-<div class="item">
-<h3>Contact & Support</h3>
-<p class="small">
-For technical issues, feedback or privacy queries, contact:
-</p>
-<strong id="supportEmail">[NyayaAI Support Gmail - To be added]</strong>
-</div>
-
-<div class="warning">
-These are preliminary in-app notices, not a complete legally reviewed
-policy package. Final policies must accurately describe the actual
-service, operator, data processing, retention, security and applicable law.
-</div>
-</div>
-
-</section>
-
+<section id="saved" class="page hidden"><div class="card"><h2>Saved Drafts</h2><p class="small">Drafts are stored locally in this browser on this device. They are not synced to an account or another device.</p><div id="savedList"></div></div></section>
+<section id="help" class="page hidden"><div class="card"><h2>Help & Legal Center</h2><p class="small">Important information about using NyayaAI.</p>
+<div class="item"><h3>Privacy Policy</h3><p class="small">This development version sends submitted facts and text to the configured AI service through the NyayaAI backend for processing. Drafts are stored in this browser's local storage. Do not submit confidential client information or sensitive personal data.</p></div>
+<div class="item"><h3>Terms & Conditions</h3><p class="small">Use NyayaAI lawfully and responsibly. Users are responsible for the accuracy and legality of information they submit. AI-generated material must be independently reviewed before academic, professional or court use.</p></div>
+<div class="item"><h3>Legal Disclaimer</h3><p class="small">NyayaAI is an AI-assisted legal education, research and drafting tool. It does not establish an advocate-client relationship and does not provide guaranteed legal advice. AI outputs may contain errors, outdated provisions or incorrect citations. Verify all legal material from authoritative sources and consult a qualified advocate where needed.</p></div>
+<div class="item"><h3>Data Deletion</h3><p class="small">Locally saved drafts can be deleted from the Saved Drafts section. Clearing browser data may also remove them.</p></div>
+<div class="item"><h3>Copyright Policy</h3><p class="small">Users must ensure they have the right to submit documents and other content. Do not upload or reproduce copyrighted material unlawfully.</p></div>
+<div class="item"><h3>Contact & Support</h3><p class="small">For technical issues, feedback or privacy queries, contact:</p><strong>[NyayaAI Support Gmail - To be added]</strong></div>
+<div class="warning">These are preliminary in-app notices, not a complete legally reviewed policy package. Final policies must accurately describe the actual service, operator, data processing, retention, security and applicable law.</div>
+</div></section>
 </main>
-
-<footer>
-NyayaAI • AI Legal Research & Drafting Platform • V5.0
-</footer>
+<footer>NyayaAI • AI Legal Research & Drafting Platform • V6.0</footer>
 
 <script>
 "use strict";
-
-const API_URL =
-"https://mute-glade-dd87nyayaai-api.ravinder7018686.workers.dev/";
-
-let currentDocument = null;
-let generationTimer = null;
-let requestStart = 0;
+const API_URL="https://mute-glade-dd87nyayaai-api.ravinder7018686.workers.dev/";
+let currentDocument=null,generationTimer=null,requestStart=0,activeEditor=null,autosaveTimer=null;
+const DRAFT_KEY="nyayaAI_drafts";
 
 function showPage(page){
-document.querySelectorAll(".page").forEach(section=>{
-section.classList.add("hidden");
-});
-
-const target=document.getElementById(page);
-if(target)target.classList.remove("hidden");
-
-document.querySelectorAll(".nav-btn").forEach(button=>{
-button.classList.toggle("active",button.dataset.page===page);
-});
-
-if(page==="saved")renderSaved();
-
-window.scrollTo({top:0,behavior:"smooth"});
+document.querySelectorAll(".page").forEach(s=>s.classList.add("hidden"));
+const target=document.getElementById(page);if(target)target.classList.remove("hidden");
+document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+if(page==="saved")renderSaved();window.scrollTo({top:0,behavior:"smooth"});
 }
-
-document.querySelectorAll(".nav-btn").forEach(button=>{
-button.addEventListener("click",()=>{
-showPage(button.dataset.page);
-});
-});
-
-function openWorkspace(mode){
-document.getElementById("mode").value=mode;
-updateSideNote();
-showPage("workspace");
-}
-
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function openWorkspace(mode){document.getElementById("mode").value=mode;updateSideNote();showPage("workspace")}
 document.getElementById("mode").addEventListener("change",updateSideNote);
+function updateSideNote(){document.getElementById("sideNote").textContent=document.getElementById("mode").value==="moot_court"?"Moot Court mode always generates two separate memorials: Petitioner and Respondent.":"Select the side relevant to your case, if applicable."}
+function setStatus(m){document.getElementById("status").textContent=m}
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
-function updateSideNote(){
-const mode=document.getElementById("mode").value;
-const note=document.getElementById("sideNote");
-
-if(mode==="moot_court"){
-note.textContent=
-"Moot Court mode always generates two separate memorials: Petitioner and Respondent.";
-}else{
-note.textContent=
-"Select the side relevant to your case, if applicable.";
+/* Rich-text editor helpers */
+function focusEditor(){if(activeEditor&&document.contains(activeEditor)){activeEditor.focus();return true}const first=document.querySelector(".editor[contenteditable=true]");if(first){activeEditor=first;first.focus();return true}alert("Pehle kisi document section ke text par tap karein.");return false}
+document.addEventListener("focusin",e=>{if(e.target.classList&&e.target.classList.contains("editor"))activeEditor=e.target});
+function format(command){if(!focusEditor())return;document.execCommand(command,false,null);scheduleAutosave()}
+function applyFont(){if(!focusEditor())return;document.execCommand("fontName",false,document.getElementById("fontFamily").value);scheduleAutosave()}
+function applyFontSize(){
+if(!focusEditor())return;
+const size=document.getElementById("fontSize").value;
+const sel=window.getSelection();if(!sel||!sel.rangeCount)return;
+const span=document.createElement("span");span.style.fontSize=size;
+try{const range=sel.getRangeAt(0);if(range.collapsed){span.textContent="\u200B";range.insertNode(span);const r=document.createRange();r.setStart(span.firstChild,1);r.collapse(true);sel.removeAllRanges();sel.addRange(r)}else{range.surroundContents(span)}}catch(e){document.execCommand("fontSize",false,"4")}
+scheduleAutosave()
 }
+function applyColor(){if(!focusEditor())return;document.execCommand("foreColor",false,document.getElementById("textColor").value);scheduleAutosave()}
+function insertPageBreak(){if(!focusEditor())return;document.execCommand("insertHTML",false,'<div style="break-before:page;page-break-before:always"></div>');scheduleAutosave()}
+function scheduleAutosave(){
+const status=document.getElementById("autosaveStatus");status.textContent="Unsaved changes…";
+clearTimeout(autosaveTimer);autosaveTimer=setTimeout(()=>{
+if(currentDocument){const updated=getCurrentData();if(updated){updated.id=currentDocument.id||Date.now();updated.savedAt=new Date().toLocaleString();updated.autoSaved=true;upsertDraft(updated);currentDocument=updated;status.textContent="Autosaved on this device"}}
+},1200)
 }
-
-function setStatus(message){
-document.getElementById("status").textContent=message;
+function addTextSection(root,title,content,html){
+const box=document.createElement("div");box.className="section";
+const heading=document.createElement("h3");heading.textContent=title;
+const editor=document.createElement("div");editor.className="editor";editor.contentEditable="true";editor.spellcheck=true;
+if(html){editor.innerHTML=sanitizeEditorHTML(html)}else{editor.innerHTML=plainTextToHTML(content||"")}
+editor.addEventListener("input",scheduleAutosave);
+box.append(heading,editor);root.appendChild(box)
 }
-
-function addTextSection(root,title,content){
-const box=document.createElement("div");
-box.className="section";
-
-const heading=document.createElement("h3");
-heading.textContent=title;
-
-const editor=document.createElement("div");
-editor.className="editor";
-editor.contentEditable="true";
-editor.spellcheck=true;
-editor.textContent=content||"";
-
-box.append(heading,editor);
-root.appendChild(box);
+function plainTextToHTML(value){return escapeHTML(value).replace(/\r?\n/g,"<br>")}
+function sanitizeEditorHTML(html){
+const template=document.createElement("template");template.innerHTML=String(html||"");
+const allowed=new Set(["B","STRONG","I","EM","U","P","BR","DIV","SPAN","UL","OL","LI","H1","H2","H3","H4","BLOCKQUOTE","TABLE","TBODY","THEAD","TR","TD","TH","A"]);
+function clean(node){
+[...node.childNodes].forEach(child=>{
+if(child.nodeType===Node.COMMENT_NODE){child.remove();return}
+if(child.nodeType!==Node.ELEMENT_NODE)return;
+if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);return}
+[...child.attributes].forEach(a=>{
+const ok=(a.name==="style"&&/^(color|background-color|font-size|font-family|text-align|font-weight|font-style|text-decoration|break-before|page-break-before)$/.test(a.name))||
+(a.name==="href"&&child.tagName==="A"&&/^https?:\/\//i.test(a.value));
+if(!ok)child.removeAttribute(a.name)
+});
+if(child.tagName==="A"){child.setAttribute("target","_blank");child.setAttribute("rel","noopener noreferrer")}
+clean(child)
+})
 }
-
-function cleanSectionTitle(title,index){
-const clean=String(title||"Section")
-.replace(/^\s*\d+[\.\)]\s*/,"")
-.trim();
-
-return (index+1)+". "+clean;
+clean(template.content);return template.innerHTML
 }
-
+function cleanSectionTitle(title,index){return (index+1)+". "+String(title||"Section").replace(/^\s*\d+[\.\)]\s*/,"").trim()}
 function createMemorialPanel(root,memorial,panelId){
-const panel=document.createElement("div");
-panel.className="memorial-panel";
-panel.id=panelId;
-
-const heading=document.createElement("h2");
-heading.textContent=memorial.title||"Memorial";
-
-panel.appendChild(heading);
-
-const sections=Array.isArray(memorial.sections)
-?memorial.sections:[];
-
-sections.forEach((section,index)=>{
-addTextSection(
-panel,
-cleanSectionTitle(section.title,index),
-section.content||""
-);
-});
-
-root.appendChild(panel);
-return panel;
+const panel=document.createElement("div");panel.className="memorial-panel";panel.id=panelId;
+const heading=document.createElement("h2");heading.textContent=memorial.title||"Memorial";panel.appendChild(heading);
+(memorial.sections||[]).forEach((s,i)=>addTextSection(panel,cleanSectionTitle(s.title,i),s.content||"",s.html));
+root.appendChild(panel);return panel
 }
-
 function showMootMemorials(data,root){
-const memorials=Array.isArray(data.memorials)?data.memorials:[];
-
-const petitioner=memorials.find(item=>item.side==="Petitioner");
-const respondent=memorials.find(item=>item.side==="Respondent");
-
-if(!petitioner||!respondent){
-throw new Error(
-"Both Petitioner and Respondent memorials were not returned. Please generate again."
-);
+const memorials=data.memorials||[],petitioner=memorials.find(x=>x.side==="Petitioner"),respondent=memorials.find(x=>x.side==="Respondent");
+if(!petitioner||!respondent)throw new Error("Both Petitioner and Respondent memorials were not returned. Please generate again.");
+const tabs=document.createElement("div");tabs.className="memorial-tabs no-print";
+const pp=createMemorialPanel(root,petitioner,"petitionerMemorialPanel"),rp=createMemorialPanel(root,respondent,"respondentMemorialPanel");
+const pb=document.createElement("button"),rb=document.createElement("button");pb.className="memorial-tab active";rb.className="memorial-tab";pb.textContent="Petitioner Memorial";rb.textContent="Respondent Memorial";
+function select(which){const p=which==="p";pp.style.display=p?"block":"none";rp.style.display=p?"none":"block";pb.classList.toggle("active",p);rb.classList.toggle("active",!p)}
+pb.onclick=()=>select("p");rb.onclick=()=>select("r");tabs.append(pb,rb);root.insertBefore(tabs,pp);select("p")
 }
-
-const tabs=document.createElement("div");
-tabs.className="memorial-tabs no-print";
-
-const petitionerPanel=createMemorialPanel(
-root,
-petitioner,
-"petitionerMemorialPanel"
-);
-
-const respondentPanel=createMemorialPanel(
-root,
-respondent,
-"respondentMemorialPanel"
-);
-
-const petitionerButton=document.createElement("button");
-petitionerButton.className="memorial-tab active";
-petitionerButton.textContent="Petitioner Memorial";
-
-const respondentButton=document.createElement("button");
-respondentButton.className="memorial-tab";
-respondentButton.textContent="Respondent Memorial";
-
-function selectMemorial(which){
-const isPetitioner=which==="petitioner";
-
-petitionerPanel.style.display=isPetitioner?"block":"none";
-respondentPanel.style.display=isPetitioner?"none":"block";
-
-petitionerButton.classList.toggle("active",isPetitioner);
-respondentButton.classList.toggle("active",!isPetitioner);
-}
-
-petitionerButton.addEventListener("click",()=>{
-selectMemorial("petitioner");
-});
-
-respondentButton.addEventListener("click",()=>{
-selectMemorial("respondent");
-});
-
-tabs.append(petitionerButton,respondentButton);
-root.insertBefore(tabs,petitionerPanel);
-
-selectMemorial("petitioner");
-}
-
 function showResearch(data){
-const root=document.getElementById("researchResults");
-root.innerHTML="";
-
+const root=document.getElementById("researchResults");root.innerHTML="";
 if(!Array.isArray(data.research)||!data.research.length)return;
-
-const heading=document.createElement("h3");
-heading.textContent="Research Authorities";
-root.appendChild(heading);
-
+const h=document.createElement("h3");h.textContent="Research Authorities";root.appendChild(h);
 data.research.forEach(item=>{
-const box=document.createElement("div");
-box.className="section";
-
-const title=document.createElement("h3");
-title.textContent=item.name||"Authority";
-
-const content=document.createElement("div");
-content.className="editor";
-
-content.textContent=
-"Citation: "+(item.citation||"Not provided")+
-"\nCourt: "+(item.court||"Not provided")+
-"\nYear: "+(item.year||"Not provided")+
-"\nPrinciple: "+(item.principle||"Not provided")+
-"\nStatus: "+(item.status||"Verification required");
-
-box.append(title,content);
-
-if(item.url&&/^https?:\/\//i.test(item.url)){
-const link=document.createElement("a");
-link.href=item.url;
-link.target="_blank";
-link.rel="noopener noreferrer";
-link.className="research-link";
-link.textContent="Open Research Source";
-box.appendChild(link);
+const box=document.createElement("div");box.className="section";const title=document.createElement("h3");title.textContent=item.name||"Authority";
+const content=document.createElement("div");content.className="editor";content.contentEditable="true";
+content.innerHTML=plainTextToHTML("Citation: "+(item.citation||"Not provided")+"\nCourt: "+(item.court||"Not provided")+"\nYear: "+(item.year||"Not provided")+"\nPrinciple: "+(item.principle||"Not provided")+"\nStatus: "+(item.status||"Verification required"));
+content.addEventListener("input",scheduleAutosave);box.append(title,content);
+if(item.url&&/^https?:\/\//i.test(item.url)){const a=document.createElement("a");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";a.className="research-link";a.textContent="Open Research Source";box.appendChild(a)}
+root.appendChild(box)
+})
 }
-
-root.appendChild(box);
-});
-}
-
 function renderList(id,title,items){
-const root=document.getElementById(id);
-root.innerHTML="";
-
-if(!Array.isArray(items)||!items.length)return;
-
-const heading=document.createElement("h3");
-heading.textContent=title;
-root.appendChild(heading);
-
-items.forEach(item=>{
-const div=document.createElement("div");
-div.className="info";
-div.textContent=typeof item==="string"
-?item:JSON.stringify(item);
-
-root.appendChild(div);
-});
+const root=document.getElementById(id);root.innerHTML="";if(!Array.isArray(items)||!items.length)return;
+const h=document.createElement("h3");h.textContent=title;root.appendChild(h);
+items.forEach(item=>{const d=document.createElement("div");d.className="info";d.textContent=typeof item==="string"?item:JSON.stringify(item);root.appendChild(d)})
 }
-
 function showSections(data){
-const root=document.getElementById("sections");
-root.innerHTML="";
-
-const isMoot=
-data.mode==="moot_court"&&
-Array.isArray(data.memorials);
-
-if(isMoot){
-showMootMemorials(data,root);
-}else{
-const sections=Array.isArray(data.sections)?data.sections:[];
-
-if(!sections.length){
-throw new Error("AI returned no usable sections.");
-}
-
-sections.forEach((section,index)=>{
-addTextSection(
-root,
-cleanSectionTitle(section.title,index),
-section.content||""
-);
-});
-}
-
-document.getElementById("documentTitle").textContent=
-data.title||"Generated Legal Document";
-
-document.getElementById("documentMeta").textContent=
-"Type: "+(data.documentType||"Not specified")+
-" | Category: "+(data.caseType||"Not specified")+
-" | Court: "+(data.court||"Not specified")+
-" | Side: "+(data.clientSide||"Not established");
-
-showResearch(data);
-
-renderList(
-"missingResults",
-"Missing Information",
-data.missingInformation
-);
-
-renderList(
-"warningsResults",
-"Review Warnings",
-data.reviewWarnings
-);
-
-document.getElementById("researchNotice").textContent=
-data.researchNotice||"Verify all legal information before use.";
-
-document.getElementById("legalNotice").textContent=
-data.legalNotice||"AI-generated content requires independent legal verification.";
-
+const root=document.getElementById("sections");root.innerHTML="";
+if(data.mode==="moot_court"&&Array.isArray(data.memorials))showMootMemorials(data,root);
+else{const sections=Array.isArray(data.sections)?data.sections:[];if(!sections.length)throw new Error("AI returned no usable sections.");sections.forEach((s,i)=>addTextSection(root,cleanSectionTitle(s.title,i),s.content||"",s.html))}
+document.getElementById("documentTitle").textContent=data.title||"Generated Legal Document";
+document.getElementById("documentMeta").textContent="Type: "+(data.documentType||"Not specified")+" | Category: "+(data.caseType||"Not specified")+" | Court: "+(data.court||"Not specified")+" | Side: "+(data.clientSide||"Not established");
+showResearch(data);renderList("missingResults","Missing Information",data.missingInformation);renderList("warningsResults","Review Warnings",data.reviewWarnings);
+document.getElementById("researchNotice").textContent=data.researchNotice||"Verify all legal information before use.";
+document.getElementById("legalNotice").textContent=data.legalNotice||"AI-generated content requires independent legal verification.";
 document.getElementById("output").classList.remove("hidden");
-
-document.getElementById("output").scrollIntoView({
-behavior:"smooth",
-block:"start"
-});
+document.getElementById("output").scrollIntoView({behavior:"smooth",block:"start"});
 }
-
 async function generateCase(){
-const facts=document.getElementById("facts").value.trim();
-const button=document.getElementById("generateButton");
-
-if(!facts){
-alert("Please enter case facts first.");
-return;
-}
-
-if(facts.length<30){
-alert("Please enter more detailed case facts.");
-return;
-}
-
-if(button.disabled)return;
-
-button.disabled=true;
-document.getElementById("output").classList.add("hidden");
-
-const payload={
-mode:document.getElementById("mode").value,
-facts:facts,
-documentType:document.getElementById("documentType").value.trim(),
-side:document.getElementById("side").value,
-language:document.getElementById("language").value
-};
-
-requestStart=Date.now();
-
-setStatus("Starting NyayaAI analysis...");
-
-generationTimer=setInterval(()=>{
-const seconds=Math.floor((Date.now()-requestStart)/1000);
-setStatus(
-"⏳ Analysing with Gemini AI...\nTime elapsed: "+seconds+" seconds"
-);
-},1000);
-
-const controller=new AbortController();
-const timeout=setTimeout(()=>controller.abort(),120000);
-
+const facts=document.getElementById("facts").value.trim(),button=document.getElementById("generateButton");
+if(!facts){alert("Please enter case facts first.");return}if(facts.length<30){alert("Please enter more detailed case facts.");return}if(button.disabled)return;
+button.disabled=true;document.getElementById("output").classList.add("hidden");
+const payload={mode:document.getElementById("mode").value,facts,documentType:document.getElementById("documentType").value.trim(),side:document.getElementById("side").value,language:document.getElementById("language").value};
+requestStart=Date.now();setStatus("Starting NyayaAI analysis...");
+generationTimer=setInterval(()=>setStatus("⏳ Analysing with Gemini AI…\nTime elapsed: "+Math.floor((Date.now()-requestStart)/1000)+" seconds"),1000);
+const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),120000);
 try{
-const response=await fetch(API_URL,{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify(payload),
-signal:controller.signal
-});
-
-let data;
-
-try{
-data=await response.json();
-}catch{
-throw new Error("Backend returned an invalid response.");
+const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:controller.signal});
+let data;try{data=await response.json()}catch{throw new Error("Backend returned an invalid response.")}
+if(!response.ok)throw new Error(data.error||"AI service error.");
+if(data.success!==true||!Array.isArray(data.sections))throw new Error("Invalid response received from backend.");
+if(payload.mode==="moot_court"&&(!Array.isArray(data.memorials)||data.memorials.length<2))throw new Error("Both memorials were not received. Please try generating again.");
+currentDocument={...data,facts,mode:payload.mode,documentType:payload.documentType,side:payload.side,language:payload.language,id:Date.now()};
+showSections(currentDocument);setStatus("✓ Document generated. Review all legal details before use.");
+}catch(error){setStatus(error.name==="AbortError"?"Request timed out after 120 seconds. Check your internet connection and backend.":"Generation failed: "+(error.message||"Unknown error"))}
+finally{clearTimeout(timeout);clearInterval(generationTimer);generationTimer=null;button.disabled=false}
 }
-
-if(!response.ok){
-throw new Error(data.error||"AI service error.");
-}
-
-if(data.success!==true||!Array.isArray(data.sections)){
-throw new Error("Invalid response received from backend.");
-}
-
-if(
-payload.mode==="moot_court"&&
-(!Array.isArray(data.memorials)||data.memorials.length<2)
-){
-throw new Error(
-"Both memorials were not received. Please try generating again."
-);
-}
-
-currentDocument={
-...data,
-facts:facts,
-mode:payload.mode,
-documentType:payload.documentType,
-side:payload.side,
-language:payload.language
-};
-
-showSections(currentDocument);
-
-setStatus(
-"✓ Document generated successfully. Review all legal details before use."
-);
-
-}catch(error){
-let message="Generation failed: "+(error.message||"Unknown error");
-
-if(error.name==="AbortError"){
-message=
-"Request timed out after 120 seconds. Check your internet connection and backend.";
-}
-
-setStatus(message);
-
-}finally{
-clearTimeout(timeout);
-clearInterval(generationTimer);
-generationTimer=null;
-button.disabled=false;
-}
-}
-
-/* Read edited sections from the visible document */
-
 function readPanelSections(panel){
 if(!panel)return[];
-
-return [...panel.querySelectorAll(".section")].map(box=>({
-title:box.querySelector("h3")?.textContent
-.replace(/^\d+\.\s*/,"")||"Section",
-content:box.querySelector(".editor")?.innerText||""
-}));
+return [...panel.querySelectorAll(":scope > .section")].map(box=>{const ed=box.querySelector(".editor");return{title:box.querySelector("h3")?.textContent.replace(/^\d+\.\s*/,"")||"Section",content:ed?.innerText||"",html:ed?.innerHTML||""}})
 }
-
 function readResearch(){
-const result=[];
-
-document.querySelectorAll("#researchResults .section").forEach(box=>{
-const title=box.querySelector("h3")?.textContent||"";
-const content=box.querySelector(".editor")?.innerText||"";
-const link=box.querySelector("a");
-
-result.push({
-name:title,
-details:content,
-url:link?.href||""
-});
-});
-
-return result;
+return [...document.querySelectorAll("#researchResults .section")].map(box=>({name:box.querySelector("h3")?.textContent||"",details:box.querySelector(".editor")?.innerText||"",html:box.querySelector(".editor")?.innerHTML||"",url:box.querySelector("a")?.href||""}))
 }
-
 function getCurrentData(){
 if(!currentDocument)return null;
-
-const data={
-...currentDocument,
-title:document.getElementById("documentTitle").textContent,
-researchDisplay:readResearch()
-};
-
-if(
-currentDocument.mode==="moot_court"&&
-Array.isArray(currentDocument.memorials)
-){
-const petitionerPanel=document.getElementById("petitionerMemorialPanel");
-const respondentPanel=document.getElementById("respondentMemorialPanel");
-
-data.memorials=[
-{
-side:"Petitioner",
-title:currentDocument.memorials[0].title||"Petitioner Memorial",
-sections:readPanelSections(petitionerPanel)
-},
-{
-side:"Respondent",
-title:currentDocument.memorials[1].title||"Respondent Memorial",
-sections:readPanelSections(respondentPanel)
+const data={...currentDocument,title:document.getElementById("documentTitle").textContent,researchDisplay:readResearch()};
+if(currentDocument.mode==="moot_court"&&Array.isArray(currentDocument.memorials)){
+const p=document.getElementById("petitionerMemorialPanel"),r=document.getElementById("respondentMemorialPanel");
+data.memorials=[{side:"Petitioner",title:currentDocument.memorials.find(x=>x.side==="Petitioner")?.title||"Petitioner Memorial",sections:readPanelSections(p)},{side:"Respondent",title:currentDocument.memorials.find(x=>x.side==="Respondent")?.title||"Respondent Memorial",sections:readPanelSections(r)}];
+data.sections=[...data.memorials.flatMap(m=>m.sections.map(s=>({title:m.side+" — "+s.title,content:s.content,html:s.html})))];
+}else{data.sections=readPanelSections(document.getElementById("sections"))}
+return data
 }
-];
-
-data.sections=[
-...data.memorials[0].sections.map(section=>({
-title:"Petitioner — "+section.title,
-content:section.content
-})),
-...data.memorials[1].sections.map(section=>({
-title:"Respondent — "+section.title,
-content:section.content
-}))
-];
-
-}else{
-data.sections=readPanelSections(
-document.getElementById("sections")
-);
+function getDrafts(){try{return JSON.parse(localStorage.getItem(DRAFT_KEY)||"[]")}catch{return[]}}
+function upsertDraft(data){
+const drafts=getDrafts(),id=data.id||Date.now(),index=drafts.findIndex(d=>d.id===id);
+data.id=id;if(index>=0)drafts[index]=data;else drafts.unshift(data);
+localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts.slice(0,30)))
 }
-
-return data;
-}
-
-/* Save Draft */
-
 function saveDraft(){
-const data=getCurrentData();
-
-if(!data){
-alert("Generate a document first.");
-return;
+const data=getCurrentData();if(!data){alert("Generate a document first.");return}
+try{data.id=currentDocument.id||Date.now();data.savedAt=new Date().toLocaleString();data.autoSaved=false;upsertDraft(data);currentDocument=data;document.getElementById("autosaveStatus").textContent="Saved on this device";alert("Draft saved. You can reopen and edit it from Saved Drafts.")}catch(e){alert("Could not save draft. Browser storage may be full.")}
 }
-
-try{
-const drafts=JSON.parse(
-localStorage.getItem("nyayaAI_drafts")||"[]"
-);
-
-data.id=Date.now();
-data.savedAt=new Date().toLocaleString();
-
-drafts.unshift(data);
-
-localStorage.setItem(
-"nyayaAI_drafts",
-JSON.stringify(drafts.slice(0,30))
-);
-
-alert("Draft saved on this device.");
-
-}catch(error){
-alert("Could not save draft. Browser storage may be full.");
-}
-}
-
-/* Saved Draft List */
-
 function renderSaved(){
-const root=document.getElementById("savedList");
-root.innerHTML="";
-
-let drafts=[];
-
-try{
-drafts=JSON.parse(
-localStorage.getItem("nyayaAI_drafts")||"[]"
-);
-}catch{
-drafts=[];
+const root=document.getElementById("savedList");root.innerHTML="";const drafts=getDrafts();
+if(!drafts.length){root.textContent="No saved drafts yet.";return}
+drafts.forEach(d=>{
+const box=document.createElement("div");box.className="item";
+const title=document.createElement("h3");title.textContent=d.title||"Untitled Draft";
+const date=document.createElement("p");date.className="small";date.textContent=(d.savedAt||"Saved draft")+(d.autoSaved?" • Autosaved":"");
+const type=document.createElement("p");type.className="small";type.textContent=d.mode==="moot_court"?"Includes Petitioner and Respondent memorials.":"Type: "+(d.documentType||d.mode||"Legal document");
+const open=document.createElement("button");open.className="secondary";open.textContent="Open / Edit";open.onclick=()=>restoreDraft(d.id);
+const rename=document.createElement("button");rename.className="secondary";rename.textContent="Rename";rename.onclick=()=>renameDraft(d.id);
+const duplicate=document.createElement("button");duplicate.className="secondary";duplicate.textContent="Duplicate";duplicate.onclick=()=>duplicateDraft(d.id);
+const del=document.createElement("button");del.className="danger";del.textContent="Delete";del.onclick=()=>deleteDraft(d.id);
+box.append(title,date,type,open,rename,duplicate,del);root.appendChild(box)
+})
 }
-
-if(!drafts.length){
-root.textContent="No saved drafts yet.";
-return;
-}
-
-drafts.forEach(draft=>{
-const box=document.createElement("div");
-box.className="item";
-
-const title=document.createElement("h3");
-title.textContent=draft.title||"Untitled Draft";
-
-const date=document.createElement("p");
-date.className="small";
-date.textContent=draft.savedAt||"Saved draft";
-
-const type=document.createElement("p");
-type.className="small";
-type.textContent=
-draft.mode==="moot_court"
-?"Includes Petitioner and Respondent memorials."
-:"Type: "+(draft.documentType||draft.mode||"Legal document");
-
-const open=document.createElement("button");
-open.className="secondary";
-open.textContent="Open";
-open.onclick=()=>restoreDraft(draft.id);
-
-const remove=document.createElement("button");
-remove.className="danger";
-remove.textContent="Delete";
-remove.onclick=()=>deleteDraft(draft.id);
-
-box.append(title,date,type,open,remove);
-root.appendChild(box);
-});
-}
-
-/* Restore Draft */
-
 function restoreDraft(id){
-let drafts=[];
-
-try{
-drafts=JSON.parse(
-localStorage.getItem("nyayaAI_drafts")||"[]"
-);
-}catch{
-alert("Saved drafts could not be read.");
-return;
+const draft=getDrafts().find(d=>d.id===id);if(!draft){alert("Draft not found.");return}
+currentDocument={...draft};document.getElementById("facts").value=draft.facts||"";document.getElementById("mode").value=draft.mode||"case_analysis";
+document.getElementById("documentType").value=draft.documentType||"";document.getElementById("side").value=draft.side||"";document.getElementById("language").value=draft.language||"English";
+updateSideNote();showPage("workspace");try{showSections(draft);setStatus("Saved draft opened. Changes will autosave on this device.")}catch(e){setStatus("Could not restore draft: "+e.message)}
 }
-
-const draft=drafts.find(item=>item.id===id);
-
-if(!draft){
-alert("Draft not found.");
-return;
+function renameDraft(id){
+const drafts=getDrafts(),d=drafts.find(x=>x.id===id);if(!d)return;
+const name=prompt("Enter a new draft title:",d.title||"Untitled Draft");if(name===null)return;
+d.title=name.trim()||"Untitled Draft";d.savedAt=new Date().toLocaleString();localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts));renderSaved()
 }
-
-currentDocument=draft;
-
-document.getElementById("facts").value=draft.facts||"";
-document.getElementById("mode").value=draft.mode||"case_analysis";
-document.getElementById("documentType").value=draft.documentType||"";
-document.getElementById("side").value=draft.side||"";
-document.getElementById("language").value=draft.language||"English";
-
-updateSideNote();
-showPage("workspace");
-
-try{
-showSections(draft);
-setStatus("Saved draft restored.");
-}catch(error){
-setStatus("Could not restore draft: "+error.message);
+function duplicateDraft(id){
+const drafts=getDrafts(),d=drafts.find(x=>x.id===id);if(!d)return;
+const copy=JSON.parse(JSON.stringify(d));copy.id=Date.now();copy.title=(d.title||"Draft")+" (Copy)";copy.savedAt=new Date().toLocaleString();copy.autoSaved=false;drafts.unshift(copy);localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts.slice(0,30)));renderSaved()
 }
-}
-
-/* Delete Draft */
-
 function deleteDraft(id){
-if(!confirm("Delete this saved draft?"))return;
-
-let drafts=[];
-
-try{
-drafts=JSON.parse(
-localStorage.getItem("nyayaAI_drafts")||"[]"
-);
-}catch{}
-
-localStorage.setItem(
-"nyayaAI_drafts",
-JSON.stringify(drafts.filter(item=>item.id!==id))
-);
-
-renderSaved();
+if(!confirm("Delete this saved draft?"))return;const drafts=getDrafts().filter(d=>d.id!==id);localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts));renderSaved()
 }
-
-/* Copy complete document */
-
 async function copyDocument(){
-const data=getCurrentData();
-
-if(!data){
-alert("Generate a document first.");
-return;
+const d=getCurrentData();if(!d){alert("Generate a document first.");return}
+let out=(d.title||"Legal Document")+"\n\n";
+const groups=d.mode==="moot_court"?d.memorials:[{title:d.title,sections:d.sections}];
+(groups||[]).forEach(m=>{out+="\n"+(m.title||"")+"\n\n";(m.sections||[]).forEach(s=>out+=s.title+"\n"+s.content+"\n\n")});
+if(d.researchDisplay?.length){out+="RESEARCH AUTHORITIES\n";d.researchDisplay.forEach(x=>out+=x.name+"\n"+x.details+"\n"+x.url+"\n\n")}
+try{await navigator.clipboard.writeText(out);alert("Document copied.")}catch{alert("Copy unavailable in this browser.")}
 }
 
-let output=data.title+"\n\n";
-
-if(
-data.mode==="moot_court"&&
-Array.isArray(data.memorials)
-){
-data.memorials.forEach(memorial=>{
-output+=
-"====================================\n"+
-memorial.title.toUpperCase()+
-"\n====================================\n\n";
-
-memorial.sections.forEach(section=>{
-output+=
-section.title+"\n\n"+
-section.content+"\n\n";
-});
-});
-
-}else{
-data.sections.forEach(section=>{
-output+=
-section.title+"\n\n"+
-section.content+"\n\n";
-});
+/* DOCX generation using the docx browser library */
+function htmlToDocxParagraphs(html,Paragraph,TextRun,AlignmentType){
+const doc=document.createElement("div");doc.innerHTML=sanitizeEditorHTML(html||"");
+const paras=[];
+function walk(node,style={}){
+if(node.nodeType===Node.TEXT_NODE){if(node.textContent)paras.push(new TextRun({text:node.textContent,...style}));return}
+if(node.nodeType!==Node.ELEMENT_NODE)return;
+const tag=node.tagName,st={...style};
+if(tag==="B"||tag==="STRONG")st.bold=true;if(tag==="I"||tag==="EM")st.italics=true;if(tag==="U")st.underline={};
+if(tag==="BR"){paras.push(new TextRun({text:"\n"}));return}
+if(tag==="P"||tag==="DIV"||tag==="LI"||/^H[1-6]$/.test(tag)){
+if(paras.length)paras.push(new TextRun({text:"\n"}));
+[...node.childNodes].forEach(n=>walk(n,st));paras.push(new TextRun({text:"\n"}));return
 }
-
-if(data.researchDisplay?.length){
-output+="\nRESEARCH AUTHORITIES\n\n";
-
-data.researchDisplay.forEach(item=>{
-output+=item.name+"\n"+item.details+"\n";
-if(item.url)output+=item.url+"\n";
-output+="\n";
-});
+[...node.childNodes].forEach(n=>walk(n,st))
 }
-
-if(data.missingInformation?.length){
-output+="\nMISSING INFORMATION\n";
-output+=data.missingInformation.join("\n")+"\n";
+[...doc.childNodes].forEach(n=>walk(n));
+const textRuns=paras.length?paras:[new TextRun({text:""})];
+return [new Paragraph({children:textRuns,alignment:AlignmentType.JUSTIFIED,spacing:{line:360,after:160}})]
 }
-
-if(data.reviewWarnings?.length){
-output+="\nREVIEW WARNINGS\n";
-output+=data.reviewWarnings.join("\n")+"\n";
-}
-
-output+="\n"+(data.researchNotice||"");
-output+="\n"+(data.legalNotice||"");
-
+async function downloadDOCX(){
+const d=getCurrentData();if(!d){alert("Generate a document first.");return}
+if(!window.docx){alert("DOCX library did not load. Check your internet connection, refresh the page and try again.");return}
 try{
-await navigator.clipboard.writeText(output);
-alert("Complete document copied.");
-}catch{
-alert("Copy unavailable. Please use your browser's copy option or Download PDF.");
+const {Document,Packer,Paragraph,TextRun,HeadingLevel,AlignmentType,PageNumber,Footer,Header}=window.docx;
+const children=[];
+const addTitle=t=>children.push(new Paragraph({text:t||"Legal Document",heading:HeadingLevel.HEADING_1,spacing:{after:300}}));
+const groups=d.mode==="moot_court"?d.memorials:[{title:d.title||"Legal Document",sections:d.sections||[]}];
+groups.forEach((m,mi)=>{
+if(mi>0)children.push(new Paragraph({children:[new TextRun({text:"",break:1})],pageBreakBefore:true}));
+addTitle(m.title||d.title);
+(m.sections||[]).forEach(s=>{
+children.push(new Paragraph({text:s.title||"Section",heading:HeadingLevel.HEADING_2,spacing:{before:220,after:120}}));
+const html=s.html||plainTextToHTML(s.content||"");
+children.push(...htmlToDocxParagraphs(html,Paragraph,TextRun,AlignmentType));
+});
+});
+if(d.researchDisplay?.length){children.push(new Paragraph({text:"Research Authorities",heading:HeadingLevel.HEADING_1}));d.researchDisplay.forEach(x=>{children.push(new Paragraph({text:x.name||"Authority",heading:HeadingLevel.HEADING_2}));children.push(new Paragraph({text:x.details||""}));if(x.url)children.push(new Paragraph({text:x.url}))})}
+const docxDoc=new Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1020,right:1020,bottom:1134,left:1020}}},footers:{default:new Footer({children:[new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun("Page "),PageNumber.CURRENT]})]})},children}]});
+const blob=await Packer.toBlob(docxDoc);const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(d.title||"NyayaAI_Document").replace(/[^a-z0-9_-]+/gi,"_")+".docx";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}catch(e){console.error(e);alert("DOCX export failed: "+(e.message||"Unknown error")+". Try refreshing and exporting again.")}
 }
-}
-
-/* New Case */
-
 function newCase(){
 if(!confirm("Start a new case? Save your current draft first."))return;
-
-currentDocument=null;
-
-document.getElementById("facts").value="";
-document.getElementById("documentType").value="";
-document.getElementById("side").value="";
-document.getElementById("language").value="English";
-
-document.getElementById("sections").innerHTML="";
-document.getElementById("researchResults").innerHTML="";
-document.getElementById("missingResults").innerHTML="";
-document.getElementById("warningsResults").innerHTML="";
-
-document.getElementById("researchNotice").textContent="";
-document.getElementById("legalNotice").textContent="";
-
-document.getElementById("output").classList.add("hidden");
-
-setStatus("");
-updateSideNote();
-
-window.scrollTo({top:0,behavior:"smooth"});
+currentDocument=null;document.getElementById("facts").value="";document.getElementById("documentType").value="";document.getElementById("side").value="";document.getElementById("language").value="English";
+["sections","researchResults","missingResults","warningsResults"].forEach(id=>document.getElementById(id).innerHTML="");
+document.getElementById("researchNotice").textContent="";document.getElementById("legalNotice").textContent="";document.getElementById("output").classList.add("hidden");setStatus("");updateSideNote()
 }
-
 updateSideNote();
 </script>
-
 </body>
 </html>

@@ -1,316 +1,843 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#102b46">
-<meta name="description" content="NyayaAI - AI Legal Case File and Moot Court Memorial Generator">
-<title>NyayaAI - Legal Assistant</title>
+<meta name="description" content="NyayaAI - Professional AI Legal Research, Case Analysis, Moot Court and Drafting Assistant">
+<title>NyayaAI | Legal AI Platform</title>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#182638}
-header{background:#102b46;color:white;padding:20px}
-header h1{margin:0;font-size:25px}
-header p{margin:6px 0 0;color:#c6d5e4;font-size:13px}
-main{max-width:900px;margin:auto;padding:16px}
-.card{background:white;border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 15px #102b4610}
-h2{font-size:19px;margin:0 0 12px}
-textarea{width:100%;min-height:190px;padding:14px;border:1px solid #ccd6e1;border-radius:10px;font-size:15px;resize:vertical;line-height:1.5}
-button{border:0;border-radius:9px;padding:13px 16px;font-weight:bold;font-size:14px;cursor:pointer}
+:root{
+--navy:#102b46;
+--blue:#17466f;
+--light:#f2f5f9;
+--border:#dce4ed;
+--text:#192b3d;
+--muted:#718096;
+}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:var(--light);
+color:var(--text);
+}
+header{
+background:var(--navy);
+color:white;
+padding:17px 20px;
+}
+.header-inner{
+max-width:1100px;
+margin:auto;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+}
+.brand{font-size:24px;font-weight:bold}
+.brand small{
+display:block;
+font-size:11px;
+font-weight:normal;
+color:#c5d6e7;
+margin-top:4px;
+}
+.version{
+font-size:11px;
+background:#ffffff20;
+padding:7px 10px;
+border-radius:20px;
+}
+nav{
+background:white;
+border-bottom:1px solid var(--border);
+position:sticky;
+top:0;
+z-index:5;
+}
+.nav-inner{
+max-width:1100px;
+margin:auto;
+display:flex;
+gap:5px;
+overflow-x:auto;
+padding:8px 12px;
+}
+.nav-btn{
+background:transparent;
+color:#42556a;
+white-space:nowrap;
+padding:10px 13px;
+font-size:13px;
+}
+.nav-btn.active{
+background:#e8f0f8;
+color:var(--blue);
+}
+main{
+max-width:1100px;
+margin:auto;
+padding:20px 15px;
+}
+.card{
+background:white;
+border:1px solid var(--border);
+border-radius:14px;
+padding:19px;
+margin-bottom:16px;
+box-shadow:0 3px 12px #102b4608;
+}
+h1{font-size:25px;margin:0 0 8px}
+h2{font-size:19px;margin:0 0 13px}
+h3{font-size:15px}
+p{line-height:1.6}
+.small{
+font-size:12px;
+color:var(--muted);
+line-height:1.6;
+}
+.hero{
+background:linear-gradient(120deg,#102b46,#1c527e);
+color:white;
+border:0;
+padding:25px;
+}
+.hero p{color:#d2e0ed}
+.hero .small{color:#d2e0ed}
+.grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:12px;
+}
+.feature{
+border:1px solid var(--border);
+border-radius:12px;
+padding:16px;
+background:white;
+cursor:pointer;
+text-align:left;
+color:var(--text);
+}
+.feature:hover{border-color:#7c9fbe;background:#f8fbff}
+.feature .emoji{font-size:25px}
+.feature strong{display:block;margin:10px 0 5px}
+textarea,select,input{
+width:100%;
+padding:13px;
+border:1px solid #cbd6e2;
+border-radius:9px;
+font-size:14px;
+background:white;
+color:var(--text);
+}
+textarea{
+min-height:180px;
+resize:vertical;
+line-height:1.6;
+}
+label{
+display:block;
+font-size:13px;
+font-weight:bold;
+margin:13px 0 7px;
+}
+button{
+border:0;
+border-radius:9px;
+padding:12px 15px;
+font-weight:bold;
+font-size:13px;
+cursor:pointer;
+}
 button:disabled{opacity:.5;cursor:not-allowed}
-.primary{background:#173e63;color:white;width:100%;margin-top:12px}
-.secondary{background:#e8eef5;color:#173e63}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.primary{
+background:var(--blue);
+color:white;
+width:100%;
+margin-top:15px;
+}
+.secondary{background:#e9eff5;color:var(--blue)}
+.danger{background:#fceaea;color:#a42b2b}
+.actions{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin-bottom:15px;
+}
 .actions button{flex:1}
-#status{font-size:13px;color:#526477;margin-top:10px;white-space:pre-wrap;line-height:1.6}
-#output{display:none}
-.section{border:1px solid #dce4ed;border-radius:10px;margin:12px 0;overflow:hidden}
-.section h3{background:#edf2f7;padding:12px;margin:0;font-size:15px}
-.editor{padding:13px;min-height:100px;outline:none;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
-.editor:focus{background:#fbfdff;outline:2px solid #9bb8d4}
-.small{font-size:12px;color:#718096;line-height:1.5}
-.spinner{display:inline-block;width:13px;height:13px;border:2px solid #ccd6e1;border-top-color:#173e63;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:7px}
+.hidden{display:none!important}
+#status{
+white-space:pre-wrap;
+font-size:13px;
+line-height:1.6;
+margin-top:12px;
+color:#53677d;
+}
+.section{
+border:1px solid var(--border);
+border-radius:10px;
+margin:12px 0;
+overflow:hidden;
+}
+.section h3{
+background:#edf2f7;
+padding:12px;
+margin:0;
+}
+.editor{
+padding:14px;
+min-height:100px;
+outline:none;
+white-space:pre-wrap;
+line-height:1.7;
+overflow-wrap:anywhere;
+}
+.editor:focus{
+background:#fbfdff;
+outline:2px solid #9bb8d4;
+}
+.info{
+background:#eef5fb;
+border-left:4px solid #477ba7;
+padding:12px;
+border-radius:5px;
+font-size:13px;
+line-height:1.6;
+}
+.warning{
+background:#fff6e6;
+border-left:4px solid #d59a30;
+padding:12px;
+border-radius:5px;
+font-size:13px;
+line-height:1.6;
+}
+.item{
+padding:13px 0;
+border-bottom:1px solid var(--border);
+}
+.item:last-child{border:0}
+footer{
+text-align:center;
+padding:25px;
+font-size:12px;
+color:var(--muted);
+}
+.spinner{
+display:inline-block;
+width:14px;
+height:14px;
+border:2px solid #ccd6e1;
+border-top-color:var(--blue);
+border-radius:50%;
+animation:spin .8s linear infinite;
+margin-right:7px;
+vertical-align:middle;
+}
 @keyframes spin{to{transform:rotate(360deg)}}
-footer{text-align:center;padding:20px;color:#758397;font-size:12px}
-@media(max-width:500px){
- main{padding:10px}
- .card{padding:14px}
- .actions button{min-width:100%}
+@media(max-width:700px){
+.grid{grid-template-columns:repeat(2,1fr)}
+main{padding:12px 10px}
+.card{padding:15px}
+.hero{padding:20px}
+}
+@media(max-width:380px){
+.grid{grid-template-columns:1fr}
 }
 @media print{
- header,.input-area,.actions,.no-print,footer{display:none!important}
- body{background:white}
- main{max-width:none;padding:0}
- .card{box-shadow:none;padding:0}
- #output{display:block!important}
- .section{break-inside:avoid}
- .editor{padding:10px}
+header,nav,footer,.no-print,.input-area{display:none!important}
+body{background:white}
+main{padding:0;max-width:none}
+.card{box-shadow:none;border:0}
+#output{display:block!important}
+.section{break-inside:avoid}
 }
 </style>
 </head>
 
 <body>
+
 <header>
-<h1>⚖️ NyayaAI</h1>
-<p>AI-Powered Legal Case File & Moot Court Memorial Generator</p>
+<div class="header-inner">
+<div class="brand">
+⚖️ NyayaAI
+<small>AI Legal Research & Drafting Platform</small>
+</div>
+<div class="version">V4.0</div>
+</div>
 </header>
 
+<nav class="no-print">
+<div class="nav-inner">
+<button class="nav-btn active" data-page="home">Home</button>
+<button class="nav-btn" data-page="workspace">AI Workspace</button>
+<button class="nav-btn" data-page="saved">Saved Drafts</button>
+<button class="nav-btn" data-page="help">Help & Legal</button>
+</div>
+</nav>
+
 <main>
-<div class="card input-area">
-<h2>Create Your Legal Case File</h2>
 
-<p class="small">
-Enter your case facts. NyayaAI will analyse the parties, legal issues,
-applicable laws and legal document structure.
-</p>
+<!-- HOME -->
+<section id="home" class="page">
 
-<textarea id="facts" placeholder="Paste your complete case facts here..."></textarea>
+<div class="card hero">
+<h1>Welcome to NyayaAI</h1>
+<p>Your AI-powered legal research, analysis and drafting workspace.</p>
+<div class="small">
+Designed for law students, moot court participants and legal research learners.
+</div>
+</div>
+
+<div class="card">
+<h2>Choose Your Legal Tool</h2>
+
+<div class="grid">
+
+<button class="feature" onclick="openWorkspace('case_analysis')">
+<div class="emoji">⚖️</div>
+<strong>Case Analysis</strong>
+<div class="small">Analyse facts, issues, laws and arguments.</div>
+</button>
+
+<button class="feature" onclick="openWorkspace('moot_court')">
+<div class="emoji">🎓</div>
+<strong>Moot Court</strong>
+<div class="small">Prepare professional memorial structures.</div>
+</button>
+
+<button class="feature" onclick="openWorkspace('legal_research')">
+<div class="emoji">🔍</div>
+<strong>Legal Research</strong>
+<div class="small">Identify laws, legal principles and research gaps.</div>
+</button>
+
+<button class="feature" onclick="openWorkspace('legal_drafting')">
+<div class="emoji">📝</div>
+<strong>Legal Drafting</strong>
+<div class="small">Prepare preliminary legal document drafts.</div>
+</button>
+
+<button class="feature" onclick="openWorkspace('document_analysis')">
+<div class="emoji">📄</div>
+<strong>Document Analysis</strong>
+<div class="small">Analyse extracted document text.</div>
+</button>
+
+<button class="feature" onclick="showPage('saved')">
+<div class="emoji">💾</div>
+<strong>Saved Drafts</strong>
+<div class="small">View drafts saved on this device.</div>
+</button>
+
+</div>
+</div>
+
+<div class="card">
+<h2>Important Notice</h2>
+<div class="warning">
+NyayaAI generates AI-assisted legal information and preliminary drafts.
+It is not a substitute for a qualified advocate. Verify all legal provisions,
+judgments, citations, court rules and facts before relying on any output.
+</div>
+</div>
+</section>
+
+<!-- WORKSPACE -->
+<section id="workspace" class="page hidden">
+
+<div class="card">
+<h2>AI Legal Workspace</h2>
+<p class="small">Select a tool, enter your facts and generate your document.</p>
+
+<label for="mode">Select AI Tool</label>
+<select id="mode">
+<option value="case_analysis">Case Analysis</option>
+<option value="moot_court">Moot Court Memorial</option>
+<option value="legal_research">Legal Research</option>
+<option value="legal_drafting">Legal Drafting</option>
+<option value="document_analysis">Document Analysis</option>
+</select>
+
+<label for="documentType">Document Type (if applicable)</label>
+<input id="documentType" placeholder="Example: Bail Application, Plaint, Legal Notice">
+
+<label for="side">Your Side</label>
+<select id="side">
+<option value="">Not specified</option>
+<option value="Petitioner">Petitioner</option>
+<option value="Respondent">Respondent</option>
+<option value="Plaintiff">Plaintiff</option>
+<option value="Defendant">Defendant</option>
+<option value="Complainant">Complainant</option>
+<option value="Accused">Accused</option>
+<option value="Both sides">Both sides</option>
+</select>
+
+<label for="language">Output Language</label>
+<select id="language">
+<option value="English">English</option>
+<option value="Hindi">Hindi</option>
+<option value="Simple English">Simple English</option>
+</select>
+
+<label for="facts">Case Facts / Legal Problem</label>
+<textarea id="facts" placeholder="Enter complete case facts, moot proposition or legal problem here..."></textarea>
+
+<div class="small">
+Provide accurate facts. Do not enter confidential client information
+or sensitive personal data into this development version.
+</div>
 
 <button class="primary" id="generateButton" onclick="generateCase()">
-✨ Generate Complete Case File
+✨ Generate Legal Document
 </button>
 
 <div id="status" role="status" aria-live="polite"></div>
-
-<p class="small">
-Do not enter confidential client information unless you have appropriate consent and secure data protection.
-</p>
 </div>
 
-<div id="output" class="card">
+<div id="output" class="card hidden">
 <div class="actions no-print">
 <button class="secondary" onclick="saveDraft()">Save Draft</button>
+<button class="secondary" onclick="copyDocument()">Copy</button>
 <button class="secondary" onclick="window.print()">Download PDF</button>
-<button class="secondary" onclick="copyDocument()">Copy Document</button>
 <button class="secondary" onclick="newCase()">New Case</button>
 </div>
 
-<h2 id="documentTitle">Generated Legal Case File</h2>
-<p class="small">
-All sections are editable. Verify facts, laws, judgments and citations before using the document.
-</p>
-<div id="sections"></div>
+<h2 id="documentTitle">Generated Legal Document</h2>
+<div id="documentMeta" class="small"></div>
+
+<div class="info">
+All generated sections are editable. Review every fact, provision and citation.
 </div>
+
+<div id="sections"></div>
+
+<div id="researchResults"></div>
+<div id="missingResults"></div>
+<div id="warningsResults"></div>
+
+<p class="small" id="researchNotice"></p>
+</div>
+
+</section>
+
+<!-- SAVED DRAFTS -->
+<section id="saved" class="page hidden">
+<div class="card">
+<h2>Saved Drafts</h2>
+<p class="small">Drafts are stored locally in this browser on this device. They are not synced to an account.</p>
+<div id="savedList"></div>
+</div>
+</section>
+
+<!-- HELP AND LEGAL -->
+<section id="help" class="page hidden">
+
+<div class="card">
+<h2>Help & Legal Center</h2>
+<p class="small">Important information about using NyayaAI.</p>
+
+<div class="item">
+<h3>Privacy Policy</h3>
+<p class="small">
+This development version sends submitted facts and text to the configured
+AI service through the NyayaAI backend for processing. Drafts saved using
+the Save Draft feature are stored in this browser's local storage.
+Do not submit confidential client information or sensitive personal data.
+A complete policy describing the final data practices must be published
+before public launch.
+</p>
+</div>
+
+<div class="item">
+<h3>Terms & Conditions</h3>
+<p class="small">
+Use NyayaAI lawfully and responsibly. Users are responsible for the
+accuracy and legality of information they submit. AI-generated material
+must be independently reviewed before academic, professional or court use.
+</p>
+</div>
+
+<div class="item">
+<h3>Legal Disclaimer</h3>
+<p class="small">
+NyayaAI is an AI-assisted legal education, research and drafting tool.
+It does not establish an advocate-client relationship and does not
+provide guaranteed legal advice. AI outputs may contain errors,
+outdated provisions or incorrect citations. Verify all legal material
+from authoritative sources and consult a qualified advocate where needed.
+</p>
+</div>
+
+<div class="item">
+<h3>Data Deletion</h3>
+<p class="small">
+Locally saved drafts can be deleted from the Saved Drafts section.
+A complete account-data deletion process will be provided if and when
+account functionality is introduced.
+</p>
+</div>
+
+<div class="item">
+<h3>Copyright Policy</h3>
+<p class="small">
+Users must ensure they have the right to submit documents and other
+content. Do not upload or reproduce copyrighted material unlawfully.
+The final ownership and permitted-use policy will be published before launch.
+</p>
+</div>
+
+<div class="item">
+<h3>Contact & Support</h3>
+<p class="small">
+For technical issues, feedback or privacy queries, contact:
+</p>
+<strong id="supportEmail">[NyayaAI Support Gmail - To be added]</strong>
+</div>
+
+<div class="warning">
+These are preliminary in-app notices, not a complete legally reviewed
+policy package. Final policies must accurately describe the actual
+service, operator, data processing, retention, security and applicable law.
+</div>
+</div>
+
+</section>
+
 </main>
 
-<footer>NyayaAI • Legal Research and Drafting Assistant • V3.2</footer>
+<footer>
+NyayaAI • AI Legal Research & Drafting Platform • V4.0
+</footer>
 
 <script>
 "use strict";
 
-const API_URL = "https://mute-glade-dd87nyayaai-api.ravinder7018686.workers.dev/";
+const API_URL =
+"https://mute-glade-dd87nyayaai-api.ravinder7018686.workers.dev/";
 
+let currentDocument = null;
 let generationTimer = null;
-let browserTimeout = null;
-let startTime = 0;
+let requestStart = 0;
+
+function showPage(page){
+document.querySelectorAll(".page").forEach(section=>{
+section.classList.add("hidden");
+});
+
+const target = document.getElementById(page);
+if(target) target.classList.remove("hidden");
+
+document.querySelectorAll(".nav-btn").forEach(button=>{
+button.classList.toggle("active",button.dataset.page===page);
+});
+
+if(page==="saved") renderSaved();
+
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll(".nav-btn").forEach(button=>{
+button.addEventListener("click",()=>{
+showPage(button.dataset.page);
+});
+});
+
+function openWorkspace(mode){
+document.getElementById("mode").value=mode;
+showPage("workspace");
+}
 
 function setStatus(message){
- document.getElementById("status").textContent = message;
+document.getElementById("status").textContent=message;
+}
+
+function addTextSection(root,title,content){
+const box=document.createElement("div");
+box.className="section";
+
+const heading=document.createElement("h3");
+heading.textContent=title;
+
+const editor=document.createElement("div");
+editor.className="editor";
+editor.contentEditable="true";
+editor.spellcheck=true;
+editor.textContent=content || "";
+
+box.append(heading,editor);
+root.appendChild(box);
 }
 
 function showSections(data){
- const root = document.getElementById("sections");
- root.innerHTML = "";
+const root=document.getElementById("sections");
+root.innerHTML="";
 
- document.getElementById("documentTitle").textContent =
- data.title || "Generated Legal Case File";
+const sections=Array.isArray(data.sections)?data.sections:[];
 
- let sections = Array.isArray(data.sections) ? data.sections : [];
+if(!sections.length){
+throw new Error("AI returned no usable sections.");
+}
 
- if(!sections.length && data.text){
-  sections = [{
-   title:"Complete Legal Case File",
-   content:data.text
-  }];
- }
+sections.forEach((section,index)=>{
+addTextSection(
+root,
+(index+1)+". "+(section.title||"Section"),
+section.content||""
+);
+});
 
- if(!sections.length){
-  throw new Error("AI returned no usable sections.");
- }
+document.getElementById("documentTitle").textContent=
+data.title||"Generated Legal Document";
 
- sections.forEach((item,index)=>{
-  const box = document.createElement("div");
-  box.className = "section";
+document.getElementById("documentMeta").textContent=
+"Type: "+(data.documentType||"Not specified")+
+" | Category: "+(data.caseType||"Not specified")+
+" | Court: "+(data.court||"Not specified")+
+" | Side: "+(data.clientSide||"Not established");
 
-  const heading = document.createElement("h3");
-  heading.textContent = (index+1)+". "+(item.title || "Section");
+const research=document.getElementById("researchResults");
+research.innerHTML="";
 
-  const editor = document.createElement("div");
-  editor.className = "editor";
-  editor.contentEditable = "true";
-  editor.spellcheck = true;
-  editor.textContent = item.content || "";
+if(Array.isArray(data.research)&&data.research.length){
+const heading=document.createElement("h3");
+heading.textContent="Research Authorities";
+research.appendChild(heading);
 
-  box.append(heading,editor);
-  root.appendChild(box);
- });
+data.research.forEach(item=>{
+const box=document.createElement("div");
+box.className="section";
 
- document.getElementById("output").style.display = "block";
- document.getElementById("output").scrollIntoView({behavior:"smooth"});
+const title=document.createElement("h3");
+title.textContent=item.name||"Authority";
+
+const content=document.createElement("div");
+content.className="editor";
+content.textContent=
+"Citation: "+(item.citation||"Not provided")+
+"\nCourt: "+(item.court||"Not provided")+
+"\nYear: "+(item.year||"Not provided")+
+"\nPrinciple: "+(item.principle||"Not provided")+
+"\nStatus: "+(item.status||"Verification required")+
+(item.url?"\nURL: "+item.url:"");
+
+box.append(title,content);
+research.appendChild(box);
+});
+}
+
+renderList("missingResults","Missing Information",data.missingInformation);
+renderList("warningsResults","Review Warnings",data.reviewWarnings);
+
+document.getElementById("researchNotice").textContent=
+data.researchNotice||"Verify all legal information before use.";
+
+document.getElementById("output").classList.remove("hidden");
+document.getElementById("output").scrollIntoView({behavior:"smooth"});
+}
+
+function renderList(id,title,items){
+const root=document.getElementById(id);
+root.innerHTML="";
+
+if(!Array.isArray(items)||!items.length)return;
+
+const heading=document.createElement("h3");
+heading.textContent=title;
+root.appendChild(heading);
+
+items.forEach(item=>{
+const div=document.createElement("div");
+div.className="info";
+div.style.margin="8px 0";
+div.textContent=typeof item==="string"?item:JSON.stringify(item);
+root.appendChild(div);
+});
 }
 
 async function generateCase(){
- const facts = document.getElementById("facts").value.trim();
- const button = document.getElementById("generateButton");
- const output = document.getElementById("output");
+const facts=document.getElementById("facts").value.trim();
+const button=document.getElementById("generateButton");
 
- if(!facts){
-  alert("Please enter your case facts first.");
-  return;
- }
-
- if(facts.length < 30){
-  alert("Please provide more detailed case facts.");
-  return;
- }
-
- if(button.disabled) return;
-
- button.disabled = true;
- output.style.display = "none";
- document.getElementById("sections").innerHTML = "";
-
- startTime = Date.now();
- setStatus("Starting NyayaAI analysis...");
-
- generationTimer = setInterval(()=>{
-  const seconds = Math.floor((Date.now()-startTime)/1000);
-  setStatus("⏳ Analysing your case with Gemini AI...\nTime elapsed: "+seconds+" seconds");
- },1000);
-
- const controller = new AbortController();
-
- browserTimeout = setTimeout(()=>{
-  controller.abort();
- },120000);
-
- try{
-  const response = await fetch(API_URL,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({facts:facts}),
-   signal:controller.signal
-  });
-
-  let data;
-
-  try{
-   data = await response.json();
-  }catch(parseError){
-   throw new Error("Backend returned an invalid response. Please check the Worker logs.");
-  }
-
-  if(!response.ok){
-   const error = new Error(data.error || "AI service error: HTTP "+response.status);
-   error.details = data.details;
-   error.suggestion = data.suggestion;
-   error.code = data.code;
-   error.providerStatus = data.providerStatus;
-   error.httpStatus = response.status;
-   throw error;
-  }
-
-  if(!data.text && !Array.isArray(data.sections)){
-   throw new Error("Invalid response: no generated document was received.");
-  }
-
-  showSections(data);
-  setStatus("✓ Case file generated successfully. Review all legal details before use.");
-
- }catch(error){
-  let message = "Generation failed: "+(error.message || "Unknown error");
-
-  if(error.name === "AbortError"){
-   message = "Request timed out after 120 seconds. Check your internet connection and backend.";
-  }
-
-  if(error.details) message += "\nDetails: "+error.details;
-  if(error.code) message += "\nError code: "+error.code;
-  if(error.providerStatus) message += "\nProvider status: "+error.providerStatus;
-  if(error.suggestion) message += "\nSuggestion: "+error.suggestion;
-  if(error.httpStatus) message += "\nHTTP status: "+error.httpStatus;
-
-  setStatus(message);
-
- }finally{
-  clearTimeout(browserTimeout);
-  clearInterval(generationTimer);
-  browserTimeout = null;
-  generationTimer = null;
-  button.disabled = false;
- }
+if(!facts){
+alert("Please enter case facts first.");
+return;
 }
 
-function getDraftData(){
- const editors = [...document.querySelectorAll(".section")];
+if(facts.length<30){
+alert("Please enter more detailed case facts.");
+return;
+}
 
- return {
-  title:document.getElementById("documentTitle").textContent,
-  facts:document.getElementById("facts").value,
-  sections:editors.map(box=>({
-   title:box.querySelector("h3").textContent.replace(/^\d+\.\s*/,""),
-   content:box.querySelector(".editor").innerText
-  }))
- };
+if(button.disabled)return;
+
+button.disabled=true;
+document.getElementById("output").classList.add("hidden");
+
+const payload={
+mode:document.getElementById("mode").value,
+facts:facts,
+documentType:document.getElementById("documentType").value.trim(),
+side:document.getElementById("side").value,
+language:document.getElementById("language").value
+};
+
+requestStart=Date.now();
+
+setStatus("Starting NyayaAI analysis...");
+
+generationTimer=setInterval(()=>{
+const seconds=Math.floor((Date.now()-requestStart)/1000);
+setStatus("⏳ Analysing with Gemini AI...\nTime elapsed: "+seconds+" seconds");
+},1000);
+
+const controller=new AbortController();
+const timeout=setTimeout(()=>controller.abort(),120000);
+
+try{
+const response=await fetch(API_URL,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(payload),
+signal:controller.signal
+});
+
+let data;
+
+try{
+data=await response.json();
+}catch{
+throw new Error("Backend returned an invalid response.");
+}
+
+if(!response.ok){
+const error=new Error(data.error||"AI service error.");
+error.details=data.details;
+error.suggestion=data.suggestion;
+throw error;
+}
+
+if(data.success!==true||!Array.isArray(data.sections)){
+throw new Error("Invalid response received from backend.");
+}
+
+currentDocument={
+...data,
+facts:facts,
+mode:payload.mode,
+documentType:payload.documentType,
+side:payload.side,
+language:payload.language
+};
+
+showSections(data);
+setStatus("✓ Document generated. Review all legal details before use.");
+
+}catch(error){
+let message="Generation failed: "+(error.message||"Unknown error");
+
+if(error.name==="AbortError"){
+message="Request timed out after 120 seconds. Check your internet connection and backend.";
+}
+
+if(error.details)message+="\nDetails: "+error.details;
+if(error.suggestion)message+="\nSuggestion: "+error.suggestion;
+
+setStatus(message);
+
+}finally{
+clearTimeout(timeout);
+clearInterval(generationTimer);
+generationTimer=null;
+button.disabled=false;
+}
+}
+
+function getCurrentData(){
+if(!currentDocument)return null;
+
+const sections=[...document.querySelectorAll("#sections .section")];
+
+return{
+...currentDocument,
+title:document.getElementById("documentTitle").textContent,
+sections:sections.map(box=>({
+title:box.querySelector("h3").textContent.replace(/^\d+\.\s*/,""),
+content:box.querySelector(".editor").innerText
+}))
+};
 }
 
 function saveDraft(){
- const data = getDraftData();
+const data=getCurrentData();
 
- try{
-  localStorage.setItem("nyayaAI_draft",JSON.stringify(data));
-  alert("Draft saved on this device.");
- }catch(error){
-  alert("Could not save draft. Device storage may be full or unavailable.");
- }
+if(!data){
+alert("Generate a document first.");
+return;
 }
 
-async function copyDocument(){
- if(document.getElementById("output").style.display === "none"){
-  alert("Generate a case file first.");
-  return;
- }
+try{
+const drafts=JSON.parse(localStorage.getItem("nyayaAI_drafts")||"[]");
 
- const data = getDraftData();
- const text = data.title+"\n\n"+
- data.sections.map(s=>s.title+"\n\n"+s.content).join("\n\n");
+data.id=Date.now();
+data.savedAt=new Date().toLocaleString();
 
- try{
-  await navigator.clipboard.writeText(text);
-  alert("Document copied.");
- }catch(error){
-  alert("Copy unavailable. Try opening the website in Chrome or use Download PDF.");
- }
+drafts.unshift(data);
+
+localStorage.setItem(
+"nyayaAI_drafts",
+JSON.stringify(drafts.slice(0,30))
+);
+
+alert("Draft saved on this device.");
+}catch(error){
+alert("Could not save draft. Browser storage may be full.");
+}
 }
 
-function newCase(){
- if(!confirm("Start a new case? Save your current draft first.")) return;
+function renderSaved(){
+const root=document.getElementById("savedList");
+root.innerHTML="";
 
- document.getElementById("facts").value = "";
- document.getElementById("sections").innerHTML = "";
- document.getElementById("output").style.display = "none";
- setStatus("");
+let drafts=[];
+
+try{
+drafts=JSON.parse(localStorage.getItem("nyayaAI_drafts")||"[]");
+}catch{}
+
+if(!drafts.length){
+root.textContent="No saved drafts yet.";
+return;
 }
 
-window.addEventListener("load",()=>{
- try{
-  const saved = localStorage.getItem("nyayaAI_draft");
+drafts.forEach(draft=>{
+const box=document.createElement("div");
+box.className="item";
 
-  if(saved){
-   const data = JSON.parse(saved);
-   document.getElementById("facts").value = data.facts || "";
+const title=document.createElement("h3");
+title.textContent=draft.title||"Untitled Draft";
 
-   if(Array.isArray(data.sections) && data.sections.length){
-    showSections(data);
-    setStatus("Previous saved draft restored.");
-   }
-  }
- }catch(error){
-  console.error("Draft could not be loaded.",error);
- }
+const date=document.createElement("p");
+date.className="small";
+date.textContent=draft.savedAt||"Saved draft";
+
+const open=document.createElement("button");
+open.className="secondary";
+open.textContent="Open";
+open.onclick=()=>restoreDraft(draft.id);
+
+const remove=document.createElement("button");
+remove.className="danger";
+remove.textContent="Delete";
+remove.onclick=()=>deleteDraft(draft.id);
+
+box.append(title,date,open,remove);
+root.appendChild(box);
 });
-</script>
-</body>
-</html>
+}
+
+function restoreDraft(id){
+const

@@ -1560,4 +1560,49 @@ ROUTES.contact={title:"Contact Us",build(){
  return root;
 }};
 
-/* ========================
+/* =====================================================================
+   PAGE: ABOUT
+   ===================================================================== */
+ROUTES.about={title:"About NyayaAI",build(){
+ const root=h("section",{class:"page"});
+ root.append(pageHead("About NyayaAI","Version "+CONFIG.VERSION));
+ const status=h("div",{class:"status"});
+ const sv=btn("Check service status",async()=>{
+  await withBusy(sv,status,"status",async()=>{
+   const d=await apiFetch("/");
+   return "Service "+(d.status||"reachable")+(d.version?" · Worker version "+d.version:"")+".";
+  },"Checking…");
+ },"secondary");
+ root.append(
+  h("div",{class:"panel"},h("h2",{},"Purpose"),h("p",{},"NyayaAI helps students, researchers and legal professionals research Indian law and prepare preliminary drafts faster.")),
+  h("div",{class:"panel"},h("h2",{},"What it can do"),h("ul",{},
+   h("li",{},"Search an indexed database of judgments and statutes, and look up citations."),
+   h("li",{},"Draft case documents, research reports, legal notices and moot court material with AI assistance."),
+   h("li",{},"Summarise judgment text you provide."),
+   h("li",{},"Edit documents and export them as PDF or DOCX."))),
+  h("div",{class:"panel"},h("h2",{},"Connected services"),h("ul",{},
+   h("li",{},"NyayaAI Cloudflare Worker (API gateway)."),
+   h("li",{},"Google Gemini API (AI generation, called by the Worker)."),
+   h("li",{},"api.kanoon.dev (judgment and statute search data, called by the Worker)."),
+   h("li",{},"cdnjs (DOCX export library)."))),
+  h("div",{class:"panel"},h("h2",{},"Limitations"),h("ul",{},
+   h("li",{},"NyayaAI is not a law firm and does not provide legal representation or legal advice."),
+   h("li",{},"AI output may be wrong or incomplete. Verify everything against official sources."),
+   h("li",{},"Database coverage is partial. Missing results prove nothing."),
+   h("li",{},"Saved documents live only in your browser."))),
+  h("div",{class:"panel"},h("h2",{},"Version"),h("p",{},"NyayaAI V"+CONFIG.VERSION),sv,status));
+ return root;
+}};
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+$("#menuBtn").addEventListener("click",()=>{$("#drawer").classList.contains("open")?closeMenu():openMenu();});
+$("#overlay").addEventListener("click",closeMenu);
+document.querySelectorAll("#drawer a").forEach(a=>a.addEventListener("click",()=>{closeMenu();}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
+window.addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>

@@ -1,379 +1,912 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#102b46">
-<meta name="description" content="NyayaAI - AI Legal Research, Judgment Search, Citation Verification, Case Analysis and Legal Drafting">
-<title>NyayaAI | Legal AI Platform V7.0</title>
-<script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+<meta name="description" content="NyayaAI V7.0 - Legal Research, Case Drafting, Judgment Search and Legal Document Management">
+<title>NyayaAI | Legal Platform V7.0</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.min.js"></script>
+
 <style>
+:root{
+  --navy:#102b46;
+  --blue:#1769aa;
+  --light:#f3f6fa;
+  --white:#fff;
+  --text:#1d2939;
+  --muted:#667085;
+  --border:#dce3eb;
+  --green:#16845b;
+  --red:#c0392b;
+}
 *{box-sizing:border-box}
-:root{--navy:#102b46;--blue:#1769aa;--light:#f3f6fa;--border:#dce3eb;--text:#172536;--muted:#64748b;--white:#fff;--green:#16834b;--red:#c0392b}
-body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--light);color:var(--text)}
-header{background:var(--navy);color:#fff;padding:15px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-.brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:10px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:24px;font-weight:bold}
-.brand h1{font-size:21px;margin:0}.brand p{font-size:11px;margin:4px 0 0;color:#d4e4f3}.version{border:1px solid #7892aa;border-radius:20px;padding:5px 10px;font-size:11px}
-nav{display:flex;gap:5px;flex-wrap:wrap;padding:9px 16px;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
-nav button{border:0;background:transparent;padding:10px 12px;border-radius:7px;color:var(--navy);font-weight:bold;cursor:pointer}
-nav button.active,nav button:hover{background:#e8f1fa;color:var(--blue)}
-main{max-width:1250px;margin:auto;padding:20px}.page{display:none}.page.active{display:block}
-.hero{background:linear-gradient(120deg,#102b46,#1c527e);color:#fff;border-radius:14px;padding:25px;margin-bottom:18px}
-.hero h2{margin:0 0 9px;font-size:25px}.hero p{margin:0;color:#d9e7f3;line-height:1.6}
-.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #102b4608}
-.card h3{margin:0 0 14px;color:var(--navy)}
-label{display:block;font-size:13px;font-weight:bold;margin:13px 0 7px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font:14px Arial;color:var(--text)}
-textarea{min-height:145px;resize:vertical;line-height:1.6}
-input:focus,select:focus,textarea:focus{outline:2px solid #b8d9f5;border-color:var(--blue)}
-button{font-family:inherit}.btn{border:0;border-radius:8px;background:var(--blue);color:#fff;padding:11px 15px;font-weight:bold;cursor:pointer;margin:5px 5px 5px 0}
-.btn:hover{filter:brightness(.93)}.btn.secondary{background:#e8eef5;color:var(--navy)}.btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.small{padding:8px 11px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.tool-tile{padding:18px;border:1px solid var(--border);border-radius:10px;background:#fff;cursor:pointer;text-align:left}.tool-tile:hover{border-color:var(--blue);background:#f6faff}
-.tool-tile strong{display:block;color:var(--navy);margin-bottom:6px}.tool-tile span{font-size:12px;color:var(--muted);line-height:1.5}
-.muted{color:var(--muted);font-size:13px;line-height:1.6}
-.status{padding:12px;border-radius:8px;background:#edf5fc;color:#174c78;margin:12px 0;font-size:13px;display:none;white-space:pre-wrap;overflow-wrap:anywhere}
-.status.error{background:#fff0ef;color:#a52c24}.status.success{background:#eaf8ef;color:#176b3b}
-.loading{display:none;text-align:center;padding:22px;color:var(--blue)}.spinner{width:28px;height:28px;border:3px solid #dbeafe;border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 10px}
-@keyframes spin{to{transform:rotate(360deg)}}.result-area{display:none}
-.result-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.memorial-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.memorial-tabs button{padding:10px 15px;border:1px solid var(--border);background:#fff;border-radius:8px;cursor:pointer}
-.memorial-tabs button.active{background:var(--navy);color:#fff}
-.editor-shell{background:#e8edf3;border-radius:10px;padding:15px;margin-top:12px}
-.toolbar{background:#fff;border:1px solid var(--border);border-radius:8px 8px 0 0;padding:9px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:sticky;top:58px;z-index:5}
-.toolbar button{border:1px solid #d5dde7;background:#fff;padding:7px 10px;border-radius:5px;cursor:pointer;font-size:13px}.toolbar select{width:auto;padding:7px;font-size:12px}.toolbar input[type=color]{width:34px;height:30px;padding:2px}
-.pages-wrap{padding:16px 0}.document-page{width:100%;max-width:850px;min-height:1050px;margin:0 auto 18px;background:#fff;padding:65px 70px;box-shadow:0 2px 10px #00000012;outline:none;line-height:1.7;overflow-wrap:anywhere}
-.document-page:focus{outline:2px solid #9bc8ed}.document-page h1,.document-page h2,.document-page h3{color:#111;text-align:center}.document-page h1{font-size:22px}.document-page h2{font-size:18px;margin-top:25px}.document-page p{margin:10px 0;text-align:justify}.document-page table{border-collapse:collapse;width:100%}.document-page td,.document-page th{border:1px solid #555;padding:7px}
-.notice{background:#fff8e8;border:1px solid #f1dba8;border-radius:8px;padding:12px;color:#74551a;font-size:12px;line-height:1.6}
-.draft-item,.result-item{border:1px solid var(--border);border-radius:9px;padding:14px;margin:10px 0;background:#fff}
-.result-item h4{margin:0 0 7px;color:var(--navy)}.result-item p{font-size:13px;line-height:1.55;margin:6px 0}.result-meta{font-size:12px;color:var(--muted);margin:5px 0 9px}
-.badge{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;background:#edf5fc;color:#174c78;margin:2px}
-.badge.good{background:#eaf8ef;color:#176b3b}.badge.warn{background:#fff6df;color:#815d12}.badge.bad{background:#fff0ef;color:#a52c24}
-.empty{text-align:center;padding:30px;color:var(--muted)}.small-note{font-size:11px;color:var(--muted);line-height:1.5}
-footer{text-align:center;padding:25px 15px;color:var(--muted);font-size:12px}hr{border:0;border-top:1px solid var(--border);margin:18px 0}
-@media(max-width:700px){main{padding:12px}.grid2,.grid3{grid-template-columns:1fr}.document-page{padding:30px 22px;min-height:850px}header{padding:13px}.hero{padding:20px}nav{padding:7px}nav button{padding:9px;font-size:12px}.toolbar{top:50px}}
-@media print{body{background:#fff}header,nav,footer,.no-print,.toolbar,#home,#saved,#help,#judgments,#acts,.hero,.input-card{display:none!important}main{padding:0;margin:0;max-width:none}#workspace{display:block!important}.result-area{display:block!important}.editor-shell{padding:0;background:#fff}.pages-wrap{padding:0}.document-page{width:100%;max-width:none;min-height:0;margin:0;padding:20mm 18mm;box-shadow:none;page-break-after:always}.document-page:last-child{page-break-after:auto}@page{size:A4;margin:0}}
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--light);
+  color:var(--text);
+}
+header{
+  background:var(--navy);
+  color:white;
+  padding:15px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.brand{font-size:21px;font-weight:bold}
+.version{font-size:11px;color:#c5d8ea;margin-top:4px}
+.menu-btn{
+  display:none;
+  background:#254967;
+  border:0;
+  color:white;
+  padding:9px 12px;
+  border-radius:6px;
+}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+aside{
+  width:225px;
+  background:white;
+  border-right:1px solid var(--border);
+  padding:16px 10px;
+  flex-shrink:0;
+}
+nav button{
+  width:100%;
+  border:0;
+  background:transparent;
+  text-align:left;
+  padding:13px 12px;
+  margin:3px 0;
+  border-radius:7px;
+  color:#344054;
+  cursor:pointer;
+  font-size:14px;
+}
+nav button:hover,nav button.active{
+  background:#eaf2fa;
+  color:var(--blue);
+  font-weight:bold;
+}
+main{padding:24px;width:100%;max-width:1500px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:25px;margin:0 0 8px}
+h2{font-size:19px;margin:0 0 14px}
+.subtitle{color:var(--muted);margin:0 0 22px;font-size:14px}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:15px;
+}
+.card{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:19px;
+  box-shadow:0 2px 5px rgba(16,43,70,.04);
+}
+.tool-card{cursor:pointer;transition:.15s}
+.tool-card:hover{border-color:var(--blue);transform:translateY(-2px)}
+.tool-icon{font-size:27px;margin-bottom:12px}
+.tool-card h3{margin:0 0 7px;font-size:16px}
+.tool-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.panel{
+  background:white;
+  padding:20px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  margin-bottom:18px;
+}
+label{
+  display:block;
+  font-weight:bold;
+  font-size:13px;
+  margin:14px 0 7px;
+}
+input,select,textarea{
+  width:100%;
+  border:1px solid #cbd5e1;
+  border-radius:7px;
+  padding:11px;
+  font:14px Arial;
+  background:white;
+  color:var(--text);
+}
+textarea{min-height:150px;resize:vertical;line-height:1.6}
+button{font-family:inherit}
+.btn{
+  border:0;
+  border-radius:7px;
+  background:var(--blue);
+  color:white;
+  padding:11px 16px;
+  cursor:pointer;
+  font-weight:bold;
+  margin:8px 5px 0 0;
+}
+.btn:hover{filter:brightness(.93)}
+.btn.secondary{background:#e8eef5;color:#23384e}
+.btn.danger{background:var(--red)}
+.btn.green{background:var(--green)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.result{
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:18px;
+  margin-top:18px;
+  min-height:60px;
+  line-height:1.7;
+  overflow-wrap:anywhere;
+}
+.status{font-size:13px;margin-top:10px;color:var(--muted)}
+.document-list{display:grid;gap:10px}
+.document-item{
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:13px;
+  background:#fff;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.document-item strong{display:block;margin-bottom:5px}
+.document-item small{color:var(--muted)}
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  padding:10px;
+  background:#edf2f7;
+  border:1px solid var(--border);
+  border-bottom:0;
+  border-radius:8px 8px 0 0;
+}
+.toolbar button,.toolbar select{
+  width:auto;
+  padding:7px 9px;
+  border:1px solid #ccd5df;
+  border-radius:5px;
+  background:white;
+  cursor:pointer;
+  font-size:13px;
+}
+.editor{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:0 0 8px 8px;
+  min-height:600px;
+  padding:35px;
+  outline:none;
+  font-family:"Times New Roman",serif;
+  font-size:12pt;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+.editor:focus{border-color:var(--blue)}
+.editor h1,.editor h2,.editor h3{font-family:"Times New Roman",serif}
+.editor p{margin:0 0 10px}
+.notice{
+  background:#fff8e7;
+  border:1px solid #f2d28b;
+  padding:12px;
+  border-radius:7px;
+  color:#795b15;
+  font-size:13px;
+  line-height:1.5;
+}
+.hidden{display:none!important}
+footer{
+  text-align:center;
+  color:var(--muted);
+  padding:25px;
+  font-size:12px;
+}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:var(--blue)}
+@media(max-width:750px){
+  .menu-btn{display:block}
+  .layout{display:block}
+  aside{display:none;width:100%;border-bottom:1px solid var(--border)}
+  aside.open{display:block}
+  main{padding:15px}
+  .editor{padding:18px;min-height:500px}
+  header{padding:12px 15px}
+}
+@media print{
+  body{background:white}
+  header,aside,.no-print,footer{display:none!important}
+  .layout{display:block}
+  main{padding:0;max-width:none}
+  .page{display:none!important}
+  #editorPage{display:block!important}
+  #editorPage .panel:first-child{display:none!important}
+  .editor{
+    border:0;
+    padding:0;
+    min-height:0;
+    font-size:12pt;
+    color:black;
+  }
+  @page{size:A4;margin:25mm 22mm}
+}
 </style>
 </head>
-<body>
-<header>
-  <div class="brand"><div class="logo">⚖</div><div><h1>NyayaAI</h1><p>AI Legal Research, Judgment Search & Drafting Platform</p></div></div>
-  <span class="version">VERSION 7.0</span>
-</header>
-<nav>
-  <button class="active" data-page="home" onclick="showPage('home',this)">Home</button>
-  <button data-page="workspace" onclick="showPage('workspace',this)">AI Workspace</button>
-  <button data-page="judgments" onclick="showPage('judgments',this)">Judgment Search</button>
-  <button data-page="acts" onclick="showPage('acts',this)">Acts & Sections</button>
-  <button data-page="saved" onclick="showPage('saved',this)">Saved Drafts</button>
-  <button data-page="help" onclick="showPage('help',this)">Help & Legal</button>
-</nav>
-<main>
-<section id="home" class="page active">
-  <div class="hero"><h2>Welcome to NyayaAI V7.0</h2><p>AI-powered legal study, research and drafting workspace. Search indexed Indian judgments, check citation matches, explore Acts and prepare preliminary legal documents.</p><button class="btn" style="background:#fff;color:#102b46;margin-top:16px" onclick="showPage('workspace')">Open AI Workspace →</button></div>
-  <div class="grid3">
-    <button class="tool-tile" onclick="openTool('case_analysis')"><strong>⚖ Case Analysis</strong><span>Analyse facts, issues, arguments, evidence and possible relief.</span></button>
-    <button class="tool-tile" onclick="openTool('moot_court')"><strong>📚 Moot Court Memorial</strong><span>Prepare structured memorial drafts for both sides.</span></button>
-    <button class="tool-tile" onclick="openTool('legal_research')"><strong>🔎 Legal Research</strong><span>Research legal questions and principles with AI assistance.</span></button>
-    <button class="tool-tile" onclick="openTool('legal_drafting')"><strong>📝 Legal Drafting</strong><span>Prepare preliminary legal document drafts.</span></button>
-    <button class="tool-tile" onclick="showPage('judgments')"><strong>⚖ Judgment Search</strong><span>Search the connected indexed judgments database.</span></button>
-    <button class="tool-tile" onclick="showPage('acts')"><strong>📖 Acts & Sections</strong><span>Search indexed legislation and section references.</span></button>
-  </div>
-  <div class="notice" style="margin-top:18px"><strong>Important:</strong> Database search coverage is partial. A missing result does not prove that a judgment or citation is fake or does not exist. Always verify original judgments and current legislation.</div>
-</section>
 
-<section id="workspace" class="page">
-  <div class="hero"><h2>AI Legal Workspace</h2><p>Generate, review, edit and export preliminary legal documents.</p></div>
-  <div class="card input-card">
-    <h3>1. Select AI Tool</h3>
-    <label for="tool">AI Tool</label>
-    <select id="tool" onchange="updateToolFields()">
-      <option value="case_analysis">Case Analysis</option><option value="moot_court">Moot Court Memorial</option><option value="legal_research">Legal Research</option><option value="legal_drafting">Legal Drafting</option><option value="document_analysis">Document Analysis</option>
-    </select>
-    <div id="documentTypeWrap"><label for="documentType">Document Type (if applicable)</label><input id="documentType" placeholder="Example: Bail Application, Plaint, Legal Notice"></div>
-    <div id="sideWrap"><label for="side">Your Side</label><select id="side"><option value="Petitioner">Petitioner</option><option value="Respondent">Respondent</option><option value="Both">Both sides / Neutral</option></select></div>
-    <label for="facts">Facts / Case Proposition / Legal Question</label>
-    <textarea id="facts" placeholder="Enter complete facts, case proposition, legal question or document text..."></textarea>
-    <p class="muted">Include dates, parties, relevant events, court, jurisdiction and available documents where applicable. Do not enter confidential or privileged information.</p>
-    <div id="status" class="status" role="status"></div>
-    <button class="btn" id="generateBtn" onclick="generateCase()">⚡ Generate Legal Output</button><button class="btn secondary" onclick="clearInputs()">Clear Form</button>
-    <div class="loading" id="loading"><div class="spinner"></div><strong>Generating legal output...</strong><p class="muted">Please keep this page open.</p></div>
+<body>
+
+<header>
+  <div>
+    <div class="brand">⚖ NyayaAI</div>
+    <div class="version">LEGAL RESEARCH & DRAFTING PLATFORM · VERSION 7.0</div>
   </div>
-  <div class="result-area" id="resultArea">
-    <div class="card">
-      <div class="result-heading"><div><h3 style="margin-bottom:4px">2. Generated Legal Document</h3><p class="muted">Edit the document below. Save drafts locally in this browser.</p></div><div class="no-print"><button class="btn green" onclick="saveDraft()">💾 Save Draft</button><button class="btn secondary" onclick="exportPDF()">Export PDF</button><button class="btn secondary" onclick="exportDOCX()">Export DOCX</button></div></div>
-      <div class="memorial-tabs no-print" id="memorialTabs"></div>
-      <div class="editor-shell">
-        <div class="toolbar no-print">
-          <select onchange="applyFont(this.value)" title="Font"><option value="Times New Roman">Times New Roman</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Calibri">Calibri</option></select>
-          <select onchange="applySize(this.value)" title="Font size"><option value="2">10 pt</option><option value="3" selected>12 pt</option><option value="4">14 pt</option><option value="5">18 pt</option><option value="6">24 pt</option></select>
-          <button onclick="format('bold')"><b>B</b></button><button onclick="format('italic')"><i>I</i></button><button onclick="format('underline')"><u>U</u></button>
-          <button onclick="format('justifyLeft')">Left</button><button onclick="format('justifyCenter')">Center</button><button onclick="format('justifyFull')">Justify</button>
-          <button onclick="format('insertUnorderedList')">• List</button><button onclick="format('insertOrderedList')">1. List</button><button onclick="format('undo')">↶</button><button onclick="format('redo')">↷</button>
-          <input type="color" value="#111111" onchange="applyColor(this.value)" title="Text colour"><button onclick="insertHeading()">Heading</button><button onclick="clearFormatting()">Clear style</button>
-        </div>
-        <div class="pages-wrap" id="pagesWrap"></div>
-      </div>
-      <div class="no-print" style="margin-top:14px"><button class="btn green" onclick="saveDraft()">💾 Save Changes</button><button class="btn secondary" onclick="copyDocument()">Copy Document</button><button class="btn secondary" onclick="exportPDF()">Print / Save PDF</button><button class="btn secondary" onclick="exportDOCX()">Download DOCX</button></div>
+  <button class="menu-btn" onclick="toggleMenu()">☰ Menu</button>
+</header>
+
+<div class="layout">
+<aside id="sidebar">
+<nav>
+  <button class="active" data-page="homePage" onclick="showPage('homePage',this)">⌂ Home</button>
+  <button data-page="casePage" onclick="showPage('casePage',this)">⚖ Case Draft</button>
+  <button data-page="researchPage" onclick="showPage('researchPage',this)">⌕ Research Draft</button>
+  <button data-page="judgmentPage" onclick="showPage('judgmentPage',this)">▤ Judgment Search</button>
+  <button data-page="actsPage" onclick="showPage('actsPage',this)">§ Acts & Sections</button>
+  <button data-page="documentsPage" onclick="showPage('documentsPage',this)">▣ My Documents</button>
+  <button data-page="editorPage" onclick="showPage('editorPage',this)">✎ Document Editor</button>
+  <button data-page="policiesPage" onclick="showPage('policiesPage',this)">ⓘ Legal Policies</button>
+</nav>
+</aside>
+
+<main>
+
+<!-- HOME -->
+<section class="page active" id="homePage">
+  <h1>Home</h1>
+  <p class="subtitle">Choose a legal tool to get started.</p>
+
+  <div class="grid">
+    <div class="card tool-card" onclick="showPage('casePage')">
+      <div class="tool-icon">⚖️</div>
+      <h3>Case Draft</h3>
+      <p>Case analysis, moot court memorial and legal document drafting.</p>
+    </div>
+    <div class="card tool-card" onclick="showPage('researchPage')">
+      <div class="tool-icon">🔎</div>
+      <h3>Research Draft</h3>
+      <p>Legal research, issues, authorities and structured analysis.</p>
+    </div>
+    <div class="card tool-card" onclick="showPage('judgmentPage')">
+      <div class="tool-icon">📚</div>
+      <h3>Judgment Search</h3>
+      <p>Search indexed Indian judgments and check citation matches.</p>
+    </div>
+    <div class="card tool-card" onclick="showPage('actsPage')">
+      <div class="tool-icon">📖</div>
+      <h3>Acts & Sections</h3>
+      <p>Search legislation and indexed legal provisions.</p>
+    </div>
+    <div class="card tool-card" onclick="showPage('documentsPage')">
+      <div class="tool-icon">📁</div>
+      <h3>My Documents</h3>
+      <p>Open, edit, update and manage your saved documents.</p>
+    </div>
+    <div class="card tool-card" onclick="newDocument()">
+      <div class="tool-icon">📝</div>
+      <h3>New Document</h3>
+      <p>Create a blank legal document in the editor.</p>
     </div>
   </div>
-</section>
 
-<section id="judgments" class="page">
-  <div class="hero"><h2>Indian Judgment Search</h2><p>Search the connected indexed judgment database and inspect available metadata or judgment text.</p></div>
-  <div class="card">
-    <h3>Search Judgments</h3><label for="judgmentQuery">Case name, citation, party, keyword or legal issue</label>
-    <input id="judgmentQuery" placeholder="Example: Maneka Gandhi v Union of India OR bail principles">
-    <div class="grid2"><div><label for="judgmentLimit">Maximum results</label><select id="judgmentLimit"><option>5</option><option selected>10</option><option>20</option><option>50</option></select></div><div><label for="judgmentCourt">Court (optional)</label><input id="judgmentCourt" placeholder="Example: Supreme Court"></div></div>
-    <button class="btn" id="judgmentSearchBtn" onclick="searchJudgments()">Search Judgments</button><div id="judgmentStatus" class="status"></div><div id="judgmentResults"></div>
-    <p class="small-note">Search results depend on the connected provider's indexed coverage. Check the original court source before relying on a judgment.</p>
-  </div>
-  <div class="card"><h3>Citation Verification</h3><label for="citationInput">Enter a legal citation</label><input id="citationInput" placeholder="Example: (1978) 1 SCC 248">
-    <button class="btn" onclick="verifyCitation()">Check Citation Match</button><div id="citationStatus" class="status"></div><div id="citationResult"></div>
-  </div>
-  <div class="card"><h3>Database Coverage</h3><p class="muted">View the coverage information returned by the connected judgment database.</p><button class="btn secondary" onclick="loadCoverage()">Refresh Coverage</button><div id="coverageStatus" class="status"></div><pre id="coverageResult" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px Arial"></pre></div>
-</section>
-
-<section id="acts" class="page">
-  <div class="hero"><h2>Acts & Sections Search</h2><p>Search the connected legislation index for Acts, provisions and section references.</p></div>
-  <div class="card">
-    <h3>Search Acts and Sections</h3><label for="actQuery">Act name, section number or legal topic</label><input id="actQuery" placeholder="Example: Bharatiya Nagarik Suraksha Sanhita section 35">
-    <div class="grid2"><div><label for="actName">Act name (optional)</label><input id="actName" placeholder="Example: BNSS 2023"></div><div><label for="actStatus">Status (optional)</label><select id="actStatus"><option value="">Any status</option><option value="in_force">In force</option><option value="repealed">Repealed</option></select></div></div>
-    <button class="btn" id="actSearchBtn" onclick="searchActs()">Search Acts</button><div id="actStatusMessage" class="status"></div><div id="actResults"></div>
-    <p class="small-note">Confirm the latest amended text and commencement status from an official government source before relying on a provision.</p>
+  <div class="panel" style="margin-top:20px">
+    <h2>Quick Information</h2>
+    <p>Documents are saved locally in this browser. They are not automatically synced to another device.</p>
+    <div class="notice">Legal AI outputs may contain mistakes. Verify all facts, statutory provisions, citations and judgments using authoritative sources before relying on them.</div>
   </div>
 </section>
 
-<section id="saved" class="page">
-  <div class="hero"><h2>Saved Drafts</h2><p>Documents saved in this browser can be reopened and edited on this device.</p></div>
-  <div class="card"><div class="result-heading"><h3>Your Saved Documents</h3><button class="btn red small" onclick="deleteAllDrafts()">Delete All</button></div><div id="draftList"></div></div>
+<!-- CASE DRAFT -->
+<section class="page" id="casePage">
+  <h1>Case Draft</h1>
+  <p class="subtitle">Generate structured legal documents using the connected AI service.</p>
+  <div class="panel">
+    <label>Choose Tool</label>
+    <select id="caseMode">
+      <option value="case_analysis">Case Analysis</option>
+      <option value="moot_court">Moot Court Memorial</option>
+      <option value="legal_drafting">Legal Drafting</option>
+      <option value="document_analysis">Document Analysis</option>
+    </select>
+
+    <label>Document Type</label>
+    <input id="caseDocType" placeholder="Example: Bail Application, Plaint, Moot Court Memorial">
+
+    <label>Your Side</label>
+    <select id="caseSide">
+      <option value="neutral">Neutral / Both Sides</option>
+      <option value="petitioner">Petitioner</option>
+      <option value="respondent">Respondent</option>
+      <option value="appellant">Appellant</option>
+      <option value="defendant">Defendant</option>
+    </select>
+
+    <label>Case Facts / Instructions</label>
+    <textarea id="caseFacts" placeholder="Enter complete facts, issues, applicable laws and your instructions..."></textarea>
+
+    <button class="btn" onclick="generateAI('case')">Generate Draft</button>
+    <button class="btn secondary" onclick="clearInputs(['caseFacts','caseDocType'])">Clear</button>
+    <div class="status" id="caseStatus"></div>
+  </div>
+  <div class="panel hidden" id="caseOutputPanel">
+    <h2>Generated Result</h2>
+    <div class="result" id="caseOutput"></div>
+    <button class="btn green" onclick="sendResultToEditor('caseOutput','Case Draft')">Open in Document Editor</button>
+    <button class="btn secondary" onclick="copyElement('caseOutput')">Copy Result</button>
+  </div>
 </section>
 
-<section id="help" class="page">
-  <div class="hero"><h2>Help & Legal Information</h2><p>Capabilities, limitations, privacy and responsible use.</p></div>
-  <div class="card"><h3>How to use NyayaAI</h3><ol><li>Choose an AI Workspace tool and enter facts or a legal question.</li><li>Generate the preliminary output and review it carefully.</li><li>Use Judgment Search and Citation Verification to locate indexed matches.</li><li>Use Acts & Sections Search to find indexed legislation references.</li><li>Save drafts or export documents after checking them.</li></ol></div>
-  <div class="card"><h3>Legal Disclaimer</h3><p class="muted">NyayaAI is an educational and preliminary legal research and drafting assistance tool. It is not a law firm, advocate, court or government authority. AI-generated output and database matches are not a substitute for professional legal advice or authoritative legal sources.</p><p class="muted">Always verify statutory provisions, amendments, case citations, judgments, limitation periods, jurisdiction and court rules. Consult a qualified advocate before relying on or filing a legal document.</p></div>
-  <div class="card"><h3>Privacy & Data</h3><p class="muted">Saved drafts are stored locally in this browser using localStorage and are not automatically synced. When you generate AI content, submitted facts are sent to your configured Cloudflare Worker and AI provider. Judgment and Acts searches send the search query to the connected legal database provider. Avoid confidential, personal or privileged information.</p></div>
-  <div class="card"><h3>Known Limitations</h3><ul class="muted"><li>Judgment and Act database coverage may be partial.</li><li>NOT FOUND IN INDEXED DATABASE does not mean a case or citation is fake.</li><li>A citation match is not independent official verification.</li><li>Machine-extracted judgment text may contain errors.</li><li>AI output can contain inaccurate or outdated legal information.</li><li>Saved drafts are limited to this browser and device.</li><li>AI generation depends on Worker availability and Gemini API quotas and billing/usage limits.</li></ul></div>
-  <div class="card"><h3>Official verification portals</h3><p><a href="https://scr.sci.gov.in/scrsearch/" target="_blank" rel="noopener">Supreme Court SCR Portal</a></p><p><a href="https://verdictfinder.sci.gov.in/" target="_blank" rel="noopener">Supreme Court Verdict Finder</a></p><p><a href="https://judgments.ecourts.gov.in/pdfsearch/" target="_blank" rel="noopener">eCourts Judgments Portal</a></p></div>
+<!-- RESEARCH -->
+<section class="page" id="researchPage">
+  <h1>Research Draft</h1>
+  <p class="subtitle">Prepare a structured legal research draft.</p>
+  <div class="panel">
+    <label>Research Topic / Legal Question</label>
+    <input id="researchTopic" placeholder="Example: Article 21 and Right to Privacy">
+    <label>Research Instructions and Context</label>
+    <textarea id="researchFacts" placeholder="Enter the legal question, jurisdiction, relevant facts and required research depth..."></textarea>
+    <button class="btn" onclick="generateAI('research')">Generate Research</button>
+    <button class="btn secondary" onclick="clearInputs(['researchTopic','researchFacts'])">Clear</button>
+    <div class="status" id="researchStatus"></div>
+  </div>
+  <div class="panel hidden" id="researchOutputPanel">
+    <h2>Research Result</h2>
+    <div class="result" id="researchOutput"></div>
+    <button class="btn green" onclick="sendResultToEditor('researchOutput','Research Draft')">Open in Document Editor</button>
+    <button class="btn secondary" onclick="copyElement('researchOutput')">Copy Result</button>
+  </div>
 </section>
+
+<!-- JUDGMENTS -->
+<section class="page" id="judgmentPage">
+  <h1>Judgment Search</h1>
+  <p class="subtitle">Search the connected indexed judgment database.</p>
+  <div class="panel">
+    <label>Search Judgment</label>
+    <input id="judgmentQuery" placeholder="Case name, citation, court or legal topic">
+    <button class="btn" onclick="searchJudgments()">Search Judgments</button>
+    <hr style="border:0;border-top:1px solid var(--border);margin:20px 0">
+    <label>Citation Verification</label>
+    <input id="citationQuery" placeholder="Example: AIR 1973 SC 1461">
+    <button class="btn" onclick="verifyCitation()">Check Citation</button>
+    <div id="judgmentStatus" class="status"></div>
+  </div>
+  <div id="judgmentResults" class="result">Search results will appear here.</div>
+</section>
+
+<!-- ACTS -->
+<section class="page" id="actsPage">
+  <h1>Acts & Sections</h1>
+  <p class="subtitle">Search available legislation and provisions.</p>
+  <div class="panel">
+    <label>Search Act / Section / Keyword</label>
+    <input id="actQuery" placeholder="Example: Bharatiya Nyaya Sanhita Section 103">
+    <label>Act Name (Optional)</label>
+    <input id="actName" placeholder="Example: Bharatiya Nyaya Sanhita, 2023">
+    <label>Status (Optional)</label>
+    <select id="actStatus">
+      <option value="">Any status</option>
+      <option value="in_force">In force</option>
+      <option value="repealed">Repealed</option>
+    </select>
+    <button class="btn" onclick="searchActs()">Search Acts & Sections</button>
+    <div id="actsStatus" class="status"></div>
+  </div>
+  <div id="actsResults" class="result">Search results will appear here.</div>
+</section>
+
+<!-- DOCUMENTS -->
+<section class="page" id="documentsPage">
+  <h1>My Documents</h1>
+  <p class="subtitle">Manage your saved legal documents on this browser.</p>
+  <div class="panel">
+    <button class="btn" onclick="newDocument()">＋ New Document</button>
+    <button class="btn secondary" onclick="refreshDocuments()">↻ Refresh</button>
+    <p class="status">Storage: This browser/device only. Clearing browser data may delete saved documents.</p>
+  </div>
+  <div class="document-list" id="documentsList"></div>
+</section>
+
+<!-- EDITOR -->
+<section class="page" id="editorPage">
+  <h1>Document Editor</h1>
+  <p class="subtitle">Edit, save and export your legal documents.</p>
+
+  <div class="panel no-print">
+    <label>Document Title</label>
+    <input id="documentTitle" placeholder="Enter document title">
+    <div class="toolbar">
+      <button onclick="format('bold')" title="Bold"><b>B</b></button>
+      <button onclick="format('italic')" title="Italic"><i>I</i></button>
+      <button onclick="format('underline')" title="Underline"><u>U</u></button>
+      <button onclick="format('undo')" title="Undo">↶</button>
+      <button onclick="format('redo')" title="Redo">↷</button>
+      <select onchange="formatBlock(this.value);this.value=''" aria-label="Heading">
+        <option value="">Paragraph / Heading</option>
+        <option value="p">Paragraph</option>
+        <option value="h1">Heading 1</option>
+        <option value="h2">Heading 2</option>
+        <option value="h3">Heading 3</option>
+      </select>
+      <select onchange="setFont(this.value)" aria-label="Font">
+        <option value="Times New Roman">Times New Roman</option>
+        <option value="Arial">Arial</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Calibri">Calibri</option>
+      </select>
+      <select onchange="setFontSize(this.value)" aria-label="Font size">
+        <option value="3">12 pt</option>
+        <option value="2">10 pt</option>
+        <option value="4">14 pt</option>
+        <option value="5">18 pt</option>
+        <option value="6">24 pt</option>
+      </select>
+      <button onclick="format('justifyLeft')">Left</button>
+      <button onclick="format('justifyCenter')">Center</button>
+      <button onclick="format('justifyRight')">Right</button>
+      <button onclick="format('justifyFull')">Justify</button>
+      <button onclick="format('insertUnorderedList')">• List</button>
+      <button onclick="format('insertOrderedList')">1. List</button>
+      <button onclick="insertPageBreak()">Page Break</button>
+    </div>
+    <div id="documentEditor" class="editor" contenteditable="true" spellcheck="true">
+      <h2 style="text-align:center">LEGAL DOCUMENT</h2>
+      <p>Start writing your document here...</p>
+    </div>
+    <div style="margin-top:14px">
+      <button class="btn green" onclick="saveDocument()">Save Document</button>
+      <button class="btn" onclick="exportPDF()">Save as PDF / Print</button>
+      <button class="btn" onclick="exportDOCX()">Download DOCX</button>
+      <button class="btn secondary" onclick="copyEditor()">Copy Text</button>
+      <button class="btn secondary" onclick="newDocument()">New</button>
+    </div>
+    <div id="saveStatus" class="status"></div>
+  </div>
+</section>
+
+<!-- POLICIES -->
+<section class="page" id="policiesPage">
+  <h1>Legal Policies</h1>
+  <p class="subtitle">Important information about using NyayaAI.</p>
+
+  <div class="panel">
+    <h2>1. Legal Disclaimer</h2>
+    <p>NyayaAI is an educational and legal research assistance tool. It does not provide legal representation or replace advice from a qualified advocate.</p>
+    <p>AI-generated content may contain inaccurate facts, outdated laws, incorrect citations or fabricated references. Users must independently verify all legal material using authoritative sources before relying on it.</p>
+    <p>Use of this platform does not create an advocate-client relationship.</p>
+  </div>
+
+  <div class="panel">
+    <h2>2. Privacy & Data Storage</h2>
+    <p>Saved documents are stored in the browser's local storage on the current device. They are not automatically synced to other devices.</p>
+    <p>When you use AI generation or search functions, the information you submit is sent to the configured Cloudflare Worker and may be processed by connected third-party services. Do not submit confidential, privileged or sensitive personal information unless you have assessed the applicable service privacy terms.</p>
+    <p>NyayaAI does not promise that browser storage or third-party processing is completely secure.</p>
+  </div>
+
+  <div class="panel">
+    <h2>3. Terms of Use</h2>
+    <p>Users are responsible for checking the accuracy and legality of documents generated through this platform.</p>
+    <p>Do not use the platform for unlawful activities, impersonation, fabrication of evidence or misleading court submissions.</p>
+    <p>Availability of external APIs and AI services may change. Services may be unavailable, rate-limited or subject to usage charges.</p>
+  </div>
+
+  <div class="panel">
+    <h2>4. Official Legal Research Sources</h2>
+    <p><a href="https://scr.sci.gov.in/scrsearch/" target="_blank" rel="noopener">Supreme Court SCR Portal</a></p>
+    <p><a href="https://verdictfinder.sci.gov.in/" target="_blank" rel="noopener">Supreme Court Verdict Finder</a></p>
+    <p><a href="https://judgments.ecourts.gov.in/pdfsearch/" target="_blank" rel="noopener">eCourts Judgments Portal</a></p>
+  </div>
+</section>
+
+<footer>NyayaAI V7.0 · Legal Research & Drafting Platform</footer>
 </main>
-<footer>© 2026 NyayaAI · Legal Education & Drafting Assistance Platform<br>AI-generated content and database matches must be independently verified.</footer>
+</div>
 
 <script>
 "use strict";
 
-/* The Gemini API key must remain a Cloudflare Worker secret. Never put it in this file. */
-const API_URL = "https://mute-glade-dd87nyayaai-api.ravinder7018686.workers.dev/";
-const API_BASE = API_URL.replace(/\/+$/,"");
-let currentDocuments=[],activeDocumentIndex=0,currentTitle="NyayaAI Legal Document",currentMode="case_analysis",autosaveTimer=null;
+/* CONFIGURATION */
+const API_BASE = "https://mute-glade-dd87nyayaai-api.ravinder7018686.workers.dev";
+const STORAGE_KEY = "nyayaai_documents_v7";
 
-function showPage(page,button){
+/* NAVIGATION */
+function showPage(pageId,button){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  const target=document.getElementById(page);if(target)target.classList.add("active");
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-  if(button){document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));button.classList.add("active");}
-  if(page==="saved")renderDrafts();
+  const page=document.getElementById(pageId);
+  if(!page)return;
+  page.classList.add("active");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  const navButton=button || document.querySelector('nav button[data-page="'+pageId+'"]');
+  if(navButton)navButton.classList.add("active");
+  document.getElementById("sidebar").classList.remove("open");
+  if(pageId==="documentsPage")refreshDocuments();
 }
-function openTool(tool){document.getElementById("tool").value=tool;updateToolFields();showPage("workspace");}
-function updateToolFields(){
-  const tool=document.getElementById("tool").value;
-  document.getElementById("sideWrap").style.display=tool==="moot_court"?"block":"none";
-  document.getElementById("documentTypeWrap").style.display=["legal_drafting","moot_court"].includes(tool)?"block":"none";
+function toggleMenu(){
+  document.getElementById("sidebar").classList.toggle("open");
 }
-function setStatus(id,message,type=""){
-  const el=document.getElementById(id);if(!el)return;
-  el.textContent=message;el.className="status"+(type?" "+type:"");el.style.display="block";
+
+/* GENERAL HELPERS */
+function clearInputs(ids){
+  ids.forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
 }
-function hideStatus(id){const el=document.getElementById(id);if(el)el.style.display="none";}
-function clearInputs(){document.getElementById("facts").value="";document.getElementById("documentType").value="";hideStatus("status");}
-async function apiRequest(path,options={}){
-  const response=await fetch(API_BASE+path,options);
-  const raw=await response.text();let data;
-  try{data=raw?JSON.parse(raw):{};}catch(e){throw new Error("The backend returned a non-JSON response (HTTP "+response.status+").");}
-  if(!response.ok)throw new Error(data.error||data.message||("Request failed: HTTP "+response.status));
-  if(data&&data.error)throw new Error(data.error);
+function setStatus(id,message){
+  const el=document.getElementById(id);
+  if(el)el.textContent=message;
+}
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+function safeJSON(value){
+  try{return JSON.stringify(value,null,2)}catch(e){return String(value)}
+}
+async function apiFetch(path,options={}){
+  const response=await fetch(API_BASE+path,{
+    ...options,
+    headers:{
+      ...(options.body?{"Content-Type":"application/json"}:{}),
+      ...(options.headers||{})
+    }
+  });
+  const text=await response.text();
+  let data;
+  try{data=JSON.parse(text)}catch(e){data={raw:text}}
+  if(!response.ok){
+    throw new Error(data.error||data.message||("HTTP "+response.status));
+  }
   return data;
 }
-async function generateCase(){
-  const mode=document.getElementById("tool").value,facts=document.getElementById("facts").value.trim();
-  const documentType=document.getElementById("documentType").value.trim(),side=document.getElementById("side").value;
-  if(!facts){setStatus("status","Please enter case facts or a legal question first.","error");return;}
-  if(facts.length>80000){setStatus("status","Input is too long. Please reduce it to 80,000 characters or less.","error");return;}
-  currentMode=mode;const btn=document.getElementById("generateBtn"),loading=document.getElementById("loading");
-  btn.disabled=true;loading.style.display="block";hideStatus("status");document.getElementById("resultArea").style.display="none";
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),150000);
-  try{
-    const data=await apiRequest("/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode,facts,documentType,side}),signal:controller.signal});
-    renderGeneratedOutput(data,mode);setStatus("status","Your legal output has been generated. Review and independently verify it.","success");
-    document.getElementById("resultArea").style.display="block";document.getElementById("resultArea").scrollIntoView({behavior:"smooth"});
-  }catch(error){setStatus("status","Generation failed: "+(error.name==="AbortError"?"Request timed out. Try shorter input.":error.message),"error");}
-  finally{clearTimeout(timeout);btn.disabled=false;loading.style.display="none";}
-}
-function renderGeneratedOutput(data,mode){
-  currentDocuments=[];
-  if(Array.isArray(data.memorials)&&data.memorials.length){
-    data.memorials.forEach((m,i)=>{const sections=Array.isArray(m.sections)?m.sections:[];currentDocuments.push({title:m.title||(m.side||"Moot Court")+" Memorial",side:m.side||(i===0?"Petitioner":"Respondent"),html:sections.length?sectionsToHTML(sections):textToHTML(String(m.output||m.content||""))});});
-  }else{
-    const sections=Array.isArray(data.sections)?data.sections:[];
-    const fallback=data.output||data.content||data.result||data.analysis||data.text;
-    if(sections.length)currentDocuments.push({title:data.title||modeTitle(mode),side:"",html:sectionsToHTML(sections)});
-    else if(fallback)currentDocuments.push({title:data.title||modeTitle(mode),side:"",html:textToHTML(String(fallback))});
-    else throw new Error("No document content was returned. Check the Worker response format.");
-  }
-  currentTitle=currentDocuments[0].title;activeDocumentIndex=0;renderDocumentTabs();renderActiveDocument();scheduleAutosave();
-}
-function sectionsToHTML(sections){return sections.map(s=>"<h2>"+escapeHTML(s.heading||s.title||s.name||"Section")+"</h2>"+textToHTML(String(s.content||s.text||s.body||""))).join("");}
-function textToHTML(value){return String(value).split(/\n{2,}/).map(p=>"<p>"+escapeHTML(p).replace(/\n/g,"<br>")+"</p>").join("");}
-function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;',"'":"&#39;"}[c]));}
-function modeTitle(mode){return({case_analysis:"Case Analysis",moot_court:"Moot Court Memorial",legal_research:"Legal Research",legal_drafting:"Legal Drafting",document_analysis:"Document Analysis"})[mode]||"NyayaAI Legal Document";}
-function renderDocumentTabs(){
-  const tabs=document.getElementById("memorialTabs");tabs.innerHTML="";
-  currentDocuments.forEach((doc,i)=>{const b=document.createElement("button");b.textContent=doc.side||doc.title||("Document "+(i+1));b.className=i===activeDocumentIndex?"active":"";b.onclick=()=>{captureActiveDocument();activeDocumentIndex=i;renderDocumentTabs();renderActiveDocument();};tabs.appendChild(b);});
-  tabs.style.display=currentDocuments.length>1?"flex":"none";
-}
-function renderActiveDocument(){
-  const wrap=document.getElementById("pagesWrap"),doc=currentDocuments[activeDocumentIndex];if(!doc)return;
-  wrap.innerHTML="";const page=document.createElement("div");page.className="document-page";page.contentEditable="true";page.spellcheck=true;page.setAttribute("aria-label","Editable legal document");page.innerHTML=doc.html||"<p><br></p>";
-  page.addEventListener("input",scheduleAutosave);page.addEventListener("blur",captureActiveDocument);wrap.appendChild(page);
-}
-function getActiveEditor(){return document.querySelector("#pagesWrap .document-page");}
-function captureActiveDocument(){const e=getActiveEditor();if(e&&currentDocuments[activeDocumentIndex])currentDocuments[activeDocumentIndex].html=e.innerHTML;}
-function format(command){const e=getActiveEditor();if(!e)return;e.focus();document.execCommand(command,false,null);captureActiveDocument();scheduleAutosave();}
-function applyFont(font){const e=getActiveEditor();if(!e)return;e.focus();document.execCommand("fontName",false,font);captureActiveDocument();scheduleAutosave();}
-function applySize(size){const e=getActiveEditor();if(!e)return;e.focus();document.execCommand("fontSize",false,size);captureActiveDocument();scheduleAutosave();}
-function applyColor(color){const e=getActiveEditor();if(!e)return;e.focus();document.execCommand("foreColor",false,color);captureActiveDocument();scheduleAutosave();}
-function insertHeading(){const e=getActiveEditor();if(!e)return;e.focus();document.execCommand("formatBlock",false,"H2");captureActiveDocument();scheduleAutosave();}
-function clearFormatting(){const e=getActiveEditor();if(!e)return;e.focus();document.execCommand("removeFormat",false,null);captureActiveDocument();scheduleAutosave();}
-function scheduleAutosave(){
-  clearTimeout(autosaveTimer);autosaveTimer=setTimeout(()=>{captureActiveDocument();try{localStorage.setItem("nyayaAI_current_work",JSON.stringify({title:currentTitle,mode:currentMode,documents:currentDocuments,activeIndex:activeDocumentIndex,updatedAt:new Date().toISOString()}));}catch(e){console.warn("Autosave unavailable",e);}},700);
-}
-function getDrafts(){try{return JSON.parse(localStorage.getItem("nyayaAI_drafts")||"[]");}catch(e){return[];}}
-function saveDraft(){
-  captureActiveDocument();if(!currentDocuments.length){setStatus("status","There is no document to save.","error");return;}
-  const drafts=getDrafts();drafts.unshift({id:Date.now(),title:currentTitle,mode:currentMode,documents:JSON.parse(JSON.stringify(currentDocuments)),savedAt:new Date().toISOString()});
-  try{localStorage.setItem("nyayaAI_drafts",JSON.stringify(drafts.slice(0,50)));setStatus("status","Draft saved in this browser.","success");renderDrafts();}catch(e){setStatus("status","Could not save: browser storage may be full.","error");}
-}
-function renderDrafts(){
-  const box=document.getElementById("draftList"),drafts=getDrafts();box.innerHTML="";
-  if(!drafts.length){box.innerHTML='<div class="empty">No saved drafts yet. Generate a document and click Save Draft.</div>';return;}
-  drafts.forEach(d=>{const item=document.createElement("div");item.className="draft-item";const title=document.createElement("strong");title.textContent=d.title||"Untitled Document";const info=document.createElement("p");info.className="muted";info.textContent="Saved: "+new Date(d.savedAt).toLocaleString();const open=document.createElement("button");open.className="btn small";open.textContent="Open / Edit";open.onclick=()=>restoreDraft(d.id);const del=document.createElement("button");del.className="btn red small";del.textContent="Delete";del.onclick=()=>deleteDraft(d.id);item.append(title,info,open,del);box.appendChild(item);});
-}
-function restoreDraft(id){const d=getDrafts().find(x=>x.id===id);if(!d)return;currentTitle=d.title||"Saved Document";currentMode=d.mode||"case_analysis";currentDocuments=JSON.parse(JSON.stringify(d.documents||[]));activeDocumentIndex=0;renderDocumentTabs();renderActiveDocument();document.getElementById("resultArea").style.display="block";showPage("workspace");document.getElementById("resultArea").scrollIntoView({behavior:"smooth"});setStatus("status","Saved draft opened.","success");}
-function deleteDraft(id){if(!confirm("Delete this saved draft?"))return;localStorage.setItem("nyayaAI_drafts",JSON.stringify(getDrafts().filter(d=>d.id!==id)));renderDrafts();}
-function deleteAllDrafts(){if(!confirm("Delete all saved drafts from this browser?"))return;localStorage.removeItem("nyayaAI_drafts");renderDrafts();}
-function htmlToText(html){const d=document.createElement("div");d.innerHTML=html;return d.innerText||d.textContent||"";}
-async function copyDocument(){captureActiveDocument();const d=currentDocuments[activeDocumentIndex];if(!d)return;try{await navigator.clipboard.writeText(htmlToText(d.html));setStatus("status","Document copied.","success");}catch(e){setStatus("status","Clipboard blocked. Select and copy the document manually.","error");}}
-function exportPDF(){captureActiveDocument();if(!currentDocuments.length){setStatus("status","No document to export.","error");return;}window.print();}
-async function exportDOCX(){
-  captureActiveDocument();if(!currentDocuments.length){setStatus("status","No document to export.","error");return;}
-  if(!window.docx){setStatus("status","DOCX library did not load. Check internet and reload.","error");return;}
-  try{
-    const {Document,Packer,Paragraph,TextRun,HeadingLevel,AlignmentType}=window.docx,doc=currentDocuments[activeDocumentIndex],parsed=new DOMParser().parseFromString(doc.html||"","text/html"),children=[];
-    function walk(node){
-      if(node.nodeType===Node.TEXT_NODE){const t=node.textContent.trim();if(t)children.push(new Paragraph({children:[new TextRun(t)],alignment:AlignmentType.JUSTIFIED}));return;}
-      if(node.nodeType!==Node.ELEMENT_NODE)return;const tag=node.tagName.toLowerCase();
-      if(tag==="h1"||tag==="h2"||tag==="h3"){children.push(new Paragraph({text:node.textContent.trim(),heading:tag==="h1"?HeadingLevel.HEADING_1:HeadingLevel.HEADING_2,alignment:AlignmentType.CENTER,spacing:{before:240,after:120}}));return;}
-      if(tag==="br"){children.push(new Paragraph({text:""}));return;}
-      if(tag==="ul"||tag==="ol"){[...node.children].forEach(li=>children.push(new Paragraph({text:"• "+li.textContent.trim(),spacing:{after:100}})));return;}
-      if(tag==="p"||tag==="div"){const t=node.innerText||node.textContent||"";if(t.trim())children.push(new Paragraph({children:[new TextRun(t)],alignment:AlignmentType.JUSTIFIED,spacing:{after:140}}));return;}
-      [...node.childNodes].forEach(walk);
-    }
-    [...parsed.body.childNodes].forEach(walk);if(!children.length)children.push(new Paragraph({text:"No document content."}));
-    const wordDoc=new Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,right:1134,bottom:1134,left:1134}}},children}]});
-    const blob=await Packer.toBlob(wordDoc),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=safeFileName(doc.title||"NyayaAI_Document")+".docx";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);setStatus("status","DOCX downloaded.","success");
-  }catch(e){setStatus("status","DOCX export failed: "+e.message,"error");}
-}
-function safeFileName(s){return String(s).replace(/[\\/:*?"<>|]/g,"_").slice(0,80);}
-function restoreCurrentWork(){try{const s=JSON.parse(localStorage.getItem("nyayaAI_current_work")||"null");if(!s||!Array.isArray(s.documents)||!s.documents.length)return;currentTitle=s.title||"NyayaAI Legal Document";currentMode=s.mode||"case_analysis";currentDocuments=s.documents;activeDocumentIndex=Math.min(s.activeIndex||0,currentDocuments.length-1);renderDocumentTabs();renderActiveDocument();document.getElementById("resultArea").style.display="block";}catch(e){console.warn("Restore failed",e);}}
 
-/* Judgment search and citation checking */
+/* AI GENERATION */
+async function generateAI(type){
+  let mode,facts,documentType,side,statusId,outputId,panelId;
+  if(type==="case"){
+    mode=document.getElementById("caseMode").value;
+    facts=document.getElementById("caseFacts").value.trim();
+    documentType=document.getElementById("caseDocType").value.trim();
+    side=document.getElementById("caseSide").value;
+    statusId="caseStatus";outputId="caseOutput";panelId="caseOutputPanel";
+  }else{
+    mode="legal_research";
+    const topic=document.getElementById("researchTopic").value.trim();
+    const details=document.getElementById("researchFacts").value.trim();
+    facts="Research topic: "+topic+"\n\nInstructions and context:\n"+details;
+    documentType="Legal Research";
+    side="neutral";
+    statusId="researchStatus";outputId="researchOutput";panelId="researchOutputPanel";
+    if(!topic){setStatus(statusId,"Please enter a research topic.");return;}
+  }
+  if(!facts){setStatus(statusId,"Please enter the case facts or instructions.");return;}
+
+  const button=event?.currentTarget;
+  if(button)button.disabled=true;
+  setStatus(statusId,"Generating. Please wait...");
+  document.getElementById(panelId).classList.add("hidden");
+
+  try{
+    const data=await apiFetch("/",{
+      method:"POST",
+      body:JSON.stringify({mode,facts,documentType,side})
+    });
+    const result=data.result??data.output??data.response??data.text??data.content;
+    if(typeof result==="string"){
+      document.getElementById(outputId).textContent=result;
+    }else if(result){
+      document.getElementById(outputId).textContent=safeJSON(result);
+    }else{
+      document.getElementById(outputId).textContent=safeJSON(data);
+    }
+    document.getElementById(panelId).classList.remove("hidden");
+    setStatus(statusId,"Generation response received. Verify legal accuracy before use.");
+  }catch(error){
+    setStatus(statusId,"Error: "+error.message+" | Check Worker deployment, API secret and model availability.");
+  }finally{
+    if(button)button.disabled=false;
+  }
+}
+
+/* SEARCH RESULT RENDERING */
 function extractArray(data){
   if(Array.isArray(data))return data;
-  for(const key of ["results","judgments","items","data","documents","acts","matches"])if(Array.isArray(data?.[key]))return data[key];
+  for(const key of ["results","judgments","items","data","documents","acts","matches"]){
+    if(Array.isArray(data?.[key]))return data[key];
+  }
   if(Array.isArray(data?.data?.results))return data.data.results;
   return [];
 }
-function pick(obj,keys,fallback=""){for(const k of keys){const v=obj?.[k];if(v!==undefined&&v!==null&&v!=="")return typeof v==="object"?(v.name||v.title||JSON.stringify(v)):String(v);}return fallback;}
-function makeLink(url,label){if(!url)return "";const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=label||"Open source";return a;}
-async function searchJudgments(){
-  const q=document.getElementById("judgmentQuery").value.trim(),limit=document.getElementById("judgmentLimit").value,court=document.getElementById("judgmentCourt").value.trim();
-  if(!q){setStatus("judgmentStatus","Enter a case name, citation or search term.","error");return;}
-  const btn=document.getElementById("judgmentSearchBtn"),out=document.getElementById("judgmentResults");btn.disabled=true;out.innerHTML="";setStatus("judgmentStatus","Searching indexed judgments...");
-  try{
-    const params=new URLSearchParams({q,limit});if(court)params.set("court",court);
-    const data=await apiRequest("/api/judgments/search?"+params.toString()),items=extractArray(data);
-    if(!items.length){out.innerHTML='<div class="empty">No results returned by the indexed database. This does not prove that the judgment does not exist.</div>';setStatus("judgmentStatus","Search completed. No indexed results returned.","warn");return;}
-    items.forEach(item=>out.appendChild(renderJudgment(item)));
-    setStatus("judgmentStatus","Search completed. "+items.length+" result(s) returned. Verify the original court judgment.","success");
-  }catch(e){setStatus("judgmentStatus","Search failed: "+e.message,"error");}
-  finally{btn.disabled=false;}
-}
-function renderJudgment(item){
-  const card=document.createElement("div");card.className="result-item";
-  const title=document.createElement("h4");title.textContent=pick(item,["title","case_name","name","caseTitle","parties"],"Judgment result");
-  const cite=document.createElement("div");cite.className="result-meta";cite.textContent=[pick(item,["citation","neutral_citation","case_citation"]),pick(item,["court","court_name"]),pick(item,["date","decision_date","judgment_date"])].filter(Boolean).join(" · ");
-  const snippet=document.createElement("p");snippet.textContent=pick(item,["snippet","excerpt","summary","text","description"],"No excerpt supplied.");
-  card.append(title,cite,snippet);
-  const id=pick(item,["id","judgment_id","doc_id","document_id"]);
-  const source=pick(item,["url","source_url","judgment_url","pdf_url"]);
-  const actions=document.createElement("div");
-  if(id){const details=document.createElement("button");details.className="btn small";details.textContent="Load Details";details.onclick=()=>loadJudgmentDetails(id,card);actions.appendChild(details);const textBtn=document.createElement("button");textBtn.className="btn secondary small";textBtn.textContent="Load Judgment Text";textBtn.onclick=()=>loadJudgmentText(id,card);actions.appendChild(textBtn);}
-  if(source){const link=makeLink(source,"Open source judgment");link.className="btn secondary small";actions.appendChild(link);}
-  card.appendChild(actions);return card;
-}
-async function loadJudgmentDetails(id,card){
-  const box=document.createElement("p");box.className="muted";box.textContent="Loading details...";card.appendChild(box);
-  try{const d=await apiRequest("/api/judgments/"+encodeURIComponent(id));box.textContent=JSON.stringify(d,null,2);}
-  catch(e){box.textContent="Could not load details: "+e.message;}
-}
-async function loadJudgmentText(id,card){
-  const box=document.createElement("div");box.className="result-item";box.textContent="Loading judgment text...";card.appendChild(box);
-  try{const d=await apiRequest("/api/judgments/"+encodeURIComponent(id)+"/text");const content=pick(d,["text","full_text","content","judgment_text"],"Text is not currently available.");const pre=document.createElement("pre");pre.style.cssText="white-space:pre-wrap;max-height:500px;overflow:auto;font:12px/1.6 Arial";pre.textContent=content;box.innerHTML="";box.appendChild(pre);}
-  catch(e){box.textContent="Could not load judgment text: "+e.message;}
-}
-async function verifyCitation(){
-  const citation=document.getElementById("citationInput").value.trim(),out=document.getElementById("citationResult");out.innerHTML="";
-  if(!citation){setStatus("citationStatus","Enter a citation first.","error");return;}
-  setStatus("citationStatus","Checking indexed citation matches...");
-  try{
-    const d=await apiRequest("/api/judgments/verify?"+new URLSearchParams({citation}).toString());
-    const status=pick(d,["status","verification_status"],"UNKNOWN"),message=pick(d,["message","description","reason"],"Review the returned match and verify the original court source.");
-    const badge=document.createElement("span");badge.className="badge "+(status==="FOUND_IN_DATABASE"?"good":status==="NOT_FOUND_IN_INDEXED_DATABASE"?"bad":"warn");badge.textContent=status;
-    const p=document.createElement("p");p.textContent=message;out.append(badge,p);
-    const matches=extractArray(d);if(matches.length){matches.forEach(m=>out.appendChild(renderJudgment(m)));}
-    else{const pre=document.createElement("pre");pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;font:12px Arial";pre.textContent=JSON.stringify(d,null,2);out.appendChild(pre);}
-    setStatus("citationStatus","Lookup completed. This is an indexed-database match, not independent official verification.","success");
-  }catch(e){setStatus("citationStatus","Citation check failed: "+e.message,"error");}
-}
-async function loadCoverage(){
-  const out=document.getElementById("coverageResult");out.textContent="Loading coverage...";hideStatus("coverageStatus");
-  try{const d=await apiRequest("/api/coverage");out.textContent=JSON.stringify(d,null,2);setStatus("coverageStatus","Coverage information loaded. It describes the indexed database, not every Indian judgment.","success");}
-  catch(e){out.textContent="";setStatus("coverageStatus","Could not load coverage: "+e.message,"error");}
+function renderSearchResults(containerId,data){
+  const container=document.getElementById(containerId);
+  const items=extractArray(data);
+  if(!items.length){
+    container.innerHTML="<p>No structured results were returned. Raw response:</p><pre>"+escapeHTML(safeJSON(data))+"</pre>";
+    return;
+  }
+  container.innerHTML=items.map(item=>{
+    const title=item.title||item.name||item.case_name||item.citation||"Search Result";
+    const citation=item.citation||item.neutral_citation||"";
+    const court=item.court||item.court_name||"";
+    const date=item.date||item.decision_date||"";
+    const snippet=item.snippet||item.text||item.description||"";
+    const url=item.url||item.source_url||item.pdf_url||"";
+    return `<div class="card" style="margin-bottom:12px">
+      <h3>${escapeHTML(title)}</h3>
+      <p>${escapeHTML(citation)}</p>
+      <p>${escapeHTML(court)} ${escapeHTML(date)}</p>
+      <p>${escapeHTML(snippet).slice(0,1500)}</p>
+      ${url.startsWith("https://")?`<a href="${escapeHTML(url)}" target="_blank" rel="noopener">Open source</a>`:""}
+      <details><summary>View returned data</summary><pre>${escapeHTML(safeJSON(item))}</pre></details>
+    </div>`;
+  }).join("");
 }
 
-/* Acts search */
-async function searchActs(){
-  const q=document.getElementById("actQuery").value.trim(),act=document.getElementById("actName").value.trim(),status=document.getElementById("actStatus").value;
-  const btn=document.getElementById("actSearchBtn"),out=document.getElementById("actResults");out.innerHTML="";
-  if(!q&&!act){setStatus("actStatusMessage","Enter an Act name or search term.","error");return;}
-  btn.disabled=true;setStatus("actStatusMessage","Searching indexed Acts and sections...");
+/* JUDGMENT SEARCH */
+async function searchJudgments(){
+  const q=document.getElementById("judgmentQuery").value.trim();
+  if(!q){setStatus("judgmentStatus","Enter a search term.");return;}
+  setStatus("judgmentStatus","Searching judgment database...");
+  document.getElementById("judgmentResults").textContent="Searching...";
   try{
-    const params=new URLSearchParams();if(q)params.set("q",q);if(act)params.set("act",act);if(status)params.set("status",status);params.set("limit","20");
-    const d=await apiRequest("/api/acts/search?"+params.toString()),items=extractArray(d);
-    if(!items.length){out.innerHTML='<div class="empty">No indexed Act or section results returned. Check the official legislation source as well.</div>';setStatus("actStatusMessage","Search completed. No indexed results returned.","warn");return;}
-    items.forEach(item=>{
-      const card=document.createElement("div");card.className="result-item";
-      const h=document.createElement("h4");h.textContent=pick(item,["act_name","title","name","act"],"Act / Section result");
-      const meta=document.createElement("div");meta.className="result-meta";meta.textContent=[pick(item,["section","section_number","provision"]),pick(item,["year","act_year"]),pick(item,["status"])].filter(Boolean).join(" · ");
-      const p=document.createElement("p");p.textContent=pick(item,["text","content","description","snippet"],"No section text supplied.");
-      card.append(h,meta,p);const url=pick(item,["url","source_url"]);if(url)card.appendChild(makeLink(url,"Open source"));out.appendChild(card);
-    });
-    setStatus("actStatusMessage","Search completed. "+items.length+" result(s) returned. Confirm current law and amendments.","success");
-  }catch(e){setStatus("actStatusMessage","Acts search failed: "+e.message,"error");}
-  finally{btn.disabled=false;}
+    const data=await apiFetch("/api/judgments/search?q="+encodeURIComponent(q));
+    renderSearchResults("judgmentResults",data);
+    setStatus("judgmentStatus","Search complete. Results depend on database coverage.");
+  }catch(e){
+    setStatus("judgmentStatus","Search error: "+e.message);
+    document.getElementById("judgmentResults").textContent="Unable to retrieve judgments.";
+  }
 }
-document.addEventListener("DOMContentLoaded",()=>{updateToolFields();renderDrafts();restoreCurrentWork();});
+async function verifyCitation(){
+  const citation=document.getElementById("citationQuery").value.trim();
+  if(!citation){setStatus("judgmentStatus","Enter a citation.");return;}
+  setStatus("judgmentStatus","Checking citation...");
+  try{
+    const data=await apiFetch("/api/judgments/verify?citation="+encodeURIComponent(citation));
+    document.getElementById("judgmentResults").innerHTML=
+      "<h3>Citation Check Result</h3><pre>"+escapeHTML(safeJSON(data))+"</pre>"+
+      "<div class='notice'>A database match is not a substitute for checking the original court judgment. No result does not prove a citation is false.</div>";
+    setStatus("judgmentStatus","Citation lookup completed.");
+  }catch(e){
+    setStatus("judgmentStatus","Verification error: "+e.message);
+  }
+}
+
+/* ACTS SEARCH */
+async function searchActs(){
+  const q=document.getElementById("actQuery").value.trim();
+  const act=document.getElementById("actName").value.trim();
+  const status=document.getElementById("actStatus").value;
+  if(!q&&!act){setStatus("actsStatus","Enter an Act name or search keyword.");return;}
+  const params=new URLSearchParams();
+  if(q)params.set("q",q);
+  if(act)params.set("act",act);
+  if(status)params.set("status",status);
+  params.set("limit","20");
+  setStatus("actsStatus","Searching Acts database...");
+  document.getElementById("actsResults").textContent="Searching...";
+  try{
+    const data=await apiFetch("/api/acts/search?"+params.toString());
+    renderSearchResults("actsResults",data);
+    setStatus("actsStatus","Search complete. Check the current official legislation before relying on a provision.");
+  }catch(e){
+    setStatus("actsStatus","Search error: "+e.message);
+    document.getElementById("actsResults").textContent="Unable to retrieve Acts.";
+  }
+}
+
+/* DOCUMENT STORAGE */
+let currentDocumentId=null;
+function getDocuments(){
+  try{
+    const docs=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+    return Array.isArray(docs)?docs:[];
+  }catch(e){return [];}
+}
+function setDocuments(docs){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(docs));
+}
+function newDocument(){
+  currentDocumentId=null;
+  document.getElementById("documentTitle").value="Untitled Legal Document";
+  document.getElementById("documentEditor").innerHTML=
+    "<h2 style='text-align:center'>LEGAL DOCUMENT</h2><p>Start writing your document here...</p>";
+  setStatus("saveStatus","New document. Save it when ready.");
+  showPage("editorPage");
+}
+function saveDocument(){
+  const title=document.getElementById("documentTitle").value.trim()||"Untitled Document";
+  const content=document.getElementById("documentEditor").innerHTML;
+  const docs=getDocuments();
+  const now=new Date().toISOString();
+  let existing=docs.find(d=>d.id===currentDocumentId);
+  if(existing){
+    existing.title=title;
+    existing.content=content;
+    existing.updatedAt=now;
+  }else{
+    currentDocumentId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
+    docs.unshift({id:currentDocumentId,title,content,createdAt:now,updatedAt:now});
+  }
+  try{
+    setDocuments(docs);
+    setStatus("saveStatus","Document saved on this browser.");
+  }catch(e){
+    setStatus("saveStatus","Could not save. Browser storage may be full.");
+  }
+}
+function openDocument(id){
+  const doc=getDocuments().find(d=>d.id===id);
+  if(!doc)return;
+  currentDocumentId=doc.id;
+  document.getElementById("documentTitle").value=doc.title;
+  document.getElementById("documentEditor").innerHTML=doc.content;
+  setStatus("saveStatus","Opened saved document. Edit and save to update it.");
+  showPage("editorPage");
+}
+function deleteDocument(id){
+  if(!confirm("Delete this saved document permanently from this browser?"))return;
+  setDocuments(getDocuments().filter(d=>d.id!==id));
+  refreshDocuments();
+}
+function refreshDocuments(){
+  const list=document.getElementById("documentsList");
+  const docs=getDocuments();
+  if(!docs.length){
+    list.innerHTML="<div class='panel'>No saved documents yet. Create a new document to get started.</div>";
+    return;
+  }
+  list.innerHTML=docs.map(d=>`
+    <div class="document-item">
+      <div>
+        <strong>${escapeHTML(d.title)}</strong>
+        <small>Last updated: ${escapeHTML(new Date(d.updatedAt).toLocaleString())}</small>
+      </div>
+      <div>
+        <button class="btn" onclick="openDocument('${escapeHTML(d.id)}')">Open / Edit</button>
+        <button class="btn danger" onclick="deleteDocument('${escapeHTML(d.id)}')">Delete</button>
+      </div>
+    </div>`).join("");
+}
+
+/* EDITOR */
+function format(command){
+  document.getElementById("documentEditor").focus();
+  document.execCommand(command,false,null);
+}
+function formatBlock(tag){
+  if(!tag)return;
+  document.getElementById("documentEditor").focus();
+  document.execCommand("formatBlock",false,tag);
+}
+function setFont(font){
+  document.getElementById("documentEditor").focus();
+  document.execCommand("fontName",false,font);
+}
+function setFontSize(size){
+  document.getElementById("documentEditor").focus();
+  document.execCommand("fontSize",false,size);
+}
+function insertPageBreak(){
+  document.getElementById("documentEditor").focus();
+  document.execCommand("insertHTML",false,"<div style='break-before:page;page-break-before:always'><p></p></div>");
+}
+function sendResultToEditor(elementId,title){
+  const content=document.getElementById(elementId).innerText;
+  currentDocumentId=null;
+  document.getElementById("documentTitle").value=title;
+  document.getElementById("documentEditor").innerHTML=
+    content.split(/\n+/).map(line=>"<p>"+escapeHTML(line)+"</p>").join("");
+  showPage("editorPage");
+  setStatus("saveStatus","Generated result loaded. Save to keep it in My Documents.");
+}
+function copyElement(id){
+  const text=document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(()=>alert("Copied.")).catch(()=>alert("Copy was blocked by the browser."));
+}
+function copyEditor(){
+  copyElement("documentEditor");
+}
+function exportPDF(){
+  window.print();
+}
+
+/* DOCX EXPORT */
+async function exportDOCX(){
+  if(!window.docx){
+    alert("DOCX library could not load. Check your internet connection.");
+    return;
+  }
+  const {Document,Packer,Paragraph,TextRun,HeadingLevel,AlignmentType}=window.docx;
+  const editor=document.getElementById("documentEditor");
+  const title=document.getElementById("documentTitle").value||"Legal Document";
+  const paragraphs=[];
+  function walk(node){
+    if(node.nodeType===Node.TEXT_NODE){
+      const value=node.textContent;
+      if(value.trim())paragraphs.push(new Paragraph({children:[new TextRun({text:value,font:"Times New Roman",size:24})]}));
+      return;
+    }
+    if(node.nodeType!==Node.ELEMENT_NODE)return;
+    const tag=node.tagName.toLowerCase();
+    if(tag==="br"){
+      paragraphs.push(new Paragraph({children:[]}));
+      return;
+    }
+    if(tag==="ul"||tag==="ol"){
+      Array.from(node.children).forEach(li=>{
+        paragraphs.push(new Paragraph({
+          text:li.innerText,
+          bullet:tag==="ul"?{level:0}:undefined,
+          numbering:tag==="ol"?{reference:"legal-numbering",level:0}:undefined
+        }));
+      });
+      return;
+    }
+    if(["p","h1","h2","h3","div","blockquote"].includes(tag)){
+      const runs=[];
+      function inline(n){
+        if(n.nodeType===Node.TEXT_NODE){
+          if(n.textContent)runs.push(new TextRun({text:n.textContent,font:"Times New Roman",size:24}));
+        }else if(n.nodeType===Node.ELEMENT_NODE){
+          const t=n.tagName.toLowerCase();
+          if(t==="br"){runs.push(new TextRun({break:1}));return;}
+          const text=n.innerText||"";
+          runs.push(new TextRun({
+            text,
+            font:"Times New Roman",
+            size:24,
+            bold:t==="b"||t==="strong",
+            italics:t==="i"||t==="em",
+            underline:t==="u"?{}:undefined
+          }));
+        }
+      }
+      Array.from(node.childNodes).forEach(inline);
+      const heading=tag==="h1"?HeadingLevel.HEADING_1:tag==="h2"?HeadingLevel.HEADING_2:tag==="h3"?HeadingLevel.HEADING_3:undefined;
+      paragraphs.push(new Paragraph({children:runs.length?runs:[new TextRun("")],heading,alignment:node.style.textAlign==="center"?AlignmentType.CENTER:node.style.textAlign==="right"?AlignmentType.RIGHT:undefined}));
+      return;
+    }
+    Array.from(node.childNodes).forEach(walk);
+  }
+  Array.from(editor.childNodes).forEach(walk);
+  if(!paragraphs.length)paragraphs.push(new Paragraph(""));
+  try{
+    const doc=new Document({
+      sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1417,right:1247,bottom:1417,left:1247}}},children:paragraphs}]
+    });
+    const blob=await Packer.toBlob(doc);
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;
+    a.download=title.replace(/[\\/:*?"<>|]/g,"_")+".docx";
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatus("saveStatus","DOCX file generated. Check the downloaded file.");
+  }catch(e){
+    alert("DOCX export error: "+e.message);
+  }
+}
+
+/* STARTUP */
+refreshDocuments();
 </script>
 </body>
 </html>

@@ -5,437 +5,425 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
-<title>NyayaAI Dashboard</title>
-  
+<title>NyayaAI - Legal Workspace</title>
+
 <style>
 :root {
-  --bg: #101827;
-  --card: #1d293a;
-  --card-top: #26354a;
-  --gold: #d5ae65;
-  --white: #f5f1e8;
-  --muted: #b7c1cf;
-  --border: #39475b;
+  --bg:#101827;
+  --card:#1d293a;
+  --top:#26354a;
+  --gold:#d5ae65;
+  --white:#f5f1e8;
+  --muted:#b7c1cf;
+  --border:#39475b;
 }
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100vh;background:var(--bg);color:var(--white);
+  font-family:Arial,Helvetica,sans-serif
 }
-
-body {
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--white);
-  font-family: Arial, Helvetica, sans-serif;
+.container{max-width:1150px;margin:auto;padding:22px}
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-bottom:20px;border-bottom:1px solid var(--border)
 }
-
-.container {
-  width: 100%;
-  max-width: 1150px;
-  margin: auto;
-  padding: 22px;
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:43px;height:43px;border-radius:10px;background:var(--gold);
+  color:var(--bg);display:grid;place-items:center;font-size:27px
 }
-
-/* HEADER */
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 22px;
-  border-bottom: 1px solid var(--border);
+.brand-name{font-size:25px;font-weight:bold}
+.brand-subtitle{color:var(--gold);font-size:10px;letter-spacing:1.5px;margin-top:4px}
+.menu-area{position:relative}
+.menu-button{
+  width:43px;height:43px;border-radius:10px;
+  border:1px solid var(--border);background:var(--card);
+  color:var(--white);font-size:24px;cursor:pointer
 }
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.menu-dropdown{
+  display:none;position:absolute;right:0;top:50px;width:180px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;z-index:20;overflow:hidden
 }
-
-.logo {
-  width: 43px;
-  height: 43px;
-  border-radius: 10px;
-  background: var(--gold);
-  color: var(--bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 27px;
-  font-weight: bold;
+.menu-dropdown.show{display:block}
+.menu-dropdown button{
+  width:100%;padding:13px;text-align:left;background:none;
+  border:0;color:var(--white);font-size:14px;cursor:pointer
 }
+.menu-dropdown button:hover{background:var(--top);color:var(--gold)}
 
-.brand-name {
-  font-size: 25px;
-  font-weight: 700;
-  letter-spacing: .3px;
+.modules{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:17px;margin-top:25px
 }
-
-.brand-subtitle {
-  color: var(--gold);
-  font-size: 10px;
-  letter-spacing: 1.5px;
-  margin-top: 4px;
+.module-card{
+  min-height:145px;padding:19px;border:1px solid var(--border);
+  border-radius:15px;background:var(--card);color:var(--white);
+  text-decoration:none;display:flex;flex-direction:column;
+  justify-content:space-between;gap:15px;transition:.2s
 }
+.module-card.primary{background:var(--top);border-color:var(--gold)}
+.module-card:hover{transform:translateY(-3px);border-color:var(--gold)}
+.module-icon{color:var(--gold);font-size:29px}
+.module-title{font-size:16px;font-weight:bold;line-height:1.4}
+.module-description{color:var(--muted);font-size:12px;line-height:1.5;margin-top:5px}
+.card-bottom{text-align:right;color:var(--gold);font-size:19px}
 
-.menu-area {
-  position: relative;
+.footer{
+  margin-top:28px;padding-top:17px;border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;color:var(--muted);font-size:12px
 }
+.settings{color:var(--gold);font-size:19px;cursor:pointer;background:none;border:0}
 
-.menu-button {
-  border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--white);
-  font-size: 24px;
-  width: 43px;
-  height: 43px;
-  border-radius: 10px;
-  cursor: pointer;
+.page{margin-top:25px}
+.back-button{
+  border:1px solid var(--border);background:var(--card);
+  color:var(--gold);padding:10px 15px;border-radius:9px;
+  cursor:pointer;font-size:14px;margin-bottom:22px
 }
-
-.menu-dropdown {
-  display: none;
-  position: absolute;
-  right: 0;
-  top: 52px;
-  width: 175px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  z-index: 10;
-  overflow: hidden;
+.page-title{font-size:25px;margin-bottom:8px}
+.page-description{color:var(--muted);line-height:1.6;font-size:14px;margin-bottom:22px}
+.panel{
+  border:1px solid var(--border);background:var(--card);
+  padding:18px;border-radius:13px;margin-bottom:15px
 }
-
-.menu-dropdown.show {
-  display: block;
+.panel h3{font-size:16px;margin-bottom:10px}
+.panel p,.panel li{color:var(--muted);font-size:13px;line-height:1.7}
+.feature-list{padding-left:19px}
+.status{
+  display:inline-block;padding:5px 9px;border-radius:20px;
+  color:var(--gold);background:var(--top);font-size:11px;margin-bottom:12px
 }
-
-.menu-dropdown a {
-  display: block;
-  padding: 13px;
-  color: var(--white);
-  text-decoration: none;
-  font-size: 14px;
+.input, .select, .textarea{
+  width:100%;padding:13px;margin:8px 0 12px;
+  border:1px solid var(--border);border-radius:9px;
+  background:var(--bg);color:var(--white);font-size:14px
 }
-
-.menu-dropdown a:hover {
-  background: var(--card-top);
-  color: var(--gold);
+.textarea{min-height:110px;resize:vertical}
+.action-button{
+  background:var(--gold);color:var(--bg);border:0;
+  border-radius:9px;padding:12px 17px;font-weight:bold;cursor:pointer
 }
-
-/* MODULE GRID */
-
-.modules {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 17px;
-  margin-top: 25px;
+.notice{
+  border-left:3px solid var(--gold);padding:12px;
+  background:var(--top);color:var(--muted);
+  font-size:12px;line-height:1.6;border-radius:5px
 }
+.hidden{display:none!important}
 
-.module-card {
-  min-height: 145px;
-  padding: 19px;
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  background: var(--card);
-  color: var(--white);
-  text-decoration: none;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 15px;
-  transition: .2s ease;
+@media(min-width:750px){
+ .container{padding:30px}
+ .modules{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+ .module-card{min-height:175px;padding:22px}
+ .module-title{font-size:17px}
 }
-
-.module-card.primary {
-  background: var(--card-top);
-  border-color: var(--gold);
-}
-
-.module-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--gold);
-  box-shadow: 0 7px 22px rgba(0,0,0,.22);
-}
-
-.module-icon {
-  color: var(--gold);
-  font-size: 29px;
-  line-height: 1;
-}
-
-.module-title {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.module-description {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-  margin-top: 5px;
-}
-
-.card-bottom {
-  display: flex;
-  justify-content: flex-end;
-  color: var(--gold);
-  font-size: 19px;
-}
-
-/* FOOTER */
-
-.footer {
-  margin-top: 28px;
-  padding-top: 17px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.settings {
-  color: var(--gold);
-  text-decoration: none;
-  font-size: 19px;
-}
-
-/* DESKTOP */
-
-@media (min-width: 750px) {
-  .container {
-    padding: 30px;
-  }
-
-  .modules {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
-    margin-top: 30px;
-  }
-
-  .module-card {
-    min-height: 175px;
-    padding: 22px;
-  }
-
-  .module-title {
-    font-size: 17px;
-  }
-}
-
-/* SMALL MOBILE */
-
-@media (max-width: 360px) {
-  .container {
-    padding: 14px;
-  }
-
-  .modules {
-    gap: 10px;
-  }
-
-  .module-card {
-    min-height: 135px;
-    padding: 13px;
-  }
-
-  .module-title {
-    font-size: 14px;
-  }
-
-  .module-description {
-    font-size: 11px;
-  }
+@media(max-width:360px){
+ .container{padding:14px}
+ .modules{gap:10px}
+ .module-card{min-height:135px;padding:13px}
+ .module-title{font-size:14px}
 }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
-  <!-- HEADER -->
-  <header class="header">
+<header class="header">
+  <div class="brand">
+    <div class="logo">⚖</div>
+    <div>
+      <div class="brand-name">NyayaAI</div>
+      <div class="brand-subtitle">LEGAL WORKSPACE</div>
+    </div>
+  </div>
 
-    <div class="brand">
-      <div class="logo">⚖</div>
+  <div class="menu-area">
+    <button class="menu-button" id="menuButton" aria-label="Open menu">☰</button>
+    <div class="menu-dropdown" id="menuDropdown">
+      <button data-route="profile">My Profile</button>
+      <button data-route="settings">Settings</button>
+      <button data-route="help">Help & Support</button>
+    </div>
+  </div>
+</header>
 
+<!-- DASHBOARD -->
+<main id="dashboard">
+  <section class="modules">
+
+    <a class="module-card primary" href="#legal-research">
+      <div class="module-icon">⌕</div>
       <div>
-        <div class="brand-name">NyayaAI</div>
-        <div class="brand-subtitle">LEGAL WORKSPACE</div>
+        <div class="module-title">Legal Research</div>
+        <div class="module-description">Indian Law Research & Analysis</div>
       </div>
-    </div>
+      <div class="card-bottom">↗</div>
+    </a>
 
-    <div class="menu-area">
-      <button class="menu-button"
-              id="menuButton"
-              aria-label="Open menu"
-              aria-expanded="false">
-        ☰
-      </button>
-
-      <div class="menu-dropdown" id="menuDropdown">
-        <a href="profile.html">My Profile</a>
-        <a href="settings.html">Settings</a>
-        <a href="help.html">Help & Support</a>
-        <a href="login.html">Logout</a>
+    <a class="module-card primary" href="#judgment-search">
+      <div class="module-icon">⚖</div>
+      <div>
+        <div class="module-title">SC & HC Judgment Search</div>
+        <div class="module-description">Supreme Court & High Court Judgments</div>
       </div>
-    </div>
+      <div class="card-bottom">↗</div>
+    </a>
 
-  </header>
+    <a class="module-card primary" href="#bare-acts">
+      <div class="module-icon">▤</div>
+      <div>
+        <div class="module-title">Bare Acts</div>
+        <div class="module-description">Central Acts, State Acts & Rules</div>
+      </div>
+      <div class="card-bottom">↗</div>
+    </a>
 
+    <a class="module-card primary" href="#legal-drafting">
+      <div class="module-icon">✎</div>
+      <div>
+        <div class="module-title">Legal Drafting</div>
+        <div class="module-description">Supreme Court, High Courts & District Courts</div>
+      </div>
+      <div class="card-bottom">↗</div>
+    </a>
 
-  <!-- FIRST FOUR MODULES -->
+    <a class="module-card" href="#citation-checker">
+      <div class="module-icon">✓</div>
+      <div>
+        <div class="module-title">Citation Checker</div>
+        <div class="module-description">Verify Indian Legal Citations</div>
+      </div>
+      <div class="card-bottom">↗</div>
+    </a>
 
-  <main>
+    <a class="module-card" href="#legal-templates">
+      <div class="module-icon">▧</div>
+      <div>
+        <div class="module-title">Legal Templates</div>
+        <div class="module-description">All Indian Legal Formats</div>
+      </div>
+      <div class="card-bottom">↗</div>
+    </a>
 
-    <section class="modules">
+    <a class="module-card" href="#moot-court">
+      <div class="module-icon">⚖</div>
+      <div>
+        <div class="module-title">Moot Court</div>
+        <div class="module-description">Complete Moot Court Practice</div>
+      </div>
+      <div class="card-bottom">↗</div>
+    </a>
 
-      <a class="module-card primary"
-         href="legal-research.html">
-        <div class="module-icon">⌕</div>
-        <div>
-          <div class="module-title">Legal Research</div>
-          <div class="module-description">
-            Indian Law Research & Analysis
-          </div>
-        </div>
-        <div class="card-bottom">↗</div>
-      </a>
+    <a class="module-card" href="#my-documents">
+      <div class="module-icon">▣</div>
+      <div>
+        <div class="module-title">My Documents</div>
+        <div class="module-description">Save, Edit & Manage Documents</div>
+      </div>
+      <div class="card-bottom">↗</div>
+    </a>
 
+  </section>
+</main>
 
-      <a class="module-card primary"
-         href="judgment-search.html">
-        <div class="module-icon">⚖</div>
-        <div>
-          <div class="module-title">
-            SC & HC Judgment Search
-          </div>
-          <div class="module-description">
-            Supreme Court & High Court Judgments
-          </div>
-        </div>
-        <div class="card-bottom">↗</div>
-      </a>
+<!-- INTERNAL MODULE PAGE -->
+<main id="modulePage" class="page hidden">
+  <button class="back-button" id="backButton">← Back to Dashboard</button>
+  <div id="pageContent"></div>
+</main>
 
-
-      <a class="module-card primary"
-         href="bare-acts.html">
-        <div class="module-icon">▤</div>
-        <div>
-          <div class="module-title">Bare Acts</div>
-          <div class="module-description">
-            Central Acts, State Acts & Rules
-          </div>
-        </div>
-        <div class="card-bottom">↗</div>
-      </a>
-
-
-      <a class="module-card primary"
-         href="legal-drafting.html">
-        <div class="module-icon">✎</div>
-        <div>
-          <div class="module-title">Legal Drafting</div>
-          <div class="module-description">
-            Supreme Court, High Courts & District Courts
-          </div>
-        </div>
-        <div class="card-bottom">↗</div>
-      </a>
-
-
-      <!-- REMAINING FOUR MODULES -->
-
-
-      <a class="module-card"
-         href="citation-checker.html">
-        <div class="module-icon">✓</div>
-        <div>
-          <div class="module-title">Citation Checker</div>
-          <div class="module-description">
-            Verify Indian Legal Citations
-          </div>
-        </div>
-        <div class="card-bottom">↗</div>
-      </a>
-
-
-      <a class="module-card"
-         href="legal-templates.html">
-        <div class="module-icon">▧</div>
-        <div>
-          <div class="module-title">Legal Templates</div>
-          <div class="module-description">
-            All Indian Legal Formats
-          </div>
-        </div>
-        <div class="card-bottom">↗</div>
-      </a>
-
-
-      <a class="module-card"
-         href="moot-court.html">
-        <div class="module-icon">⚖</div>
-        <div>
-          <div class="module-title">Moot Court</div>
-          <div class="module-description">
-            Complete Moot Court Practice
-          </div>
-        </div>
-        <div class="card-bottom">↗</div>
-      </a>
-
-
-      <a class="module-card"
-         href="my-documents.html">
-        <div class="module-icon">▣</div>
-        <div>
-          <div class="module-title">My Documents</div>
-          <div class="module-description">
-            Save, Edit & Manage Documents
-          </div>
-        </div>
-        <div class="card-bottom">↗</div>
-      </a>
-
-    </section>
-
-  </main>
-
-
-  <!-- FOOTER -->
-
-  <footer class="footer">
-    <span>NyayaAI · Indian Legal Workspace</span>
-    <a href="settings.html"
-       class="settings"
-       aria-label="Settings">⚙</a>
-  </footer>
+<footer class="footer">
+  <span>NyayaAI · Indian Legal Workspace</span>
+  <button class="settings" data-route="settings" aria-label="Settings">⚙</button>
+</footer>
 
 </div>
 
-
 <script>
+const dashboard = document.getElementById("dashboard");
+const modulePage = document.getElementById("modulePage");
+const pageContent = document.getElementById("pageContent");
 const menuButton = document.getElementById("menuButton");
 const menuDropdown = document.getElementById("menuDropdown");
 
-menuButton.addEventListener("click", function () {
-  const isOpen = menuDropdown.classList.toggle("show");
-  menuButton.setAttribute("aria-expanded", isOpen);
+const modules = {
+  "legal-research": {
+    title:"Legal Research",
+    description:"Research and analyse questions under Indian law.",
+    features:[
+      "Legal issue identification",
+      "Applicable Acts and sections",
+      "Case-law research",
+      "Legal principles and analysis",
+      "Research notes"
+    ]
+  },
+  "judgment-search": {
+    title:"SC & HC Judgment Search",
+    description:"Search judgments from the Supreme Court of India and High Courts.",
+    features:[
+      "Search by case name",
+      "Search by citation",
+      "Search by case number",
+      "Search by judge and date",
+      "Search by keywords and subject",
+      "Open judgment text or PDF when available"
+    ]
+  },
+  "bare-acts": {
+    title:"Bare Acts",
+    description:"Central legislation, State Acts and Rules of India.",
+    features:[
+      "Central Acts",
+      "State Acts and Rules",
+      "Search by Act and section",
+      "Amendments and related provisions",
+      "Save and bookmark Acts"
+    ]
+  },
+  "legal-drafting": {
+    title:"Legal Drafting",
+    description:"Prepare legal drafts for Indian courts and forums.",
+    features:[
+      "Supreme Court drafting",
+      "High Court drafting",
+      "District Court drafting",
+      "Petitions and applications",
+      "Affidavits and written submissions",
+      "Edit and review legal documents"
+    ]
+  },
+  "citation-checker": {
+    title:"Citation Checker",
+    description:"Check Indian case-law citations and their available sources.",
+    features:[
+      "Check case name and citation",
+      "Check court and judgment date",
+      "Check paragraph references",
+      "Find incomplete citations",
+      "Prepare an Index of Authorities"
+    ]
+  },
+  "legal-templates": {
+    title:"Legal Templates",
+    description:"Editable formats for common Indian legal documents.",
+    features:[
+      "Petitions and applications",
+      "Plaints and written statements",
+      "Affidavits and legal notices",
+      "Agreements and contracts",
+      "Moot memorial formats"
+    ]
+  },
+  "moot-court": {
+    title:"Moot Court",
+    description:"Practice legal arguments and prepare moot court memorials.",
+    features:[
+      "Moot proposition analysis",
+      "Identify legal issues",
+      "Petitioner and respondent arguments",
+      "Memorial preparation",
+      "Bench questions and oral advocacy practice"
+    ]
+  },
+  "my-documents": {
+    title:"My Documents",
+    description:"Your central workspace for legal documents.",
+    features:[
+      "Saved legal drafts",
+      "Moot memorials",
+      "Research notes",
+      "Uploaded documents",
+      "Document editing and version history"
+    ]
+  },
+  "profile": {
+    title:"My Profile",
+    description:"Your NyayaAI account profile.",
+    features:["Profile information","Account details"]
+  },
+  "settings": {
+    title:"Settings",
+    description:"Manage your workspace preferences.",
+    features:["Language preferences","Workspace preferences","Account settings"]
+  },
+  "help": {
+    title:"Help & Support",
+    description:"Help with using NyayaAI.",
+    features:["Module navigation","Document support","Contact and assistance"]
+  }
+};
+
+function renderRoute() {
+  const route = location.hash.replace("#","").trim();
+
+  if (!route) {
+    dashboard.classList.remove("hidden");
+    modulePage.classList.add("hidden");
+    menuDropdown.classList.remove("show");
+    window.scrollTo(0,0);
+    return;
+  }
+
+  const item = modules[route];
+
+  if (!item) {
+    location.hash = "";
+    return;
+  }
+
+  dashboard.classList.add("hidden");
+  modulePage.classList.remove("hidden");
+  menuDropdown.classList.remove("show");
+
+  const featureItems = item.features
+    .map(feature => `<li>${feature}</li>`)
+    .join("");
+
+  pageContent.innerHTML = `
+    <span class="status">WORKSPACE</span>
+    <h1 class="page-title">${item.title}</h1>
+    <p class="page-description">${item.description}</p>
+
+    <section class="panel">
+      <h3>Available Features</h3>
+      <ul class="feature-list">${featureItems}</ul>
+    </section>
+
+    <div class="notice">
+      This module's navigation screen is ready. Its actual search,
+      AI, legal database and document functions must be connected
+      to their respective backend services before use.
+      Always verify legal information against authoritative sources.
+    </div>
+  `;
+
+  window.scrollTo(0,0);
+}
+
+menuButton.addEventListener("click", () => {
+  menuDropdown.classList.toggle("show");
 });
 
-document.addEventListener("click", function (event) {
+document.addEventListener("click", event => {
   if (!event.target.closest(".menu-area")) {
     menuDropdown.classList.remove("show");
-    menuButton.setAttribute("aria-expanded", "false");
+  }
+
+  const routeButton = event.target.closest("[data-route]");
+  if (routeButton) {
+    location.hash = routeButton.dataset.route;
   }
 });
+
+document.getElementById("backButton").addEventListener("click", () => {
+  location.hash = "";
+});
+
+window.addEventListener("hashchange", renderRoute);
+window.addEventListener("DOMContentLoaded", renderRoute);
+renderRoute();
 </script>
 
 </body>

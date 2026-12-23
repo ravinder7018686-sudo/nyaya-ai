@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,1125 +6,145 @@
 <meta name="theme-color" content="#101827">
 <meta name="description" content="NyayaAI Indian Legal Workspace for law students and advocates">
 <title>NyayaAI | Indian Legal Workspace</title>
-
 <style>
-:root{
- --bg:#101827;
- --surface:#1d293a;
- --surface2:#26354a;
- --surface3:#172335;
- --gold:#d5ae65;
- --gold2:#b88c42;
- --text:#f4f5f7;
- --muted:#aab5c5;
- --line:#34445a;
- --green:#72c99a;
- --red:#ef7777;
- --blue:#78aee8;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,Helvetica,sans-serif;
- font-size:14px;line-height:1.5
-}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-a{color:var(--gold)}
-.topbar{
- position:sticky;top:0;z-index:20;
- height:62px;padding:0 15px;
- display:flex;align-items:center;gap:13px;
- background:#101827;border-bottom:1px solid var(--line)
-}
-.brand{font-size:21px;font-weight:800;color:var(--gold)}
-.brand small{display:block;font-size:9px;letter-spacing:1.5px;color:var(--muted)}
-.iconbtn{
- border:0;background:transparent;color:var(--text);
- font-size:23px;padding:5px
-}
-.topright{margin-left:auto;display:flex;gap:8px;align-items:center}
-.status{font-size:11px;color:var(--muted)}
-.container{max-width:1120px;margin:auto;padding:17px}
-.hidden{display:none!important}
-.page{display:none}
-.page.active{display:block}
-.grid{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px
-}
-.tile{
- text-align:left;width:100%;min-height:130px;
- background:var(--surface);color:var(--text);
- border:1px solid var(--line);border-radius:13px;
- padding:15px;transition:.15s
-}
-.tile:hover{border-color:var(--gold);background:var(--surface2)}
-.tile.featured{border-color:#9d804e;background:#202d40}
-.tile-number{color:var(--gold);font-size:11px;font-weight:bold}
-.tile-icon{font-size:22px;margin:8px 0}
-.tile-title{font-weight:bold;font-size:15px;margin-bottom:5px}
-.tile-desc{font-size:11px;color:var(--muted)}
-h1{font-size:23px;line-height:1.3;margin:10px 0}
-h2{font-size:18px;margin:0 0 12px}
-h3{font-size:15px;margin:0 0 9px}
-p{margin:7px 0}
-.muted{color:var(--muted)}
-.small{font-size:11px;color:var(--muted)}
-.eyebrow{font-size:10px;color:var(--gold);letter-spacing:1.3px}
-.panel{
- background:var(--surface);border:1px solid var(--line);
- border-radius:13px;padding:15px;margin:12px 0
-}
-.subpanel{
- background:var(--surface3);border:1px solid var(--line);
- border-radius:10px;padding:12px;margin:10px 0
-}
-label.field-label{
- display:block;color:var(--muted);font-size:12px;
- margin:13px 0 6px
-}
-input,select,textarea{
- width:100%;background:#111d2d;color:var(--text);
- border:1px solid var(--line);border-radius:8px;
- padding:11px;outline:none
-}
-input:focus,select:focus,textarea:focus{border-color:var(--gold)}
-textarea{min-height:105px;resize:vertical}
-input[type=file]{padding:9px}
-input[type=checkbox]{width:auto;accent-color:var(--gold)}
-.btn{
- border:0;border-radius:8px;padding:11px 14px;
- background:var(--gold);color:#17202c;font-weight:bold
-}
-.btn:hover{background:#e4c17e}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn.secondary{
- background:var(--surface2);color:var(--text);
- border:1px solid var(--line)
-}
-.btn.danger{background:#60343c;color:white}
-.btn.smallbtn{padding:7px 10px;font-size:12px}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
-.back{
- border:0;background:transparent;color:var(--gold);
- padding:7px 0;margin-bottom:5px
-}
-.pill{
- display:inline-block;border:1px solid var(--line);
- color:var(--muted);border-radius:30px;padding:4px 9px;
- font-size:10px;margin:2px
-}
-.gold{color:var(--gold)}
-.rule{height:1px;background:var(--line);margin:14px 0}
-.result{
- white-space:pre-wrap;overflow-wrap:anywhere;
- background:#111d2d;border:1px solid var(--line);
- border-radius:9px;padding:14px;line-height:1.7;
- min-height:100px
-}
-.result-editor{
- background:#fff;color:#171717;border-radius:9px;
- min-height:360px;padding:20px;outline:none;
- line-height:1.65;white-space:pre-wrap;
- overflow-wrap:anywhere
-}
-.result-editor:focus{box-shadow:0 0 0 2px var(--gold)}
-.checkrow{
- display:flex;gap:9px;align-items:flex-start;
- padding:8px 0;border-bottom:1px solid #34445a;
- font-size:12px
-}
-.checkrow input{margin-top:3px}
-.source-row{padding:9px 0;border-bottom:1px solid var(--line)}
-.source-row a{font-weight:bold;text-decoration:none}
-.source-row a:hover{text-decoration:underline}
-.doc-row{
- padding:12px 0;border-bottom:1px solid var(--line)
-}
-.doc-row:last-child{border:0}
-.doc-title{font-weight:bold;overflow-wrap:anywhere}
-.doc-meta{font-size:11px;color:var(--muted);margin:4px 0}
-.tabs{display:flex;gap:7px;overflow-x:auto;margin:10px 0}
-.tab{
- white-space:nowrap;background:var(--surface2);color:var(--text);
- border:1px solid var(--line);border-radius:20px;padding:8px 12px
-}
-.tab.active{border-color:var(--gold);color:var(--gold)}
-.empty{padding:20px;text-align:center;color:var(--muted)}
-footer{
- text-align:center;color:var(--muted);
- border-top:1px solid var(--line);
- padding:20px;font-size:11px;margin-top:25px
-}
-#toast{
- position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
- background:#26354a;border:1px solid var(--gold);
- color:white;padding:11px 16px;border-radius:9px;
- z-index:100;display:none;max-width:90%;text-align:center
-}
-.progress{
- width:100%;height:5px;background:#34445a;border-radius:5px;
- overflow:hidden;margin:10px 0
-}
-.progress span{display:block;height:100%;width:0;background:var(--gold)}
-@media(min-width:720px){
- .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
- .container{padding:24px}
- .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}
- .full{grid-column:1/-1}
-}
+:root{--bg:#101827;--surface:#1d293a;--surface2:#26354a;--surface3:#172335;--gold:#d5ae65;--text:#f4f5f7;--muted:#aab5c5;--line:#34445a;--green:#72c99a;--red:#ef7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:var(--gold);overflow-wrap:anywhere}.topbar{position:sticky;top:0;z-index:20;height:62px;padding:0 14px;display:flex;align-items:center;gap:12px;background:#101827;border-bottom:1px solid var(--line)}.brand{font-size:21px;font-weight:800;color:var(--gold)}.brand small{display:block;font-size:9px;letter-spacing:1.5px;color:var(--muted)}.iconbtn{border:0;background:transparent;color:var(--text);font-size:22px;padding:5px}.topright{margin-left:auto;display:flex;align-items:center;gap:8px}.status{font-size:10px;color:var(--muted)}.container{max-width:1120px;margin:auto;padding:16px}.hidden{display:none!important}.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{text-align:left;width:100%;min-height:126px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:13px;padding:14px}.tile:hover{border-color:var(--gold);background:var(--surface2)}.tile.featured{border-color:#9d804e}.tile-number{color:var(--gold);font-size:10px;font-weight:bold}.tile-icon{font-size:22px;margin:7px 0}.tile-title{font-weight:bold;font-size:14px}.tile-desc{font-size:11px;color:var(--muted)}h1{font-size:23px;margin:10px 0}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0 0 8px}p{margin:7px 0}.muted,.small{color:var(--muted)}.small{font-size:11px}.eyebrow{font-size:10px;color:var(--gold);letter-spacing:1.2px}.panel{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px;margin:12px 0}.subpanel{background:var(--surface3);border:1px solid var(--line);border-radius:10px;padding:11px;margin:10px 0}label.field-label{display:block;color:var(--muted);font-size:12px;margin:12px 0 5px}input,select,textarea{width:100%;background:#111d2d;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--gold)}textarea{min-height:100px;resize:vertical}input[type=file]{padding:8px}.btn{border:0;border-radius:8px;padding:10px 13px;background:var(--gold);color:#17202c;font-weight:bold}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--line)}.btn.danger{background:#60343c;color:white}.btn.smallbtn{padding:7px 9px;font-size:12px}.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.back{border:0;background:transparent;color:var(--gold);padding:7px 0}.pill{display:inline-block;border:1px solid var(--line);color:var(--muted);border-radius:30px;padding:3px 8px;font-size:10px;margin:2px}.rule{height:1px;background:var(--line);margin:13px 0}.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#111d2d;border:1px solid var(--line);border-radius:9px;padding:13px;line-height:1.7;min-height:80px}.editor{background:#fff;color:#171717;border-radius:9px;min-height:330px;padding:18px;outline:none;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.editor:focus{box-shadow:0 0 0 2px var(--gold)}.row{padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.rowtitle{font-weight:bold;overflow-wrap:anywhere}.meta{font-size:11px;color:var(--muted);margin:3px 0}.source{padding:8px 0;border-bottom:1px solid var(--line)}.formgrid{display:grid;grid-template-columns:1fr;gap:0}.checkrow{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px}.checkrow input{width:auto;margin-top:4px}.empty{padding:18px;text-align:center;color:var(--muted)}.chatlog{display:flex;flex-direction:column;gap:9px;max-height:55vh;overflow:auto}.bubble{padding:11px;border-radius:11px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:95%}.bubble.user{align-self:flex-end;background:#35465d}.bubble.ai{align-self:flex-start;background:#111d2d;border:1px solid var(--line)}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#26354a;border:1px solid var(--gold);color:white;padding:10px 14px;border-radius:9px;z-index:100;display:none;max-width:92%;text-align:center}footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);padding:18px;font-size:11px;margin-top:25px}@media(min-width:720px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.container{padding:23px}.formgrid{grid-template-columns:1fr 1fr;gap:0 14px}.full{grid-column:1/-1}}
 </style>
 </head>
-
 <body>
-
 <header class="topbar">
- <button class="iconbtn" onclick="toggleDrawer()" aria-label="Menu">☰</button>
- <div class="brand">⚖ NyayaAI<small>INDIAN LEGAL WORKSPACE</small></div>
- <div class="topright">
-  <span class="status" id="connectionStatus">Checking connection...</span>
-  <button class="iconbtn" onclick="openSettings()" aria-label="Settings">⚙</button>
- </div>
+ <button class="iconbtn" id="menuBtn" aria-label="Menu">☰</button>
+ <div class="brand">⚖ NyayaAI<small>INDIAN LEGAL WORKSPACE · V9.0</small></div>
+ <div class="topright"><span class="status" id="connectionStatus">Checking…</span><button class="iconbtn" id="settingsBtn" aria-label="Settings">⚙</button></div>
 </header>
-
 <div class="container">
-
-<!-- DASHBOARD -->
 <section id="dashboard" class="page active">
+ <div class="eyebrow">LEGAL WORKSPACE</div><h1>Welcome to NyayaAI</h1>
+ <p class="muted">Research, judgments, statutes, drafting and case preparation in one place.</p>
  <div class="grid" id="moduleGrid"></div>
- <div class="panel">
-  <div class="eyebrow">INTEGRATED CASE WORKSPACE</div>
-  <h2 style="margin-top:7px">Complete Case File</h2>
-  <p class="muted">Organise case facts, legal research, drafting, citations and documents in one workflow.</p>
-  <button class="btn" onclick="openModule('case')">＋ Create Complete Case File</button>
- </div>
+ <div class="panel"><h2>Complete Case File</h2><p class="muted">Organise facts, research, documents and case preparation.</p><button class="btn" id="newCaseBtn">＋ Create Case File</button></div>
+ <div class="panel"><h2>Source coverage notice</h2><p class="small">Judgment and statute search is limited to the connected provider's indexed collection. Always open the original court PDF or India Code text. No search result does not prove that a case or Act does not exist.</p></div>
 </section>
-
-<!-- MODULE WORKSPACE -->
 <section id="workspace" class="page">
- <button class="back" onclick="goHome()">← Back to workspace</button>
- <div class="eyebrow" id="moduleEyebrow">LEGAL WORKSPACE</div>
- <h1 id="moduleTitle"></h1>
- <p class="muted" id="moduleDescription"></p>
- <div id="moduleForm" class="panel"></div>
- <div id="moduleOutput" class="hidden">
-  <div class="panel">
-   <div class="eyebrow">GENERATED LEGAL WORK</div>
-   <h2 id="outputTitle">AI Result</h2>
-   <p class="small" id="outputMeta"></p>
-   <div class="actions">
-    <button class="btn secondary smallbtn" onclick="formatEditor('bold')">Bold</button>
-    <button class="btn secondary smallbtn" onclick="formatEditor('italic')">Italic</button>
-    <button class="btn secondary smallbtn" onclick="formatEditor('insertUnorderedList')">Bullet list</button>
-    <button class="btn secondary smallbtn" onclick="formatEditor('insertOrderedList')">Numbered list</button>
-   </div>
-   <div id="documentEditor" class="result-editor" contenteditable="true" spellcheck="true"></div>
-   <div class="actions">
-    <button class="btn" onclick="saveCurrentDocument()">Save Document</button>
-    <button class="btn secondary" onclick="downloadCurrent('txt')">Download TXT</button>
-    <button class="btn secondary" onclick="downloadCurrent('html')">Download HTML</button>
-    <button class="btn secondary" onclick="printCurrent()">Print / Save PDF</button>
-    <button class="btn secondary" onclick="copyCurrent()">Copy</button>
-   </div>
-  </div>
-
-  <div class="panel">
-   <h2>Research & Verification Checklist</h2>
-   <p class="small">Tick an item only after you have actually completed the task.</p>
-   <div id="checklist"></div>
-   <div class="small" id="checkSummary"></div>
-  </div>
-
-  <div class="panel">
-   <h2>Official Legal Sources</h2>
-   <p class="small">Open original portals and verify the law or judgment before relying on it.</p>
-   <div id="sourceLinks"></div>
-  </div>
-
-  <div class="panel">
-   <h2>Research Status</h2>
-   <div id="verificationStatus" class="result"></div>
-  </div>
+ <button class="back" id="backWorkspace">← Back</button><div class="eyebrow" id="moduleEyebrow">LEGAL MODULE</div><h1 id="moduleTitle"></h1><p class="muted" id="moduleDescription"></p>
+ <div class="panel" id="moduleForm"></div>
+ <div class="panel hidden" id="searchOutput"><h2 id="searchHeading">Search Results</h2><div id="searchResults"></div></div>
+ <div class="panel hidden" id="moduleOutput">
+  <div class="eyebrow">GENERATED LEGAL WORK</div><h2 id="outputTitle">AI Result</h2><p class="small" id="outputMeta"></p>
+  <div class="actions"><button class="btn secondary smallbtn" data-format="bold">Bold</button><button class="btn secondary smallbtn" data-format="italic">Italic</button><button class="btn secondary smallbtn" data-format="insertUnorderedList">Bullets</button><button class="btn secondary smallbtn" data-format="insertOrderedList">Numbered list</button></div>
+  <div id="documentEditor" class="editor" contenteditable="true" spellcheck="true"></div>
+  <div class="actions"><button class="btn" id="saveCurrentBtn">Save</button><button class="btn secondary" id="downloadTxtBtn">Download TXT</button><button class="btn secondary" id="downloadHtmlBtn">Download HTML</button><button class="btn secondary" id="printBtn">Print / Save PDF</button><button class="btn secondary" id="copyBtn">Copy</button></div>
+  <div class="rule"></div><h2>Research & Verification Checklist</h2><div id="checklist"></div><p class="small" id="checkSummary"></p>
+  <div class="rule"></div><h2>Legal Sources</h2><div id="sourceLinks"></div>
+  <div class="rule"></div><h2>Verification Status</h2><div class="result" id="verificationStatus"></div>
  </div>
 </section>
-
-<!-- MY DOCUMENTS -->
+<section id="chat" class="page">
+ <button class="back" id="backChat">← Back</button><h1>AI Legal Chat</h1><p class="muted">Ask legal questions, discuss research or request explanations. Verify legal authorities separately.</p>
+ <div class="panel"><label class="field-label">Answer language</label><select id="chatLanguage"><option>English</option><option>Hindi</option><option>English and Hindi</option></select><div id="chatLog" class="chatlog"></div>
+ <label class="field-label">Your message</label><textarea id="chatMessage" placeholder="Ask your legal question..."></textarea><div class="actions"><button class="btn" id="sendChatBtn">Send message</button><button class="btn secondary" id="clearChatBtn">Clear chat</button></div></div>
+</section>
 <section id="documents" class="page">
- <button class="back" onclick="goHome()">← Back to workspace</button>
- <h1>My Documents</h1>
- <p class="muted">Saved on this device in this version.</p>
- <div class="panel">
-  <input id="documentSearch" placeholder="Search documents..." oninput="renderDocuments()">
-  <div class="actions">
-   <button class="btn secondary" onclick="exportAllDocuments()">Export document list</button>
-  </div>
-  <div id="documentList"></div>
- </div>
- <div id="documentEditorPanel" class="panel hidden">
-  <h2>Edit Saved Document</h2>
-  <label class="field-label">Document title</label>
-  <input id="savedDocumentTitle">
-  <label class="field-label">Document content</label>
-  <div id="savedDocumentEditor" class="result-editor" contenteditable="true"></div>
-  <div class="actions">
-   <button class="btn" onclick="updateSavedDocument()">Save Changes</button>
-   <button class="btn secondary" onclick="closeSavedEditor()">Close</button>
-  </div>
- </div>
+ <button class="back" id="backDocs">← Back</button><h1>My Documents</h1><p class="muted">Saved locally in this browser on this device.</p>
+ <div class="panel"><input id="documentSearch" placeholder="Search saved documents"><div class="actions"><button class="btn secondary" id="exportDocsBtn">Export backup</button></div><div id="documentList"></div></div>
+ <div class="panel hidden" id="documentEditorPanel"><h2>Edit Saved Document</h2><label class="field-label">Title</label><input id="savedDocumentTitle"><label class="field-label">Content</label><div id="savedDocumentEditor" class="editor" contenteditable="true"></div><div class="actions"><button class="btn" id="updateSavedBtn">Save changes</button><button class="btn secondary" id="closeSavedBtn">Close</button></div></div>
 </section>
-
-<!-- SETTINGS -->
 <section id="settings" class="page">
- <button class="back" onclick="goHome()">← Back to workspace</button>
- <h1>Settings</h1>
- <div class="panel">
-  <h2>API Connection</h2>
-  <label class="field-label">Cloudflare Worker URL</label>
-  <input id="workerUrl" placeholder="https://your-worker.workers.dev">
-  <p class="small">Enter the base Worker URL, not the /api/run endpoint.</p>
-  <div class="actions">
-   <button class="btn" onclick="saveSettings()">Save Worker URL</button>
-   <button class="btn secondary" onclick="testConnection()">Test Connection</button>
-  </div>
-  <p id="settingsStatus" class="small"></p>
- </div>
- <div class="panel">
-  <h2>Legal Sources</h2>
-  <div id="settingsSources"></div>
- </div>
- <div class="panel">
-  <h2>Privacy and document storage</h2>
-  <p class="muted">This version stores saved documents in browser local storage. It does not provide secure cloud storage, user accounts or encrypted case folders.</p>
-  <p class="muted">Do not upload confidential or privileged client material until secure authentication, access control and appropriate data-processing protections are implemented.</p>
-  <button class="btn danger" onclick="clearAllDocuments()">Delete all local documents</button>
- </div>
+ <button class="back" id="backSettings">← Back</button><h1>Settings</h1>
+ <div class="panel"><h2>Worker connection</h2><label class="field-label">Cloudflare Worker URL</label><input id="workerUrl" placeholder="https://your-worker.workers.dev"><p class="small">Use the Worker base URL, without /api/run. Do not put your Gemini API key here.</p><div class="actions"><button class="btn" id="saveSettingsBtn">Save URL</button><button class="btn secondary" id="testConnectionBtn">Test connection</button></div><p id="settingsStatus" class="small"></p></div>
+ <div class="panel"><h2>Legal sources</h2><div id="settingsSources"></div></div>
+ <div class="panel"><h2>Privacy</h2><p class="small">Saved documents remain in this browser's local storage. This prototype has no user login, encrypted case vault or cloud backup. Do not submit confidential or privileged client material.</p><button class="btn danger" id="clearDocsBtn">Delete all local documents</button></div>
 </section>
-
-<!-- DRAWER -->
-<div id="drawer" class="panel hidden" style="position:fixed;z-index:50;top:62px;left:8px;right:8px;max-width:350px;box-shadow:0 12px 40px #0009">
- <h2>NyayaAI Menu</h2>
- <div id="drawerLinks"></div>
- <div class="rule"></div>
- <button class="btn secondary" onclick="showDocuments()">My Documents</button>
- <button class="btn secondary" onclick="openSettings()">Settings</button>
+<div id="drawer" class="panel hidden" style="position:fixed;z-index:50;top:62px;left:8px;right:8px;max-width:350px;box-shadow:0 12px 40px #0009"><h2>NyayaAI Menu</h2><div id="drawerLinks"></div><div class="rule"></div><button class="btn secondary smallbtn" id="drawerDocs">My Documents</button><button class="btn secondary smallbtn" id="drawerChat">AI Legal Chat</button></div>
 </div>
-
-</div>
-
-<footer>NyayaAI · Indian Legal Workspace</footer>
-<div id="toast"></div>
-
+<footer>NyayaAI · Indian Legal Workspace · Verify primary legal sources before use</footer><div id="toast"></div>
 <script>
 "use strict";
-
-/* ======================================
-   CONFIGURATION
-====================================== */
-
-const DEFAULT_WORKER_URL = "https://YOUR-WORKER-URL.workers.dev";
-const STORAGE_DOCS = "nyayaai_documents_v2";
-const STORAGE_SETTINGS = "nyayaai_settings_v2";
-
-const LEGAL_SOURCES = [
- {name:"India Code — Central and State Acts",url:"https://www.indiacode.nic.in/",type:"Official legislation"},
- {name:"eCourts High Court Judgment Search",url:"https://judgments.ecourts.gov.in/pdfsearch/",type:"Official judgment portal"},
- {name:"Supreme Court Verdict Finder",url:"https://verdictfinder.sci.gov.in/",type:"Official Supreme Court portal"},
- {name:"Supreme Court e-SCR",url:"https://scr.sci.gov.in/scrsearch/",type:"Official Supreme Court Reports"},
- {name:"Supreme Court of India",url:"https://www.sci.gov.in/",type:"Official court website"},
- {name:"eCourts Services",url:"https://services.ecourts.gov.in/",type:"Official court services"}
+const DEFAULT_WORKER_URL="https://YOUR-WORKER-URL.workers.dev";
+const STORAGE_DOCS="nyayaai_documents_v3",STORAGE_SETTINGS="nyayaai_settings_v3";
+const LEGAL_SOURCES=[
+{name:"India Code — Central and State Acts",url:"https://www.indiacode.nic.in/",type:"Official legislation"},
+{name:"eCourts High Court Judgment Search",url:"https://judgments.ecourts.gov.in/pdfsearch/",type:"Official judgment portal"},
+{name:"Supreme Court Verdict Finder",url:"https://verdictfinder.sci.gov.in/",type:"Official Supreme Court portal"},
+{name:"Supreme Court e-SCR",url:"https://scr.sci.gov.in/scrsearch/",type:"Official Supreme Court Reports"},
+{name:"Supreme Court of India",url:"https://www.sci.gov.in/",type:"Official court website"},
+{name:"Kanoon API",url:"https://api.kanoon.dev/",type:"Search index; check its coverage and original PDFs"}
 ];
-
-const MODULES = [
- {
-  id:"research",number:"01",icon:"⌕",name:"Legal Research",
-  desc:"Indian law research and analysis",
-  fields:[
-   {name:"Case title / research reference",type:"text"},
-   {name:"Legal question / complete facts",type:"textarea",full:true,required:true},
-   {name:"Jurisdiction",type:"select",options:["India","Supreme Court","High Court","District Court","Tribunal"]},
-   {name:"State / High Court",type:"text"},
-   {name:"Legal subject",type:"select",options:["Constitutional","Criminal","Civil","Contract","Property","Family","Corporate","Consumer","Labour","Tax","Environment","Cyber Law","Other"]},
-   {name:"Research depth",type:"select",options:["Basic","Detailed","Comprehensive"]},
-   {name:"Specific legal issues",type:"textarea",full:true},
-   {name:"Known Acts / sections / citations",type:"textarea",full:true}
-  ]
- },
- {
-  id:"judgments",number:"02",icon:"⚖",name:"SC & HC Judgment Search",
-  desc:"Search Supreme Court and High Court judgments",
-  fields:[
-   {name:"Search type",type:"select",options:["Case name","Petitioner / Respondent","Citation","Case number","Judge name","Keyword / subject","Act / section"]},
-   {name:"Search query",type:"text",required:true},
-   {name:"Court",type:"select",options:["All Courts","Supreme Court of India","Allahabad High Court","Andhra Pradesh High Court","Bombay High Court","Calcutta High Court","Chhattisgarh High Court","Delhi High Court","Gauhati High Court","Gujarat High Court","Himachal Pradesh High Court","Jammu & Kashmir and Ladakh High Court","Jharkhand High Court","Karnataka High Court","Kerala High Court","Madhya Pradesh High Court","Madras High Court","Manipur High Court","Meghalaya High Court","Orissa High Court","Patna High Court","Punjab and Haryana High Court","Rajasthan High Court","Sikkim High Court","Telangana High Court","Tripura High Court","Uttarakhand High Court"]},
-   {name:"From date",type:"date"},
-   {name:"To date",type:"date"},
-   {name:"Act / section filter",type:"text"},
-   {name:"Judge / bench filter",type:"text"},
-   {name:"What do you need?",type:"select",options:["Search strategy","Case summary from supplied judgment","Legal proposition analysis","Find relevant authorities","Compare judgments"]}
-  ]
- },
- {
-  id:"acts",number:"03",icon:"▤",name:"Bare Acts",
-  desc:"Central Acts, State Acts and Rules",
-  fields:[
-   {name:"Search category",type:"select",options:["Constitution of India","Criminal Law","Civil Law","Evidence","Contract","Property","Family Law","Corporate Law","Consumer Law","Labour Law","Tax Law","Environment","Cyber Law","Other"]},
-   {name:"Act name / section / keyword",type:"text",required:true},
-   {name:"State / jurisdiction",type:"text"},
-   {name:"What do you need?",type:"select",options:["Full Act source","Specific section","Amendment history","Rules and regulations","Section explanation","Related provisions","Comparison of provisions"]},
-   {name:"Section number (if known)",type:"text"},
-   {name:"Explain in",type:"select",options:["Simple English","Legal English","Hindi","English and Hindi"]}
-  ]
- },
- {
-  id:"drafting",number:"04",icon:"✎",name:"Legal Drafting",
-  desc:"Court-specific legal document drafting",
-  fields:[
-   {name:"Court / forum",type:"select",options:["Supreme Court","High Court","District & Sessions Court","Civil Judge Court","Magistrate Court","Family Court","Consumer Commission","Tribunal","Other"]},
-   {name:"State / jurisdiction",type:"text"},
-   {name:"Case category",type:"select",options:["Civil","Criminal","Constitutional","Family","Property","Corporate","Consumer","Labour","Commercial","Arbitration","Motor Accident","Other"]},
-   {name:"Document type",type:"select",options:["Plaint","Written Statement","Replication","Writ Petition","Special Leave Petition","Civil Appeal","Criminal Appeal","Transfer Petition","Review Petition","Curative Petition","Contempt Petition","Bail Application","Anticipatory Bail Application","Regular Bail Application","Criminal Complaint","Discharge Application","Revision Petition","Affidavit","Legal Notice","Reply to Legal Notice","Written Submissions","Caveat","Execution Petition","Injunction Application","Divorce Petition","Maintenance Petition","Domestic Violence Application","NI Act Section 138 Complaint","Vakalatnama","Synopsis and List of Dates","Memo of Parties","Interlocutory Application","Other"]},
-   {name:"Applicant / petitioner details",type:"textarea",full:true},
-   {name:"Opposite party details",type:"textarea",full:true},
-   {name:"Complete facts and chronology",type:"textarea",full:true,required:true},
-   {name:"Grounds / legal issues",type:"textarea",full:true},
-   {name:"Relief / prayer requested",type:"textarea",full:true},
-   {name:"Applicable Acts / sections / citations",type:"textarea",full:true},
-   {name:"Language",type:"select",options:["English","Hindi","Bilingual English and Hindi"]}
-  ]
- },
- {
-  id:"citations",number:"05",icon:"✓",name:"Citation Checker",
-  desc:"Review Indian legal citations and authorities",
-  fields:[
-   {name:"Paste citation(s) or document text",type:"textarea",full:true,required:true},
-   {name:"Review task",type:"select",options:["Citation formatting","Case name and citation review","Court and date review","Paragraph / pinpoint support","Legal proposition support","Subsequent treatment research","Full citation review"]},
-   {name:"Judgment text or source link",type:"textarea",full:true},
-   {name:"Known legal proposition",type:"textarea",full:true}
-  ]
- },
- {
-  id:"templates",number:"06",icon:"▧",name:"Legal Templates",
-  desc:"Selectable Indian legal formats",
-  fields:[
-   {name:"Court / forum",type:"select",options:["Supreme Court","High Court","District Court","Sessions Court","Magistrate Court","Family Court","Consumer Commission","Tribunal","General format"]},
-   {name:"State / jurisdiction",type:"text"},
-   {name:"Legal category",type:"select",options:["Civil","Criminal","Constitutional","Family","Property","Corporate","Consumer","Labour","Commercial","Other"]},
-   {name:"Template type",type:"select",options:["Plaint","Written Statement","Bail Application","Writ Petition","SLP","Civil Appeal","Criminal Appeal","Affidavit","Vakalatnama","Legal Notice","Reply to Notice","Rent Agreement","Sale Agreement","Partnership Deed","Service Agreement","Power of Attorney","Will","Execution Petition","Caveat","Revision Petition","Memorial","Written Arguments","Index","List of Dates","Memo of Parties","Other"]},
-   {name:"Purpose / facts",type:"textarea",full:true},
-   {name:"Special clauses / requirements",type:"textarea",full:true},
-   {name:"Language",type:"select",options:["English","Hindi","Bilingual"]}
-  ]
- },
- {
-  id:"moot",number:"07",icon:"♟",name:"Moot Court",
-  desc:"Memorial, arguments and oral advocacy",
-  fields:[
-   {name:"Moot proposition / complete facts",type:"textarea",full:true,required:true},
-   {name:"Side",type:"select",options:["Petitioner / Appellant","Respondent","Both sides"]},
-   {name:"Preparation task",type:"select",options:["Proposition analysis","Issue identification","Jurisdiction","Petitioner memorial","Respondent memorial","Arguments for both sides","Authorities research plan","Rebuttal and sur-rebuttal","Prayer","Bench questions","Oral rounds practice","Complete moot preparation"]},
-   {name:"Competition rules / word limit",type:"textarea",full:true},
-   {name:"Known Acts / authorities",type:"textarea",full:true},
-   {name:"Language",type:"select",options:["English","Hindi"]}
-  ]
- },
- {
-  id:"case",number:"08",icon:"▣",name:"Complete Case File",
-  desc:"Integrated case preparation workspace",
-  fields:[
-   {name:"Case title / client reference",type:"text",required:true},
-   {name:"Court / forum",type:"select",options:["Supreme Court","High Court","District Court","Sessions Court","Magistrate Court","Family Court","Tribunal","Other"]},
-   {name:"State / jurisdiction",type:"text"},
-   {name:"Case category",type:"select",options:["Civil","Criminal","Constitutional","Family","Property","Corporate","Consumer","Labour","Commercial","Other"]},
-   {name:"Party details",type:"textarea",full:true},
-   {name:"Complete facts and chronology",type:"textarea",full:true,required:true},
-   {name:"Documents / evidence summary",type:"textarea",full:true},
-   {name:"Relief sought",type:"textarea",full:true},
-   {name:"Known laws / citations",type:"textarea",full:true},
-   {name:"What should NyayaAI prepare?",type:"select",options:["Complete case analysis and research plan","Case summary and chronology","Research report","Draft petition / plaint","Written statement / reply","Affidavit and applications","Written submissions","Complete case preparation report"]},
-   {name:"Language",type:"select",options:["English","Hindi","Bilingual"]}
-  ]
- }
+const COURTS=["All Courts","Supreme Court of India","Allahabad High Court","Andhra Pradesh High Court","Bombay High Court","Calcutta High Court","Chhattisgarh High Court","Delhi High Court","Gauhati High Court","Gujarat High Court","Himachal Pradesh High Court","Jammu & Kashmir and Ladakh High Court","Jharkhand High Court","Karnataka High Court","Kerala High Court","Madhya Pradesh High Court","Madras High Court","Manipur High Court","Meghalaya High Court","Orissa High Court","Patna High Court","Punjab and Haryana High Court","Rajasthan High Court","Sikkim High Court","Telangana High Court","Tripura High Court","Uttarakhand High Court"];
+const MODULES=[
+{id:"research",n:"01",icon:"⌕",name:"Legal Research",desc:"Research across Indian legal subjects",mode:"ai",fields:[
+["Research reference / title","text"],["Legal question / complete facts","textarea",1,1],["Jurisdiction","select",0,0,["India","Supreme Court","High Court","District Court","Tribunal"]],["State / High Court","text"],["Legal subject","select",0,0,["Constitutional","Criminal","Civil","Contract","Property","Family","Corporate","Consumer","Labour","Tax","Environment","Cyber Law","IPR","Administrative","Other"]],["Research depth","select",0,0,["Basic","Detailed","Comprehensive"]],["Specific legal issues","textarea",1],["Known Acts / sections / citations","textarea",1]]},
+{id:"judgments",n:"02",icon:"⚖",name:"SC & HC Judgment Search",desc:"Search indexed Supreme Court and High Court judgments",mode:"judgments",fields:[
+["Search query","text",0,1],["Court","select",0,0,COURTS],["From date","date"],["To date","date"],["Case type / citation / CNR (optional)","text"],["Maximum results","select",0,0,["10","20","30","50"]]]},
+{id:"acts",n:"03",icon:"▤",name:"Bare Acts",desc:"Search statutory text and sections",mode:"acts",fields:[
+["Act name / keyword","text",0,1],["Act short code (optional)","text"],["Section / Article number (optional)","text"],["Status","select",0,0,["Any","in_force","omitted","repealed"]],["What do you need?","select",0,0,["Search Act","Specific section / article","Find related provisions","Explain after retrieval"]]]},
+{id:"drafting",n:"04",icon:"✎",name:"Legal Drafting",desc:"Court-specific Indian legal document drafting",mode:"ai",fields:[
+["Court / forum","select",0,0,["Supreme Court","High Court","District & Sessions Court","Civil Judge Court","Magistrate Court","Family Court","Consumer Commission","Tribunal","Other"]],["State / jurisdiction","text"],["Case category","select",0,0,["Civil","Criminal","Constitutional","Family","Property","Corporate","Consumer","Labour","Commercial","Arbitration","Motor Accident","Other"]],["Document type","select",0,0,["Plaint","Written Statement","Replication","Writ Petition","Special Leave Petition","Civil Appeal","Criminal Appeal","Transfer Petition","Review Petition","Curative Petition","Contempt Petition","Bail Application","Anticipatory Bail Application","Regular Bail Application","Criminal Complaint","Discharge Application","Revision Petition","Affidavit","Legal Notice","Reply to Legal Notice","Written Submissions","Caveat","Execution Petition","Injunction Application","Divorce Petition","Maintenance Petition","Domestic Violence Application","NI Act Section 138 Complaint","Vakalatnama","Synopsis and List of Dates","Memo of Parties","Interlocutory Application","Agreement / Contract","Other"]],["Applicant / petitioner details","textarea",1],["Opposite party details","textarea",1],["Complete facts and chronology","textarea",1,1],["Grounds / legal issues","textarea",1],["Relief / prayer requested","textarea",1],["Applicable Acts / sections / citations","textarea",1],["Language","select",0,0,["English","Hindi","Bilingual English and Hindi"]]]},
+{id:"citations",n:"05",icon:"✓",name:"Citation Checker",desc:"Audit citation details and source matches",mode:"ai",fields:[
+["Paste citation(s) or document text","textarea",1,1],["Review task","select",0,0,["Citation formatting","Case name and citation review","Court and date review","Paragraph / pinpoint support","Legal proposition support","Subsequent treatment research","Full citation review"]],["Judgment text or source link","textarea",1],["Known legal proposition","textarea",1]]},
+{id:"templates",n:"06",icon:"▧",name:"Legal Templates",desc:"Generate reusable legal formats",mode:"ai",fields:[
+["Court / forum","select",0,0,["Supreme Court","High Court","District Court","Sessions Court","Magistrate Court","Family Court","Consumer Commission","Tribunal","General format"]],["State / jurisdiction","text"],["Legal category","select",0,0,["Civil","Criminal","Constitutional","Family","Property","Corporate","Consumer","Labour","Commercial","Other"]],["Template type","select",0,0,["Plaint","Written Statement","Bail Application","Writ Petition","SLP","Civil Appeal","Criminal Appeal","Affidavit","Vakalatnama","Legal Notice","Reply to Notice","Rent Agreement","Sale Agreement","Partnership Deed","Service Agreement","Power of Attorney","Will","Execution Petition","Caveat","Revision Petition","Memorial","Written Arguments","Index","List of Dates","Memo of Parties","Other"]],["Purpose / facts","textarea",1],["Special clauses / requirements","textarea",1],["Language","select",0,0,["English","Hindi","Bilingual"]]]},
+{id:"moot",n:"07",icon:"♟",name:"Moot Court",desc:"Complete memorial and oral advocacy preparation",mode:"ai",fields:[
+["Moot proposition / complete facts","textarea",1,1],["Side","select",0,0,["Petitioner / Appellant","Respondent","Both sides"]],["Preparation task","select",0,0,["Proposition analysis","Issue identification","Jurisdiction","Petitioner memorial","Respondent memorial","Arguments for both sides","Authorities research plan","Rebuttal and sur-rebuttal","Prayer","Bench questions","Oral rounds practice","Complete moot preparation"]],["Competition rules / word limit","textarea",1],["Known Acts / authorities","textarea",1],["Language","select",0,0,["English","Hindi"]]]},
+{id:"case",n:"08",icon:"▣",name:"Complete Case File",desc:"Integrated case preparation and document plan",mode:"ai",fields:[
+["Case title / client reference","text",0,1],["Court / forum","select",0,0,["Supreme Court","High Court","District Court","Sessions Court","Magistrate Court","Family Court","Tribunal","Other"]],["State / jurisdiction","text"],["Case category","select",0,0,["Civil","Criminal","Constitutional","Family","Property","Corporate","Consumer","Labour","Commercial","Other"]],["Party details","textarea",1],["Complete facts and chronology","textarea",1,1],["Documents / evidence summary","textarea",1],["Relief sought","textarea",1],["Known laws / citations","textarea",1],["Preparation task","select",0,0,["Complete case analysis and research plan","Case summary and chronology","Research report","Draft petition / plaint","Written statement / reply","Affidavit and applications","Written submissions","Complete case preparation report"]],["Language","select",0,0,["English","Hindi","Bilingual"]]]},
+{id:"documents",n:"09",icon:"▧",name:"My Documents",desc:"Save, edit and download your legal work",mode:"documents"}
 ];
-
-let activeModule = null;
-let activeResult = "";
-let activeTitle = "";
-let activeSources = [];
-let activeChecklist = [];
-let editingDocumentId = null;
-let selectedFiles = [];
-
-/* ======================================
-   UTILITIES
-====================================== */
-
-function $(id){return document.getElementById(id)}
-
-function toast(message){
- const el=$("toast");
- el.textContent=message;
- el.style.display="block";
- clearTimeout(window.toastTimer);
- window.toastTimer=setTimeout(()=>el.style.display="none",2800);
-}
-
-function getSettings(){
- try{return JSON.parse(localStorage.getItem(STORAGE_SETTINGS)||"{}")}
- catch{return {}}
-}
-
-function workerBase(){
- const saved=getSettings().workerUrl;
- return (saved||DEFAULT_WORKER_URL).replace(/\/+$/,"");
-}
-
-function getDocuments(){
- try{
-  const d=JSON.parse(localStorage.getItem(STORAGE_DOCS)||"[]");
-  return Array.isArray(d)?d:[];
- }catch{return []}
-}
-
-function setDocuments(docs){
- localStorage.setItem(STORAGE_DOCS,JSON.stringify(docs));
-}
-
-function safeFilename(name){
- return (name||"NyayaAI-document")
-  .replace(/[\\/:*?"<>|]/g,"-")
-  .slice(0,90);
-}
-
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,ch=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- }[ch]));
-}
-
-/* ======================================
-   NAVIGATION
-====================================== */
-
-function showPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- $(id).classList.add("active");
- $("drawer").classList.add("hidden");
- window.scrollTo({top:0,behavior:"smooth"});
-}
-
+let activeModule=null,activeTitle="",selectedFiles=[],editingId=null,chatHistory=[];
+const $=id=>document.getElementById(id);
+function toast(s){const t=$("toast");t.textContent=s;t.style.display="block";clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.style.display="none",3000)}
+function settings(){try{return JSON.parse(localStorage.getItem(STORAGE_SETTINGS)||"{}")}catch{return{}}}
+function workerBase(){return(settings().workerUrl||DEFAULT_WORKER_URL).replace(/\/+$/,"")}
+function docs(){try{const d=JSON.parse(localStorage.getItem(STORAGE_DOCS)||"[]");return Array.isArray(d)?d:[]}catch{return[]}}
+function setDocs(d){localStorage.setItem(STORAGE_DOCS,JSON.stringify(d))}
+function safeName(s){return String(s||"NyayaAI-document").replace(/[\\/:*?"<>|]/g,"-").slice(0,90)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showPage(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");$("drawer").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})}
 function goHome(){showPage("dashboard")}
-
-function toggleDrawer(){
- $("drawer").classList.toggle("hidden");
-}
-
-function openSettings(){
- $("workerUrl").value=workerBase();
- renderSettingsSources();
- showPage("settings");
-}
-
-function showDocuments(){
- renderDocuments();
- showPage("documents");
-}
-
-function renderDashboard(){
- const grid=$("moduleGrid");
- grid.innerHTML="";
- MODULES.forEach((m,index)=>{
-  const b=document.createElement("button");
-  b.className="tile "+(index<4?"featured":"");
-  b.innerHTML=`
-   <div class="tile-number">${m.number} · LEGAL MODULE</div>
-   <div class="tile-icon">${m.icon}</div>
-   <div class="tile-title"></div>
-   <div class="tile-desc"></div>`;
-  b.querySelector(".tile-title").textContent=m.name;
-  b.querySelector(".tile-desc").textContent=m.desc;
-  b.onclick=()=>openModule(m.id);
-  grid.appendChild(b);
- });
-
- const drawer=$("drawerLinks");
- drawer.innerHTML="";
- MODULES.forEach(m=>{
-  const b=document.createElement("button");
-  b.className="btn secondary smallbtn";
-  b.style.display="block";
-  b.style.width="100%";
-  b.style.margin="6px 0";
-  b.textContent=m.number+"  "+m.name;
-  b.onclick=()=>openModule(m.id);
-  drawer.appendChild(b);
- });
- const docs=document.createElement("button");
- docs.className="btn secondary smallbtn";
- docs.style.width="100%";
- docs.textContent="My Documents";
- docs.onclick=showDocuments;
- drawer.appendChild(docs);
-}
-
-/* ======================================
-   MODULE FORM BUILDER
-====================================== */
-
-function openModule(id){
- activeModule=MODULES.find(m=>m.id===id);
- if(!activeModule)return;
-
- $("moduleTitle").textContent=activeModule.name;
- $("moduleDescription").textContent=activeModule.desc;
- $("moduleEyebrow").textContent="MODULE "+activeModule.number+" · NYAYAAI";
- $("moduleOutput").classList.add("hidden");
-
- buildModuleForm();
- showPage("workspace");
-}
-
-function buildModuleForm(){
- const root=$("moduleForm");
- root.innerHTML="";
- const heading=document.createElement("h2");
- heading.textContent=activeModule.name+" — Details";
- root.appendChild(heading);
-
- const hint=document.createElement("p");
- hint.className="small";
- hint.textContent="Enter accurate information. Use placeholders for missing details. Required fields are marked *.";
- root.appendChild(hint);
-
- const form=document.createElement("div");
- form.className="formgrid";
-
- activeModule.fields.forEach((field,index)=>{
-  const wrap=document.createElement("div");
-  if(field.full)wrap.className="full";
-
-  const label=document.createElement("label");
-  label.className="field-label";
-  label.textContent=field.name+(field.required?" *":"");
-  wrap.appendChild(label);
-
-  let input;
-  if(field.type==="textarea"){
-   input=document.createElement("textarea");
-   input.rows=5;
-  }else if(field.type==="select"){
-   input=document.createElement("select");
-   field.options.forEach(option=>{
-    const opt=document.createElement("option");
-    opt.value=option;opt.textContent=option;
-    input.appendChild(opt);
-   });
-  }else{
-   input=document.createElement("input");
-   input.type=field.type;
-  }
-
-  input.id="field_"+index;
-  input.dataset.fieldName=field.name;
-  if(field.required)input.required=true;
-  input.placeholder=field.name;
-  wrap.appendChild(input);
-  form.appendChild(wrap);
- });
-
- root.appendChild(form);
-
- const uploadWrap=document.createElement("div");
- uploadWrap.className="subpanel";
- uploadWrap.innerHTML=`
-  <h3>Supporting Documents</h3>
-  <p class="small">Upload PDF, TXT, JPG or PNG files. DOCX files are not processed by this Worker version.</p>
-  <input id="supportFiles" type="file" multiple accept=".pdf,.txt,.jpg,.jpeg,.png,.webp">
-  <p id="fileInfo" class="small">No files selected.</p>`;
- root.appendChild(uploadWrap);
-
- $("supportFiles").addEventListener("change",handleFileSelection);
-
- const note=document.createElement("p");
- note.className="small";
- note.textContent="Only upload documents you are authorised to share. Do not upload privileged or confidential client documents to this unprotected prototype.";
- root.appendChild(note);
-
- const actions=document.createElement("div");
- actions.className="actions";
- actions.innerHTML=`
-  <button class="btn" id="generateBtn">Generate Legal Work</button>
-  <button class="btn secondary" id="resetBtn">Reset Form</button>`;
- root.appendChild(actions);
-
- $("generateBtn").onclick=generateLegalWork;
- $("resetBtn").onclick=()=>buildModuleForm();
-}
-
-async function handleFileSelection(event){
- selectedFiles=[];
- const files=[...event.target.files].slice(0,5);
- let total=0;
-
- for(const file of files){
-  if(file.size>4*1024*1024){
-   toast(file.name+" is over 4 MB and was skipped.");
-   continue;
-  }
-  total+=file.size;
-  if(total>10*1024*1024){
-   toast("Combined file size limit reached.");
-   break;
-  }
-
-  const supported=[
-   "application/pdf","text/plain",
-   "image/jpeg","image/png","image/webp"
-  ];
-  if(!supported.includes(file.type)){
-   toast("Unsupported file: "+file.name);
-   continue;
-  }
-
-  const base64=await new Promise((resolve,reject)=>{
-   const reader=new FileReader();
-   reader.onload=()=>resolve(String(reader.result).split(",")[1]);
-   reader.onerror=reject;
-   reader.readAsDataURL(file);
-  });
-
-  selectedFiles.push({
-   name:file.name,
-   mimeType:file.type,
-   data:base64
-  });
- }
-
- $("fileInfo").textContent=selectedFiles.length+
-  " supported file(s) selected.";
-}
-
-/* ======================================
-   GENERATE AI LEGAL WORK
-====================================== */
-
-function collectFields(){
- const values=[];
- let missing=[];
-
- activeModule.fields.forEach((field,index)=>{
-  const el=$("field_"+index);
-  const value=el?el.value.trim():"";
-  values.push({label:field.name,value});
-  if(field.required&&!value)missing.push(field.name);
- });
-
- return {values,missing};
-}
-
-function buildFacts(values){
- return values.map(f=>f.label+":\n"+(f.value||"[Not provided]")).join("\n\n");
-}
-
-async function generateLegalWork(){
- const {values,missing}=collectFields();
- if(missing.length){
-  toast("Please complete: "+missing.join(", "));
-  return;
- }
-
- const btn=$("generateBtn");
- btn.disabled=true;
- btn.textContent="Preparing legal work...";
-
- try{
-  const language=values.find(v=>v.label==="Language")?.value||"English";
-  const payload={
-   module:activeModule.id,
-   title:activeModule.name,
-   facts:buildFacts(values),
-   fields:values,
-   attachments:selectedFiles,
-   language
-  };
-
-  const response=await fetch(workerBase()+"/api/run",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify(payload)
-  });
-
-  let data;
-  try{data=await response.json()}
-  catch{throw new Error("Worker returned an invalid response.")}
-
-  if(!response.ok||!data.success){
-   throw new Error(data.error||"AI request failed.");
-  }
-
-  activeResult=data.answer||"No answer returned.";
-  activeTitle=activeModule.name+" - "+
-   (values[0]?.value||new Date().toLocaleDateString());
-  activeSources=data.sources||[];
-  activeChecklist=data.checklist||[];
-
-  showGeneratedResult(data);
-  toast("Legal work generated. Review before relying on it.");
-
- }catch(error){
-  toast("Error: "+error.message);
- }finally{
-  btn.disabled=false;
-  btn.textContent="Generate Legal Work";
- }
-}
-
-function showGeneratedResult(data){
- $("moduleOutput").classList.remove("hidden");
- $("outputTitle").textContent=activeTitle;
- $("outputMeta").textContent=
-  "Generated "+new Date().toLocaleString()+
-  " · AI-generated working material · Advocate review required";
-
- $("documentEditor").textContent=activeResult;
- renderChecklist(activeChecklist);
- renderSourceLinks(activeSources);
-
- const verification=data.verification||{};
- $("verificationStatus").textContent=
-  "Status: "+(verification.status||"Needs review")+
-  "\n\n"+(verification.message||
-  "Check all provisions, citations and original source documents.");
-
- $("moduleOutput").scrollIntoView({behavior:"smooth"});
-}
-
-function renderChecklist(items){
- const root=$("checklist");
- root.innerHTML="";
- if(!items.length){
-  root.textContent="No checklist returned.";
-  return;
- }
-
- items.forEach((item,index)=>{
-  const label=document.createElement("label");
-  label.className="checkrow";
-
-  const check=document.createElement("input");
-  check.type="checkbox";
-
-  const text=document.createElement("span");
-  text.textContent=item.task+" — Pending";
-
-  check.addEventListener("change",()=>{
-   text.textContent=item.task+
-    (check.checked?" — Marked complete by user":" — Pending");
-   updateChecklistSummary();
-  });
-
-  label.append(check,text);
-  root.appendChild(label);
- });
- updateChecklistSummary();
-}
-
-function updateChecklistSummary(){
- const checks=[...$("checklist").querySelectorAll("input")];
- const done=checks.filter(c=>c.checked).length;
- $("checkSummary").textContent=
-  done+" of "+checks.length+
-  " tasks marked complete by you. This is not automatic legal verification.";
-}
-
-function renderSourceLinks(sources){
- const root=$("sourceLinks");
- root.innerHTML="";
- const list=sources.length?sources:LEGAL_SOURCES;
-
- list.forEach(source=>{
-  if(!source.url)return;
-  const row=document.createElement("div");
-  row.className="source-row";
-  const link=document.createElement("a");
-  link.href=source.url;
-  link.target="_blank";
-  link.rel="noopener noreferrer";
-  link.textContent=source.name||source.url;
-  row.appendChild(link);
-
-  const meta=document.createElement("div");
-  meta.className="small";
-  meta.textContent=source.type||"External legal source";
-  row.appendChild(meta);
-  root.appendChild(row);
- });
-}
-
-/* ======================================
-   EDITOR / DOCUMENT OUTPUT
-====================================== */
-
-function formatEditor(command){
- $("documentEditor").focus();
- document.execCommand(command,false,null);
-}
-
-function editorText(){
- return $("documentEditor").innerText||"";
-}
-
-function copyCurrent(){
- const text=editorText();
- if(navigator.clipboard){
-  navigator.clipboard.writeText(text)
-   .then(()=>toast("Copied to clipboard."))
-   .catch(()=>toast("Copy not available."));
- }else{
-  toast("Clipboard unavailable in this browser.");
- }
-}
-
-function downloadBlob(content,type,filename){
- const blob=new Blob([content],{type});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;a.download=filename;
- document.body.appendChild(a);a.click();a.remove();
- URL.revokeObjectURL(url);
-}
-
-function downloadCurrent(format){
- const title=safeFilename(activeTitle);
- if(format==="html"){
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHTML(activeTitle)}</title></head><body><h1>${escapeHTML(activeTitle)}</h1><pre style="white-space:pre-wrap;font-family:Arial">${escapeHTML(editorText())}</pre></body></html>`;
-  downloadBlob(html,"text/html;charset=utf-8",title+".html");
- }else{
-  downloadBlob(editorText(),"text/plain;charset=utf-8",title+".txt");
- }
-}
-
-function printCurrent(){
- const content=editorText();
- const win=window.open("","_blank");
- if(!win){toast("Allow pop-ups to print.");return}
- win.document.write(`
- <!doctype html><html><head><title>${escapeHTML(activeTitle)}</title>
- <style>body{font-family:Arial;padding:35px;line-height:1.65}
- pre{white-space:pre-wrap;font-family:Arial}</style></head>
- <body><h2>${escapeHTML(activeTitle)}</h2>
- <pre>${escapeHTML(content)}</pre></body></html>`);
- win.document.close();
- win.focus();
- setTimeout(()=>win.print(),300);
-}
-
-/* ======================================
-   MY DOCUMENTS
-====================================== */
-
-function saveCurrentDocument(){
- const content=editorText();
- if(!content.trim()){toast("There is no document content to save.");return}
-
- const docs=getDocuments();
- const id=Date.now().toString();
-
- docs.unshift({
-  id,
-  title:activeTitle||"NyayaAI Document",
-  module:activeModule?.name||"Document",
-  content,
-  created:new Date().toISOString(),
-  updated:new Date().toISOString()
- });
-
- try{
-  setDocuments(docs);
-  toast("Document saved on this device.");
- }catch(error){
-  toast("Storage full. Download your document before continuing.");
- }
-}
-
-function renderDocuments(){
- const root=$("documentList");
- root.innerHTML="";
- const query=($("documentSearch").value||"").toLowerCase();
-
- const docs=getDocuments().filter(d=>
-  (d.title+" "+d.module+" "+d.content).toLowerCase().includes(query)
- );
-
- if(!docs.length){
-  root.innerHTML='<div class="empty">No saved documents found.</div>';
-  return;
- }
-
- docs.forEach(doc=>{
-  const row=document.createElement("div");
-  row.className="doc-row";
-
-  const title=document.createElement("div");
-  title.className="doc-title";
-  title.textContent=doc.title;
-
-  const meta=document.createElement("div");
-  meta.className="doc-meta";
-  meta.textContent=(doc.module||"Document")+" · "+
-   new Date(doc.updated||doc.created).toLocaleString();
-
-  const actions=document.createElement("div");
-  actions.className="actions";
-
-  const edit=makeButton("Open / Edit","secondary",()=>openSavedDocument(doc.id));
-  const download=makeButton("Download TXT","secondary",()=>downloadSavedDocument(doc));
-  const remove=makeButton("Delete","danger",()=>deleteSavedDocument(doc.id));
-
-  actions.append(edit,download,remove);
-  row.append(title,meta,actions);
-  root.appendChild(row);
- });
-}
-
-function makeButton(text,kind,callback){
- const b=document.createElement("button");
- b.className="btn "+kind+" smallbtn";
- b.textContent=text;
- b.onclick=callback;
- return b;
-}
-
-function openSavedDocument(id){
- const doc=getDocuments().find(d=>d.id===id);
- if(!doc)return;
- editingDocumentId=id;
- $("savedDocumentTitle").value=doc.title;
- $("savedDocumentEditor").textContent=doc.content;
- $("documentEditorPanel").classList.remove("hidden");
- $("documentEditorPanel").scrollIntoView({behavior:"smooth"});
-}
-
-function updateSavedDocument(){
- const docs=getDocuments();
- const doc=docs.find(d=>d.id===editingDocumentId);
- if(!doc)return;
-
- doc.title=$("savedDocumentTitle").value.trim()||"Untitled document";
- doc.content=$("savedDocumentEditor").innerText;
- doc.updated=new Date().toISOString();
-
- try{
-  setDocuments(docs);
-  renderDocuments();
-  closeSavedEditor();
-  toast("Document updated.");
- }catch(error){
-  toast("Could not save changes. Storage may be full.");
- }
-}
-
-function closeSavedEditor(){
- $("documentEditorPanel").classList.add("hidden");
- editingDocumentId=null;
-}
-
-function deleteSavedDocument(id){
- if(!confirm("Delete this saved document?"))return;
- setDocuments(getDocuments().filter(d=>d.id!==id));
- renderDocuments();
- toast("Document deleted.");
-}
-
-function downloadSavedDocument(doc){
- downloadBlob(doc.content,"text/plain;charset=utf-8",
-  safeFilename(doc.title)+".txt");
-}
-
-function exportAllDocuments(){
- const docs=getDocuments();
- if(!docs.length){toast("No documents to export.");return}
- const data=JSON.stringify(docs,null,2);
- downloadBlob(data,"application/json;charset=utf-8","nyayaai-documents-backup.json");
-}
-
-function clearAllDocuments(){
- if(!confirm("Permanently delete all locally saved NyayaAI documents?"))return;
- localStorage.removeItem(STORAGE_DOCS);
- renderDocuments();
- toast("Local documents deleted.");
-}
-
-/* ======================================
-   SETTINGS AND CONNECTION
-====================================== */
-
-function saveSettings(){
- const value=$("workerUrl").value.trim().replace(/\/+$/,"");
- if(!value.startsWith("https://")){
-  toast("Enter a valid HTTPS Worker URL.");
-  return;
- }
- const settings=getSettings();
- settings.workerUrl=value;
- localStorage.setItem(STORAGE_SETTINGS,JSON.stringify(settings));
- toast("Worker URL saved.");
- testConnection();
-}
-
-async function testConnection(){
- const url=workerBase();
- $("settingsStatus").textContent="Checking Worker...";
- try{
-  const response=await fetch(url+"/health");
-  const data=await response.json();
-  if(!response.ok||!data.success)throw new Error("Health check failed");
-  $("settingsStatus").textContent=
-   "Connected · Version "+(data.version||"Unknown");
-  $("connectionStatus").textContent="API Connected";
-  toast("Worker connection successful.");
- }catch(error){
-  $("settingsStatus").textContent="Connection failed: "+error.message;
-  $("connectionStatus").textContent="API not connected";
- }
-}
-
-function renderSettingsSources(){
- const root=$("settingsSources");
- root.innerHTML="";
- LEGAL_SOURCES.forEach(source=>{
-  const row=document.createElement("div");
-  row.className="source-row";
-  const a=document.createElement("a");
-  a.href=source.url;a.target="_blank";a.rel="noopener noreferrer";
-  a.textContent=source.name;
-  row.append(a);
-  const small=document.createElement("div");
-  small.className="small";small.textContent=source.type;
-  row.append(small);
-  root.append(row);
- });
-}
-
-/* ======================================
-   STARTUP
-====================================== */
-
-function startup(){
- renderDashboard();
- $("workerUrl").value=workerBase();
- renderSettingsSources();
-
- if(workerBase().includes("YOUR-WORKER-URL")){
-  $("connectionStatus").textContent="Worker URL required";
- }else{
-  testConnection();
- }
-}
-
+function openSettings(){ $("workerUrl").value=workerBase();showPage("settings")}
+function openModule(id){activeModule=MODULES.find(x=>x.id===id);if(!activeModule)return;if(id==="documents"){renderDocuments();showPage("documents");return}if(id==="chat"){showPage("chat");return}
+ $("moduleTitle").textContent=activeModule.name;$("moduleDescription").textContent=activeModule.desc;$("moduleEyebrow").textContent="MODULE "+activeModule.n+" · NYAYAAI";$("moduleOutput").classList.add("hidden");$("searchOutput").classList.add("hidden");buildForm();showPage("workspace")}
+function renderDashboard(){const grid=$("moduleGrid");grid.innerHTML="";MODULES.forEach((m,i)=>{const b=document.createElement("button");b.className="tile "+(i<4?"featured":"");b.innerHTML=`<div class="tile-number">${m.n} · MODULE</div><div class="tile-icon">${m.icon}</div><div class="tile-title"></div><div class="tile-desc"></div>`;b.querySelector(".tile-title").textContent=m.name;b.querySelector(".tile-desc").textContent=m.desc;b.onclick=()=>openModule(m.id);grid.append(b)});const d=$("drawerLinks");d.innerHTML="";MODULES.forEach(m=>{const b=document.createElement("button");b.className="btn secondary smallbtn";b.style.cssText="display:block;width:100%;margin:5px 0";b.textContent=m.n+" · "+m.name;b.onclick=()=>openModule(m.id);d.append(b)})}
+function buildForm(){const root=$("moduleForm");root.innerHTML="";const h=document.createElement("h2");h.textContent=activeModule.name+" — Details";root.append(h);const hint=document.createElement("p");hint.className="small";hint.textContent="Enter accurate facts. Required fields are marked *. Use placeholders for unknown information.";root.append(hint);const form=document.createElement("div");form.className="formgrid";
+(activeModule.fields||[]).forEach((f,i)=>{const wrap=document.createElement("div");if(f[2])wrap.className="full";const lab=document.createElement("label");lab.className="field-label";lab.textContent=f[0]+(f[3]?" *":"");wrap.append(lab);let el;if(f[1]==="textarea"){el=document.createElement("textarea");el.rows=4}else if(f[1]==="select"){el=document.createElement("select");(f[4]||[]).forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;el.append(o)})}else{el=document.createElement("input");el.type=f[1]}el.id="field_"+i;el.dataset.label=f[0];el.required=!!f[3];el.placeholder=f[0];wrap.append(el);form.append(wrap)});root.append(form);
+const upload=document.createElement("div");upload.className="subpanel";upload.innerHTML='<h3>Supporting files (optional)</h3><p class="small">PDF, TXT, JPG, PNG or WEBP. Maximum 5 files, 4 MB each. PDF/image content is sent to Gemini; text is extracted from TXT. Avoid confidential client material.</p><input type="file" id="supportFiles" multiple accept=".pdf,.txt,.jpg,.jpeg,.png,.webp"><p id="fileInfo" class="small">No files selected.</p>';root.append(upload);$("supportFiles").onchange=readFiles;
+const note=document.createElement("p");note.className="small";note.textContent="AI output is a draft/research aid. Check every authority and filing requirement against primary sources.";root.append(note);
+const actions=document.createElement("div");actions.className="actions";actions.innerHTML='<button class="btn" id="runBtn">Search / Generate</button><button class="btn secondary" id="resetBtn">Reset</button>';root.append(actions);$("runBtn").onclick=runModule;$("resetBtn").onclick=buildForm}
+async function readFiles(e){selectedFiles=[];let total=0;for(const f of [...e.target.files].slice(0,5)){if(f.size>4*1024*1024||total+f.size>10*1024*1024){toast("File size limit exceeded: "+f.name);continue}const mime=f.type||({pdf:"application/pdf",txt:"text/plain"}[f.name.split(".").pop().toLowerCase()]||"");if(!["application/pdf","text/plain","image/jpeg","image/png","image/webp"].includes(mime)){toast("Unsupported file: "+f.name);continue}total+=f.size;const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(f)});selectedFiles.push({name:f.name,mimeType:mime,data})}$("fileInfo").textContent=selectedFiles.length+" file(s) ready"}
+function collect(){const values=[],missing=[];(activeModule.fields||[]).forEach((f,i)=>{const el=$("field_"+i),v=el?.value.trim()||"";values.push({label:f[0],value:v});if(f[3]&&!v)missing.push(f[0])});return{values,missing}}
+function factText(v){return v.map(x=>x.label+":\n"+(x.value||"[Not provided]")).join("\n\n")}
+async function api(path,options={}){const response=await fetch(workerBase()+path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});let data;try{data=await response.json()}catch{throw Error("Worker returned a non-JSON response. Check deployment and route.")}if(!response.ok||data.success===false)throw Error(data.error||"Request failed ("+response.status+")");return data}
+function val(v,label){return v.find(x=>x.label===label)?.value||""}
+async function runModule(){const {values,missing}=collect();if(missing.length){toast("Complete: "+missing.join(", "));return}const b=$("runBtn");b.disabled=true;b.textContent="Working…";$("searchOutput").classList.add("hidden");$("moduleOutput").classList.add("hidden");
+try{if(activeModule.mode==="judgments"){await searchJudgments(values);return}if(activeModule.mode==="acts"){await searchActs(values);return}
+const language=val(values,"Language")||"English";const data=await api("/api/run",{method:"POST",body:JSON.stringify({module:activeModule.id,title:activeModule.name,facts:factText(values),fields:values,attachments:selectedFiles,language})});activeTitle=activeModule.name+" — "+(values[0]?.value||new Date().toLocaleDateString());$("outputTitle").textContent=activeTitle;$("outputMeta").textContent="Generated "+new Date().toLocaleString()+" · Review all authorities before use";$("documentEditor").textContent=data.answer||"No answer returned.";$("moduleOutput").classList.remove("hidden");renderChecklist(data.checklist||[]);renderSources(data.sources||[]);$("verificationStatus").textContent=(data.verification?.status||"Needs review")+"\n\n"+(data.verification?.message||"Verify all law and source material manually.");$("moduleOutput").scrollIntoView({behavior:"smooth"});toast("Generated. Please verify before relying on it.")}catch(e){toast("Error: "+e.message)}finally{b.disabled=false;b.textContent="Search / Generate"}}
+function queryString(obj){const p=new URLSearchParams();Object.entries(obj).forEach(([k,v])=>{if(v!==""&&v!=null)p.set(k,v)});return p.toString()}
+async function searchJudgments(v){const q=val(v,"Search query"),court=val(v,"Court"),from=val(v,"From date"),to=val(v,"To date"),extra=val(v,"Case type / citation / CNR (optional)"),limit=val(v,"Maximum results")||20;const data=await api("/api/judgments/search?"+queryString({q,court,from,to,case_type:extra,limit}));renderJudgmentResults(data)}
+function renderJudgmentResults(data){$("searchOutput").classList.remove("hidden");$("searchHeading").textContent="Judgment results ("+(data.count??data.results?.length??0)+")";const root=$("searchResults");root.innerHTML="";if(!data.results?.length){root.innerHTML='<div class="empty">No indexed results found. This does not prove that the judgment does not exist. Try a broader query or official court portals.</div>';return}data.results.forEach(j=>{const row=document.createElement("div");row.className="row";const title=document.createElement("div");title.className="rowtitle";title.textContent=j.title;const meta=document.createElement("div");meta.className="meta";meta.textContent=[j.court,j.case_number,j.decision_date].filter(Boolean).join(" · ");row.append(title,meta);if(j.citations?.length){const c=document.createElement("p");c.className="small";c.textContent="Citations: "+(Array.isArray(j.citations)?j.citations.join("; "):j.citations);row.append(c)}if(j.highlight){const h=document.createElement("p");h.className="small";h.textContent=j.highlight;row.append(h)}const a=document.createElement("div");a.className="actions";if(j.pdf_url)a.append(linkButton("Original PDF",j.pdf_url));if(j.detail_url)a.append(linkButton("Source details",j.detail_url));if(j.text_url){const t=document.createElement("button");t.className="btn secondary smallbtn";t.textContent="Read text";t.onclick=()=>readJudgment(j.id);a.append(t)}row.append(a);root.append(row)});const note=document.createElement("p");note.className="small";note.textContent=data.coverage_note||"Verify the original judgment before relying on search results.";root.append(note);if(data.next_url){const p=document.createElement("p");p.className="small";p.textContent="More results may be available from the provider's next page.";root.append(p)}}
+function linkButton(text,url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.className="btn secondary smallbtn";a.textContent=text;return a}
+async function readJudgment(id){try{const d=await api("/api/judgments/"+encodeURIComponent(id)+"/text");const j=d.judgment||d;const text=typeof d.text==="string"?d.text:JSON.stringify(d.text||j,null,2);activeTitle="Judgment "+id;$("outputTitle").textContent=activeTitle;$("outputMeta").textContent="Retrieved judgment text; compare with original PDF."; $("documentEditor").textContent=text;$("moduleOutput").classList.remove("hidden");renderSources([{name:"Original PDF",url:d.pdf_url||j.source?.pdf_url,type:"Primary source"},{name:"Kanoon record",url:"https://api.kanoon.dev/v1/judgments/"+encodeURIComponent(id),type:"Provider record"}].filter(x=>x.url));$("checklist").innerHTML="";$("checkSummary").textContent="Read original PDF and verify page/paragraph references."; $("verificationStatus").textContent="Text retrieval is not a legal verification. Check the original court PDF."; $("moduleOutput").scrollIntoView({behavior:"smooth"})}catch(e){toast("Could not retrieve text: "+e.message)}}
+async function searchActs(v){const q=val(v,"Act name / keyword"),act=val(v,"Act short code (optional)"),section=val(v,"Section / Article number (optional)"),status=val(v,"Status"),task=val(v,"What do you need?");if(section&&act&&task==="Specific section / article"){const slug=act.toLowerCase();const d=await api("/api/acts/"+encodeURIComponent(slug)+"/sections/"+encodeURIComponent(section));renderActResults({results:[d.result],sources:d.sources});return}const d=await api("/api/acts/search?"+queryString({q,act,status:status==="Any"?"":status,limit:30}));renderActResults(d)}
+function renderActResults(data){$("searchOutput").classList.remove("hidden");$("searchHeading").textContent="Bare Act / provision results";const root=$("searchResults");root.innerHTML="";const items=data.results||[];if(!items.length){root.innerHTML='<div class="empty">No indexed statutory result. Search India Code for the complete official Act and State legislation.</div>'}items.forEach(item=>{const row=document.createElement("div");row.className="row";const title=document.createElement("div");title.className="rowtitle";title.textContent=item.title||item.name||item.act||item.heading||"Statutory provision";const body=document.createElement("p");body.className="small";body.textContent=item.text||item.content||item.description||item.section_text||JSON.stringify(item);row.append(title,body);root.append(row)});renderSources(data.sources||LEGAL_SOURCES);const n=document.createElement("p");n.className="small";n.textContent="Coverage note: provider index is not a complete substitute for India Code or official State Gazette publications.";root.append(n)}
+function renderChecklist(items){const root=$("checklist");root.innerHTML="";items.forEach(it=>{const label=document.createElement("label");label.className="checkrow";const c=document.createElement("input");c.type="checkbox";const s=document.createElement("span");s.textContent=it.task||String(it);c.onchange=updateCheckSummary;label.append(c,s);root.append(label)});updateCheckSummary()}
+function updateCheckSummary(){const c=[...$("checklist").querySelectorAll("input")];$("checkSummary").textContent=c.filter(x=>x.checked).length+" of "+c.length+" tasks marked complete by you; not an automated verification."}
+function renderSources(sources){const root=$("sourceLinks");root.innerHTML="";const list=sources.length?sources:LEGAL_SOURCES;const seen=new Set();list.forEach(s=>{if(!s.url||seen.has(s.url))return;seen.add(s.url);const row=document.createElement("div");row.className="source";const a=document.createElement("a");a.href=s.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=s.name||s.url;const meta=document.createElement("div");meta.className="small";meta.textContent=s.type||"External legal source";row.append(a,meta);root.append(row)})}
+function editorText(){return $("documentEditor").innerText||""}
+function download(content,type,name){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function saveCurrent(){const content=editorText();if(!content.trim())return toast("Nothing to save");const d=docs();d.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),title:activeTitle||"NyayaAI Document",module:activeModule?.name||"Document",content,created:new Date().toISOString(),updated:new Date().toISOString()});try{setDocs(d);toast("Saved on this device")}catch{toast("Storage is full. Download the document.")}}
+function renderDocuments(){const root=$("documentList");root.innerHTML="";const q=($("documentSearch").value||"").toLowerCase();const list=docs().filter(d=>(d.title+" "+d.module+" "+d.content).toLowerCase().includes(q));if(!list.length){root.innerHTML='<div class="empty">No saved documents.</div>';return}list.forEach(d=>{const row=document.createElement("div");row.className="row";const t=document.createElement("div");t.className="rowtitle";t.textContent=d.title;const m=document.createElement("div");m.className="meta";m.textContent=(d.module||"Document")+" · "+new Date(d.updated||d.created).toLocaleString();const a=document.createElement("div");a.className="actions";a.append(makeBtn("Open / Edit","secondary",()=>openSaved(d.id)),makeBtn("Download TXT","secondary",()=>download(d.content,"text/plain;charset=utf-8",safeName(d.title)+".txt")),makeBtn("Delete","danger",()=>deleteSaved(d.id)));row.append(t,m,a);root.append(row)})}
+function makeBtn(text,kind,fn){const b=document.createElement("button");b.className="btn "+kind+" smallbtn";b.textContent=text;b.onclick=fn;return b}
+function openSaved(id){const d=docs().find(x=>x.id===id);if(!d)return;editingId=id;$("savedDocumentTitle").value=d.title;$("savedDocumentEditor").textContent=d.content;$("documentEditorPanel").classList.remove("hidden")}
+function updateSaved(){const all=docs(),d=all.find(x=>x.id===editingId);if(!d)return;d.title=$("savedDocumentTitle").value.trim()||"Untitled";d.content=$("savedDocumentEditor").innerText;d.updated=new Date().toISOString();try{setDocs(all);renderDocuments();closeSaved();toast("Updated")}catch{toast("Could not save; storage may be full")}}
+function closeSaved(){$("documentEditorPanel").classList.add("hidden");editingId=null}
+function deleteSaved(id){if(!confirm("Delete this document?"))return;setDocs(docs().filter(x=>x.id!==id));renderDocuments()}
+function saveWorker(){const u=$("workerUrl").value.trim().replace(/\/+$/,"");try{if(new URL(u).protocol!=="https:")throw 0}catch{toast("Enter a valid HTTPS Worker URL");return}const s=settings();s.workerUrl=u;localStorage.setItem(STORAGE_SETTINGS,JSON.stringify(s));toast("Worker URL saved");testConnection()}
+async function testConnection(){const status=$("connectionStatus");status.textContent="Checking…";$("settingsStatus").textContent="Checking Worker and AI connection…";try{const h=await fetch(workerBase()+"/health");const hd=await h.json();if(!h.ok||!hd.success)throw Error(hd.error||"Worker health failed");let ai;try{ai=await api("/api/connection-check",{method:"POST",body:"{}"})}catch(e){ai={success:false,error:e.message}}if(ai.status==="connected"||ai.success){status.textContent="AI Connected";$("settingsStatus").textContent="Worker online · Gemini connected · "+(ai.model||hd.version||"")}else{status.textContent="Worker online · AI issue";$("settingsStatus").textContent="Worker online, but Gemini connection failed: "+(ai.error||"Check GEMINI_API_KEY and model")} }catch(e){status.textContent="Disconnected";$("settingsStatus").textContent="Connection failed: "+e.message}}
+async function sendChat(){const msg=$("chatMessage").value.trim();if(!msg)return;appendChat("user",msg);$("chatMessage").value="";$("sendChatBtn").disabled=true;try{const d=await api("/api/chat",{method:"POST",body:JSON.stringify({message:msg,history:chatHistory,language:$("chatLanguage").value})});appendChat("ai",d.answer||"No answer");}catch(e){appendChat("ai","Connection error: "+e.message)}finally{$("sendChatBtn").disabled=false}}
+function appendChat(role,text){const root=$("chatLog"),b=document.createElement("div");b.className="bubble "+(role==="user"?"user":"ai");b.textContent=text;root.append(b);root.scrollTop=root.scrollHeight;chatHistory.push({role:role==="ai"?"model":"user",text});chatHistory=chatHistory.slice(-12)}
+function renderSourcesSettings(){const r=$("settingsSources");r.innerHTML="";LEGAL_SOURCES.forEach(s=>{const d=document.createElement("div");d.className="source";const a=document.createElement("a");a.href=s.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=s.name;const p=document.createElement("div");p.className="small";p.textContent=s.type;d.append(a,p);r.append(d)})}
+function bind(){ $("menuBtn").onclick=()=>$("drawer").classList.toggle("hidden");$("settingsBtn").onclick=openSettings;$("newCaseBtn").onclick=()=>openModule("case");$("backWorkspace").onclick=goHome;$("backChat").onclick=goHome;$("backDocs").onclick=goHome;$("backSettings").onclick=goHome;$("drawerDocs").onclick=()=>{renderDocuments();showPage("documents")};$("drawerChat").onclick=()=>showPage("chat");$("saveSettingsBtn").onclick=saveWorker;$("testConnectionBtn").onclick=testConnection;$("saveCurrentBtn").onclick=saveCurrent;$("downloadTxtBtn").onclick=()=>download(editorText(),"text/plain;charset=utf-8",safeName(activeTitle)+".txt");$("downloadHtmlBtn").onclick=()=>download("<!doctype html><meta charset=utf-8><title>"+esc(activeTitle)+"</title><h1>"+esc(activeTitle)+"</h1><pre style='white-space:pre-wrap'>"+esc(editorText())+"</pre>","text/html;charset=utf-8",safeName(activeTitle)+".html");$("printBtn").onclick=()=>{const w=window.open("","_blank");if(!w)return toast("Allow pop-ups to print");w.document.write("<title>"+esc(activeTitle)+"</title><style>body{font:14px Arial;padding:30px;line-height:1.6}pre{white-space:pre-wrap;font:inherit}</style><h2>"+esc(activeTitle)+"</h2><pre>"+esc(editorText())+"</pre>");w.document.close();w.print()};$("copyBtn").onclick=()=>navigator.clipboard?.writeText(editorText()).then(()=>toast("Copied")).catch(()=>toast("Copy unavailable"));document.querySelectorAll("[data-format]").forEach(b=>b.onclick=()=>{ $("documentEditor").focus();document.execCommand(b.dataset.format,false,null)});$("documentSearch").oninput=renderDocuments;$("exportDocsBtn").onclick=()=>download(JSON.stringify(docs(),null,2),"application/json","nyayaai-documents-backup.json");$("updateSavedBtn").onclick=updateSaved;$("closeSavedBtn").onclick=closeSaved;$("clearDocsBtn").onclick=()=>{if(confirm("Delete all local documents?")){localStorage.removeItem(STORAGE_DOCS);renderDocuments();toast("Deleted")}};$("sendChatBtn").onclick=sendChat;$("chatMessage").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat()}});$("clearChatBtn").onclick=()=>{chatHistory=[];$("chatLog").innerHTML=""}}
+function startup(){renderDashboard();renderSourcesSettings();$("workerUrl").value=workerBase();bind();if(workerBase().includes("YOUR-WORKER-URL")){$("connectionStatus").textContent="Worker URL required";$("settingsStatus").textContent="Set your deployed Cloudflare Worker URL in Settings."}else testConnection()}
 startup();
-
 </script>
 </body>
 </html>

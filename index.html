@@ -7,11 +7,12 @@
 <meta name="description" content="NyayaAI - Indian legal workspace for law students and advocates">
 <title>NyayaAI | Indian Legal Workspace</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
+  <button class="icon-btn" id="backBtn" aria-label="Go back" hidden>←</button>
   <a class="brand" href="#home"><b>NyayaAI</b><small id="pageTitle">Home</small></a>
   <label class="sr-only" for="language">AI response language</label>
   <select id="language"><option>English</option><option>Hindi</option><option>Hinglish</option></select>
@@ -46,15 +47,17 @@
   <div class="head"><h1>Legal Research</h1></div>
   <form class="panel" id="researchForm">
     <div class="cols">
-      <label>Area of law<select id="rArea"><option>Constitutional Law</option><option>Criminal Law</option><option>Civil Procedure</option><option>Contract Law</option><option>Property Law</option><option>Family Law</option><option>Company Law</option><option>Labour and Employment</option><option>Consumer Law</option><option>Other</option></select></label>
-      <label>Jurisdiction / forum<select id="rForum"><option>India - General</option><option>Supreme Court of India</option><option>Himachal Pradesh High Court</option><option>District Court - Himachal Pradesh</option><option>Other High Court</option><option>Tribunal / Commission</option></select></label>
+      <label>Area of law<select id="rArea"><option>Criminal Law</option><option>Civil Procedure</option><option>Constitutional Law</option><option>Contract Law</option><option>Property Law</option><option>Family Law</option><option>Cheque Bounce (NI Act)</option><option>Consumer Law</option><option>Service and Labour Law</option><option>Company Law</option><option>Other</option></select></label>
+      <label>Court / forum<select id="rForum"><option>District / Sessions Court - Himachal Pradesh</option><option>Himachal Pradesh High Court</option><option>Supreme Court of India</option><option>Other High Court</option><option>Tribunal / Commission</option><option>India - General</option></select></label>
+      <label>You act for<select id="rSide"><option>Not decided / neutral</option><option>Petitioner / Plaintiff / Complainant</option><option>Respondent / Defendant / Accused</option></select></label>
+      <label>Relief you want<input id="rRelief"></label>
     </div>
     <label>Research question<textarea id="rQuestion" rows="3" required></textarea></label>
-    <label>Facts<textarea id="rFacts" rows="5"></textarea></label>
-    <label>Keywords for judgment database (optional)<input id="rKeywords"></label>
-    <button class="btn">Prepare research report</button>
+    <label>Facts with dates<textarea id="rFacts" rows="6"></textarea></label>
+    <label id="rKeywordsWrap" hidden>Keywords for case database (optional)<input id="rKeywords"></label>
+    <button class="btn">Start in-depth research</button>
+    <p class="hint">Prepared in 3 parts. Keep this page open until it finishes.</p>
   </form>
-  <div class="panel" id="researchLog" hidden></div>
   <div class="panel" id="researchDb" hidden></div>
   <div id="researchOut"></div>
 </section>
@@ -68,9 +71,16 @@
         <label>2. Court<select id="dCourt"></select></label>
         <label>3. Document type<select id="dType"></select></label>
       </div>
-      <label>Parties<textarea id="dParties" rows="2"></textarea></label>
+      <label>Parties (names, parentage, addresses)<textarea id="dParties" rows="3"></textarea></label>
+      <div class="cols" id="dDetails"></div>
       <label>Facts, dates and legal grounds<textarea id="dFacts" rows="6" required></textarea></label>
       <label>Relief or terms sought<textarea id="dRelief" rows="2"></textarea></label>
+      <div class="cols">
+        <label>Follow a format<select id="dFormat"></select></label>
+        <label>Draft language<select id="dLanguage"><option>English</option><option>Hindi</option><option>Hinglish</option></select></label>
+      </div>
+      <label class="check"><input type="checkbox" id="dAffidavit"> Add supporting affidavit and verification</label>
+      <label class="check"><input type="checkbox" id="dIndex"> Add index and list of dates</label>
       <div class="row"><button class="btn" id="dGenerate">Generate draft</button><button class="btn light" type="button" id="dBlank">Start blank</button></div>
     </div>
     <div class="status" id="draftStatus" role="status"></div>
@@ -89,6 +99,8 @@
     <button data-para="add">+ Paragraph</button><button data-para="del">− Paragraph</button>
     <button data-cmd="undo">Undo</button><button data-cmd="redo">Redo</button>
   </div>
+  <div class="row"><button class="btn" id="fillBlanks">Fill blanks [ ]</button></div>
+  <form class="panel" id="blanksPanel" hidden><h2>Fill blanks</h2><div id="blanksList"></div><div class="row"><button class="btn">Put into document</button><button class="btn light" type="button" id="blanksClose">Close</button></div></form>
   <div class="row ai-tools">
     <button class="btn light" data-ai="rewrite">Rewrite selection</button>
     <button class="btn light" data-ai="improve">Improve language</button>
@@ -104,24 +116,28 @@
     <button class="btn" id="saveDoc">Save</button>
     <button class="btn light" id="saveVersion">Save version</button>
     <button class="btn light" id="printDoc">Print / PDF</button>
-    <button class="btn light" id="reviewDoc">Send to Legal Review</button>
+    <button class="btn light" id="reviewDoc">Full case analysis</button>
   </div>
   <div class="panel" id="versionsPanel" hidden><h2>Versions</h2><ul class="list" id="versionList"></ul></div>
   <details class="panel" id="draftNotes" hidden><summary>Review notes and filing checks (not part of the document)</summary><div class="prose" id="draftNotesBody"></div></details>
 </section>
 
-<section class="page" id="page-review" hidden>
-  <div class="head"><h1>Legal Review &amp; Case Strength</h1></div>
-  <form class="panel" id="reviewForm">
+<section class="page" id="page-analysis" hidden>
+  <div class="head"><h1>Full Case Analysis</h1></div>
+  <form class="panel" id="analysisForm">
     <div class="cols">
+      <label>Type of case<select id="vType"><option>Criminal</option><option>Civil</option><option>Cheque bounce</option><option>Matrimonial / Family</option><option>Property / Revenue</option><option>Consumer</option><option>Service</option><option>Motor accident</option><option>Writ</option><option>Other</option></select></label>
       <label>You act for<select id="vSide"><option>Plaintiff / Petitioner / Complainant</option><option>Defendant / Respondent / Accused</option><option>Neutral assessment</option></select></label>
-      <label>Forum<input id="vForum"></label>
+      <label>Court / forum<input id="vForum"></label>
+      <label>Present stage<select id="vStage"><option>Before filing</option><option>Notice / pleadings</option><option>Bail</option><option>Charge / issues</option><option>Evidence</option><option>Final arguments</option><option>Appeal / revision</option><option>Execution</option></select></label>
     </div>
-    <label>Facts or draft to review<textarea id="vFacts" rows="8" required></textarea></label>
-    <label>Documents and evidence you actually have<textarea id="vEvidence" rows="3"></textarea></label>
-    <button class="btn">Prepare review report</button>
+    <label>Full facts with dates<textarea id="vFacts" rows="9" required></textarea></label>
+    <label>Documents, evidence and witnesses you actually have<textarea id="vEvidence" rows="4"></textarea></label>
+    <label>Other side's version (if known)<textarea id="vOpponent" rows="3"></textarea></label>
+    <button class="btn">Analyse the full case</button>
+    <p class="hint">Prepared in 4 parts. Keep this page open until it finishes.</p>
   </form>
-  <div id="reviewOut"></div>
+  <div id="analysisOut"></div>
 </section>
 
 <section class="page" id="page-moot" hidden>
@@ -142,47 +158,39 @@
   </div>
 </section>
 
-<section class="page" id="page-judgments" hidden>
-  <div class="head"><h1>Judgment Search</h1></div>
-  <p class="banner" id="dbBanner"></p>
-  <form class="panel" id="searchForm">
-    <label>Court<select id="sCourt"></select></label>
-    <div class="cols">
-      <label>Case title<input id="sTitle"></label><label>Party name<input id="sParty"></label>
-      <label>Citation<input id="sCitation"></label><label>Case number<input id="sNumber"></label>
-      <label>Judgment date<input id="sDate" type="date"></label><label>Keywords<input id="sKeywords"></label>
-      <label>From date<input id="sFrom" type="date"></label><label>To date<input id="sTo" type="date"></label>
-    </div>
-    <div class="row"><button class="btn">Search database</button><button class="btn light" type="button" id="sWeb">Search on Indian Kanoon website</button></div>
-  </form>
-  <div id="searchOut" aria-live="polite"></div>
-  <div class="panel"><h2>Official court sources</h2><ul class="list" id="officialLinks"></ul></div>
-</section>
-
 <section class="page" id="page-citations" hidden>
   <div class="head"><h1>Citation Checker</h1></div>
   <form class="panel" id="citeForm">
-    <div class="cols">
-      <label>Case title<input id="cTitle"></label><label>Court<select id="cCourt"></select></label>
-      <label>Year<input id="cYear" inputmode="numeric" maxlength="4"></label><label>Citation<input id="cCitation"></label>
-      <label>Case number<input id="cNumber"></label><label>Judgment date<input id="cDate" type="date"></label>
-    </div>
-    <div class="row"><button class="btn">Check</button><button class="btn light" type="button" id="cWeb">Search on Indian Kanoon website</button></div>
+    <label>Case name or citation<input id="cQuery" type="search" enterkeyhint="search"></label>
+    <div class="cols"><label>Court (optional)<select id="cCourt"></select></label><label>Year (optional)<input id="cYear" inputmode="numeric" maxlength="4"></label></div>
+    <button class="btn">Find case</button>
   </form>
   <div id="citeOut" aria-live="polite"></div>
+  <form class="panel" id="caseImport">
+    <h2>Open a judgment file here</h2>
+    <label>Judgment PDF or text file<input id="caseFile" type="file" accept=".pdf,.txt,application/pdf,text/plain"></label>
+    <details><summary>Or paste the judgment text</summary><label>Case name<input id="caseName"></label><label>Judgment text<textarea id="casePaste" rows="6"></textarea></label><button class="btn">Open pasted text</button></details>
+    <div class="status" id="caseStatus" role="status"></div>
+  </form>
+  <article class="panel" id="reader" hidden>
+    <h2 id="readerTitle"></h2>
+    <p class="hint" id="readerSource"></p>
+    <div class="row"><button class="btn" type="button" id="caseSummary">AI case summary</button><button class="btn light" type="button" id="caseSave">Save to My Documents</button><button class="btn light" type="button" id="casePrint">Print / PDF</button><button class="btn light" type="button" id="caseClose">Close</button></div>
+    <div id="summaryOut"></div>
+    <div class="section-text judgment" id="readerText"></div>
+  </article>
 </section>
 
 <section class="page" id="page-acts" hidden>
   <div class="head"><h1>Bare Acts</h1></div>
-  <p class="banner">Selected list, not a complete catalogue. Amendments and current status are not verified here: check the official source. From 1 July 2024 the BNS, BNSS and BSA replaced the IPC, CrPC and Evidence Act.</p>
-  <div class="panel"><div class="cols"><label>Search Acts<input id="actSearch" type="search"></label><label>Category<select id="actCategory"></select></label></div><ul class="list" id="actList"></ul></div>
+  <p class="banner">Amendments and current status are not verified here. Check the official text. For offences and proceedings before 1 July 2024, the IPC, CrPC and Evidence Act may still apply.</p>
+  <div class="panel"><label>Search Acts<input id="actSearch" type="search"></label><ul class="list" id="actList"></ul></div>
   <div class="panel"><h2>Read and search sections</h2>
-    <p class="hint">Open the official PDF, copy its text, and add it here. It is stored on this device only.</p>
+    <p class="hint">Download the official PDF, then choose it here. It is read and stored on this device only.</p>
     <form id="importForm">
-      <label>Act name<input id="iName" required></label>
-      <label>Source (web address or publication)<input id="iSource" required></label>
-      <label>Text file (.txt)<input id="iFile" type="file" accept=".txt,text/plain"></label>
-      <label>Or paste text<textarea id="iText" rows="4"></textarea></label>
+      <label>Act<select id="iName"></select></label>
+      <label>PDF or text file<input id="iFile" type="file" accept=".pdf,.txt,application/pdf,text/plain"></label>
+      <details><summary>Or paste the text</summary><label>Act text<textarea id="iText" rows="4"></textarea></label></details>
       <button class="btn">Add Act text</button>
     </form>
     <div class="status" id="importStatus" role="status"></div>
@@ -205,12 +213,6 @@
   <div class="panel"><label>Search documents<input id="docSearch" type="search"></label><ul class="list" id="docList"></ul></div>
 </section>
 
-<section class="page" id="page-hierarchy" hidden>
-  <div class="head"><h1>Indian Legal System &amp; Court Hierarchy</h1></div>
-  <ol class="ladder"><li>Supreme Court of India</li><li>High Courts</li><li>District and Sessions Courts</li><li>Civil Judges and Judicial Magistrates</li></ol>
-  <div id="hierarchy"></div>
-</section>
-
 <section class="page" id="page-policies" hidden><div class="head"><h1>Legal Policies</h1></div><div class="panel prose" id="policies"></div></section>
 
 <section class="page" id="page-contact" hidden><div class="head"><h1>Contact Us</h1></div><div class="panel"><p>Feedback and support:</p><p><a href="mailto:nyayaai.support@gmail.com">nyayaai.support@gmail.com</a></p></div></section>
@@ -219,7 +221,7 @@
   <div class="head"><h1>Privacy &amp; Data Controls</h1></div>
   <div class="panel prose">
     <h2>What stays on your device</h2><p>Saved documents, versions and added Act text are kept in this browser. The current chat is kept until this tab is closed. There is no login.</p>
-    <h2>What leaves your device</h2><p>Text you submit to an AI feature goes to the NyayaAI Cloudflare Worker and then to Google's Gemini API. On Gemini's free tier Google may use inputs and outputs to improve its products, and human reviewers may read them. Do not submit sensitive, confidential or personal information. Judgment searches go to Indian Kanoon when connected.</p>
+    <h2>What leaves your device</h2><p>Text you submit to an AI feature goes to the NyayaAI Cloudflare Worker and then to Google's Gemini API. On Gemini's free tier Google may use inputs and outputs to improve its products, and human reviewers may read them. Do not submit sensitive, confidential or personal information. Case searches go to Indian Kanoon when connected. Judgment and Act files you open are read on your device; the PDF reader is downloaded from jsDelivr when first needed. If you ask for an AI case summary, the judgment text is sent to the AI service.</p>
   </div>
   <div class="panel"><h2>Your data</h2>
     <p id="dataSummary"></p>
@@ -230,12 +232,12 @@
   </div>
 </section>
 
-<section class="page" id="page-about" hidden><div class="head"><h1>About NyayaAI</h1></div><div class="panel"><p>NyayaAI is an Indian legal AI workspace for law students, advocates and practising lawyers.</p><p>Version 7.0</p><p>Judgment database, when connected: <a href="https://indiankanoon.org/" target="_blank" rel="noopener">Powered by IKanoon</a></p></div></section>
+<section class="page" id="page-about" hidden><div class="head"><h1>About NyayaAI</h1></div><div class="panel"><p>NyayaAI is an Indian legal AI workspace for law students, advocates and practising lawyers.</p><p>Version 7.0</p><p>Case database, when connected: <a href="https://indiankanoon.org/" target="_blank" rel="noopener">Powered by IKanoon</a></p></div></section>
 
 </main>
 <div id="printArea" class="prose"></div>
 <noscript>NyayaAI needs JavaScript.</noscript>
-<script src="data.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

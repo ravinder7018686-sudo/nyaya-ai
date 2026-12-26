@@ -1,20 +1,16 @@
 /* NyayaAI reference data. Plain globals so the site needs no build step. */
 "use strict";
 
-const LINKS_CHECKED = "25 December 2026";
-
 const MODULES = [
   ["assistant", "✦", "Legal Assistant", "Ask questions and follow up."],
-  ["research", "⌕", "Legal Research", "Structured research reports."],
-  ["drafting", "✎", "Legal Drafting", "Choose a court, draft and edit."],
-  ["review", "◎", "Legal Review & Case Strength", "Strengths, gaps and risks."],
+  ["research", "⌕", "Legal Research", "Issue-wise research in depth."],
+  ["drafting", "✎", "Legal Drafting", "Guided court drafts."],
+  ["analysis", "◎", "Full Case Analysis", "Facts to strategy, step by step."],
   ["moot", "⚖", "Moot Court", "Arguments, memorials and practice."],
-  ["judgments", "▣", "Judgment Search", "Supreme Court and High Courts."],
-  ["citations", "❝", "Citation Checker", "Check a case reference."],
-  ["acts", "§", "Bare Acts", "Acts, official sources and sections."],
-  ["templates", "▤", "Legal Templates", "Editable starting formats."],
+  ["citations", "❝", "Citation Checker", "Find a case and open it here."],
+  ["acts", "§", "Bare Acts", "Nine core Acts."],
+  ["templates", "▤", "Legal Templates", "Common court formats."],
   ["documents", "🗂", "My Documents", "Saved on this device."],
-  ["hierarchy", "🏛", "Indian Legal System", "Government and court hierarchy."],
 ];
 
 const HIGH_COURTS = [
@@ -27,14 +23,6 @@ const HIGH_COURTS = [
 ];
 // The database documentation lists no filter code for these three.
 const NO_DB_FILTER = ["manipur", "telangana", "tripura"];
-
-const OFFICIAL_SEARCH = [
-  ["Supreme Court of India", "https://www.sci.gov.in/"],
-  ["Digital Supreme Court Reports", "https://digiscr.sci.gov.in/"],
-  ["High Court of Himachal Pradesh", "https://highcourt.hp.gov.in/"],
-  ["eCourts High Court Services (case status, all High Courts)", "https://hcservices.ecourts.gov.in/"],
-  ["eCourts Judgments Search (High Courts and Supreme Court)", "https://judgments.ecourts.gov.in/"],
-];
 
 const HP_DISTRICTS = ["Bilaspur", "Chamba", "Hamirpur", "Kangra", "Kinnaur", "Kullu", "Lahaul-Spiti", "Mandi", "Shimla", "Sirmaur", "Solan", "Una"];
 
@@ -124,115 +112,106 @@ const TEMPLATES = [
     "# [MOOT COURT COMPETITION]\n\n# IN THE [COURT]\n\n[CASE TITLE]\n\n## MEMORIAL ON BEHALF OF THE [PARTY]\n\n## TABLE OF CONTENTS\n\n## LIST OF ABBREVIATIONS\n\n## INDEX OF AUTHORITIES\n\n## STATEMENT OF JURISDICTION\n\n## STATEMENT OF FACTS\n\n## ISSUES RAISED\n\n## SUMMARY OF ARGUMENTS\n\n## ARGUMENTS ADVANCED\n\n## PRAYER"),
 ];
 
-/* [name, category, direct official link or ""] */
-const INDIA_CODE = "https://www.indiacode.nic.in/";
-const ACTS = [
-  ["Constitution of India", "Constitution", "https://lddashboard.legislative.gov.in/constitution-of-india"],
-  ["Bharatiya Nyaya Sanhita, 2023", "Criminal", "https://www.indiacode.nic.in/handle/123456789/20062"],
-  ["Bharatiya Nagarik Suraksha Sanhita, 2023", "Criminal", ""],
-  ["Bharatiya Sakshya Adhiniyam, 2023", "Criminal", ""],
-  ["Code of Civil Procedure, 1908", "Civil", "https://www.indiacode.nic.in/handle/123456789/2191"],
-  ["Indian Contract Act, 1872", "Civil", "https://www.indiacode.nic.in/handle/123456789/2187"],
-  ["Specific Relief Act, 1963", "Civil", ""],
-  ["Limitation Act, 1963", "Civil", "https://www.indiacode.nic.in/handle/123456789/1565"],
-  ["Transfer of Property Act, 1882", "Civil", ""],
-  ["Registration Act, 1908", "Civil", ""],
-  ["Indian Easements Act, 1882", "Civil", ""],
-  ["Companies Act, 2013", "Other Central", ""],
-  ["Consumer Protection Act, 2019", "Other Central", ""],
-  ["Arbitration and Conciliation Act, 1996", "Other Central", ""],
-  ["Hindu Marriage Act, 1955", "Other Central", ""],
-  ["Hindu Succession Act, 1956", "Other Central", ""],
-  ["Special Marriage Act, 1954", "Other Central", ""],
-  ["Negotiable Instruments Act, 1881", "Other Central", ""],
-  ["Information Technology Act, 2000", "Other Central", ""],
-  ["Right to Information Act, 2005", "Other Central", ""],
-  ["Motor Vehicles Act, 1988", "Other Central", ""],
-  ["Environment (Protection) Act, 1986", "Other Central", ""],
-  ["Himachal Pradesh Tenancy and Land Reforms Act, 1972", "Himachal Pradesh", ""],
-  ["Himachal Pradesh Urban Rent Control Act, 1987", "Himachal Pradesh", ""],
-  ["Himachal Pradesh Courts Act, 1976", "Himachal Pradesh", ""],
-  ["Himachal Pradesh Panchayati Raj Act, 1994", "Himachal Pradesh", ""],
-  ["Punjab Land Revenue Act, 1887", "Punjab", ""],
-  ["Punjab Courts Act, 1918", "Punjab", ""],
-  ["East Punjab Urban Rent Restriction Act, 1949", "Punjab", ""],
-  ["Haryana Urban (Control of Rent and Eviction) Act, 1973", "Haryana", ""],
-  ["Delhi Rent Control Act, 1958", "Delhi", ""],
-  ["Delhi Police Act, 1978", "Delhi", ""],
-];
+/* Application format used by most courts. */
+const APP = (court, caseLine, heading, paras, prayer, extra = "") =>
+  "# IN THE COURT OF " + court + "\n\n" + caseLine + "\n\n[PARTY NAME] ...[DESIGNATION]\n\nVERSUS\n\n[OPPOSITE PARTY NAME] ...[DESIGNATION]\n\n## " + heading +
+  "\n\nMost respectfully showeth:\n\n" + paras.map((p, i) => i + 1 + ". " + p).join("\n") + "\n\n## PRAYER\n\nIt is, therefore, most respectfully prayed that " + prayer + "\n\n" + SIGN + (extra ? "\n\n" + extra : "");
+const CIVIL = "Civil Suit No. [NUMBER] of 20__";
+const CRIM = "FIR No. [NUMBER] dated [DATE], Police Station [NAME], Sections [SECTIONS]\nCase No. [NUMBER]";
+const CJ = "CIVIL JUDGE, [PLACE]";
+const JM = "JUDICIAL MAGISTRATE FIRST CLASS, [PLACE]";
+const DAILY = "Daily court applications";
 
-const HIERARCHY = [
-  ["Union Government", [
-    ["President", "Head of the Union. Executive power vests in the President (Articles 52–53), exercised on the advice of the Council of Ministers (Article 74)."],
-    ["Vice-President", "Ex officio Chairman of the Council of States (Article 64)."],
-    ["Prime Minister and Council of Ministers", "Lead the Union executive; collectively responsible to the House of the People (Article 75)."],
-  ]],
-  ["State Government", [
-    ["Governor", "Head of the State executive (Articles 153–154), generally acting on ministerial advice (Article 163)."],
-    ["Chief Minister and Council of Ministers", "Run the State executive; collectively responsible to the Legislative Assembly (Article 164)."],
-    ["Local government", "Panchayats (Part IX) and Municipalities (Part IXA)."],
-  ]],
-  ["Legislature", [
-    ["Parliament", "President, Council of States (Rajya Sabha) and House of the People (Lok Sabha) (Article 79). Makes law on Union and Concurrent List subjects."],
-    ["State Legislature", "Governor and Legislative Assembly, plus a Legislative Council in some States. Makes law on State and Concurrent List subjects."],
-    ["Division of powers", "Article 246 and the Seventh Schedule: Union, State and Concurrent Lists."],
-  ]],
-  ["Executive", [
-    ["Political executive", "Ministers who decide policy and answer to the legislature."],
-    ["Permanent executive", "Civil services, police and administrative officers who implement law and policy."],
-  ]],
-  ["Judiciary", [
-    ["Integrated system", "Supreme Court at the top, then High Courts, then district and subordinate courts."],
-    ["Independence", "Article 50 directs separation of judiciary from executive in the public services of the State."],
-    ["Binding precedent", "Law declared by the Supreme Court binds all courts in India (Article 141)."],
-  ]],
-  ["Supreme Court", [
-    ["Composition", "Chief Justice of India and other judges; sanctioned strength 38 including the Chief Justice, after the 2026 amendment."],
-    ["Jurisdiction", "Original (Article 131), writ (Article 32), appellate (Articles 132–136), advisory (Article 143), review (Article 137)."],
-  ]],
-  ["High Courts", [
-    ["Number", "25 High Courts, some serving more than one State or Union Territory."],
-    ["Powers", "Writ jurisdiction (Article 226), superintendence over courts and tribunals in their territory (Article 227), appeals and revisions."],
-    ["Head", "Chief Justice of the High Court."],
-  ]],
-  ["District Judiciary", [
-    ["Principal District and Sessions Judge", "Heads the district judiciary: District Judge on the civil side, Sessions Judge on the criminal side."],
-    ["Additional District and Sessions Judges", "Exercise civil and sessions jurisdiction as assigned."],
-    ["Control", "High Court controls district and subordinate courts (Article 235)."],
-  ]],
-  ["Subordinate Courts", [
-    ["Civil side", "Civil Judge (Senior Division) and Civil Judge (Junior Division); names vary by State."],
-    ["Criminal side", "Chief Judicial Magistrate and Judicial Magistrates of the first and second class (BNSS, 2023)."],
-    ["Executive Magistrates", "Administrative officers with limited magisterial functions, separate from the judiciary."],
-    ["Special forums", "Family Courts (Family Courts Act, 1984), Gram Nyayalayas (2008 Act), Lok Adalats (Legal Services Authorities Act, 1987)."],
-  ]],
-  ["Tribunals", [
-    ["Basis", "Articles 323A and 323B and special statutes."],
-    ["Examples", "CAT (service), ITAT (income tax), NCLT and NCLAT (company and insolvency), NGT (environment), DRT (debt recovery), AFT (armed forces), TDSAT (telecom), SAT (securities)."],
-    ["Review", "Tribunal decisions remain subject to constitutional judicial review."],
-  ]],
-  ["Constitutional Authorities", [
-    ["Election Commission of India", "Superintends elections to Parliament, State Legislatures and the offices of President and Vice-President (Article 324)."],
-    ["Comptroller and Auditor General", "Audits Union and State accounts (Articles 148–151)."],
-    ["Public Service Commissions", "Union and State recruitment and advice (Articles 315–323)."],
-    ["Finance Commission", "Recommends distribution of revenue (Article 280)."],
-    ["GST Council", "Recommends on goods and services tax (Article 279A)."],
-    ["National Commissions", "Scheduled Castes (Article 338), Scheduled Tribes (338A), Backward Classes (338B)."],
-    ["State Election Commissions", "Conduct Panchayat and Municipal elections (Articles 243K and 243ZA)."],
-  ]],
-  ["Important legal offices", [
-    ["Attorney General for India", "Chief legal adviser to the Union Government (Article 76)."],
-    ["Solicitor General and Additional Solicitors General", "Statutory-rule offices that assist the Attorney General and appear for the Union."],
-    ["Advocate General", "Chief law officer of a State (Article 165)."],
-    ["Public Prosecutor", "Conducts prosecutions for the State (Section 18 BNSS)."],
-    ["Bar Council of India and State Bar Councils", "Regulate the legal profession under the Advocates Act, 1961."],
-    ["Legal Services Authorities", "Provide legal aid (NALSA, SLSAs, DLSAs)."],
-  ]],
+TEMPLATES.push(
+  T(DAILY, "Adjournment Application", "Give a real, specific reason. Check the limits on adjournments (Order XVII CPC; Section 346 BNSS).",
+    APP("[COURT]", "Case No. [NUMBER]   Date of hearing: [DATE]", "APPLICATION FOR ADJOURNMENT", ["That the above case is fixed today for [PURPOSE].", "That [REASON FOR ADJOURNMENT].", "That the request is bona fide and not intended to delay the proceedings."], "the matter may kindly be adjourned to another date.")),
+  T(DAILY, "Exemption from Personal Appearance", "Attach proof of the reason (e.g. medical record). State who will represent the accused.",
+    APP(JM, CRIM, "APPLICATION FOR EXEMPTION FROM PERSONAL APPEARANCE UNDER SECTION 355 OF THE BNSS, 2023", ["That the case is fixed today for [PURPOSE].", "That the applicant cannot appear because [REASON].", "That the applicant is represented by counsel, does not dispute identity and will not object to proceedings in the applicant's presence through counsel."], "the personal appearance of the applicant may be exempted for today.")),
+  T(DAILY, "Condonation of Delay (Section 5 Limitation Act)", "Explain the whole period of delay with dates and documents. Section 5 does not apply to every proceeding.",
+    APP("[COURT]", "Misc. Application No. ______ of 20__", "APPLICATION UNDER SECTION 5 OF THE LIMITATION ACT, 1963", ["That the accompanying [APPEAL / APPLICATION] is directed against the order dated [DATE].", "That limitation expired on [DATE] and there is a delay of [NUMBER] days.", "That the delay occurred because [DAY-WISE EXPLANATION].", "That the delay was neither deliberate nor due to negligence."], "the delay of [NUMBER] days may be condoned.")),
+  T(DAILY, "Certified Copy Application", "Use the court's prescribed form and fee where one exists.",
+    "# IN THE COURT OF [COURT]\n\nCase No. [NUMBER]\n[PARTY] v. [PARTY]\nDate of decision / order: [DATE]\n\n## APPLICATION FOR CERTIFIED COPY\n\nPlease supply a certified copy of [ORDER / JUDGMENT / DECREE / STATEMENT / DOCUMENT] dated [DATE] in the above case. The copy is required for [PURPOSE]. It may be issued on [URGENT / ORDINARY] basis.\n\nPLACE: [PLACE]\nDATE: [DATE]\n\n[APPLICANT / COUNSEL]"),
+  T(DAILY, "Application for Early Hearing", "State the specific urgency.",
+    APP("[COURT]", "Case No. [NUMBER]   Next date: [DATE]", "APPLICATION FOR EARLY HEARING", ["That the case is fixed for [DATE].", "That early hearing is necessary because [URGENCY].", "That no prejudice will be caused to the other side."], "the case may be taken up on an earlier date.")),
+  T(DAILY, "Memo of Appearance", "File with a Vakalatnama where the court requires it.",
+    "# IN THE COURT OF [COURT]\n\nCase No. [NUMBER]\n[PARTY] v. [PARTY]\n\n## MEMO OF APPEARANCE\n\nKindly take on record that I appear on behalf of [PARTY] in the above matter. Vakalatnama [is annexed / shall be filed by DATE].\n\nPLACE: [PLACE]\nDATE: [DATE]\n\n[ADVOCATE NAME, ENROLMENT NUMBER, CONTACT]"),
+  T(DAILY, "Caveat Petition (Section 148A CPC)", "Serve a copy on the expected applicant. A caveat remains in force for 90 days.",
+    "# IN THE COURT OF [COURT]\n\nCaveat No. ______ of 20__\n\n[CAVEATOR DETAILS] ...Caveator\n\nVERSUS\n\n[EXPECTED APPLICANT DETAILS] ...Expected Applicant\n\n## CAVEAT UNDER SECTION 148A OF THE CODE OF CIVIL PROCEDURE, 1908\n\n1. That the expected applicant is likely to file [PROCEEDING] concerning [SUBJECT / ORDER DATED].\n2. That the caveator has a right to appear and oppose it.\n3. That a copy of this caveat has been sent to the expected applicant by registered post on [DATE].\n\n## PRAYER\n\nIt is prayed that no order be passed in the matter without notice to and hearing the caveator.\n\n" + SIGN),
+  T("Civil Courts", "Set Aside Ex Parte Decree (Order IX Rule 13)", "Check the 30-day limitation and plead sufficient cause.",
+    APP(CJ, CIVIL, "APPLICATION UNDER ORDER IX RULE 13 CPC", ["That an ex parte decree was passed on [DATE].", "That the applicant [was not duly served / was prevented by sufficient cause]: [DETAILS].", "That the applicant learnt of the decree on [DATE].", "That the applicant has a good case on merits."], "the ex parte decree dated [DATE] be set aside and the suit be restored.")),
+  T("Civil Courts", "Restoration of Suit (Order IX Rule 9)", "Check limitation and explain the absence on the date of dismissal.",
+    APP(CJ, CIVIL, "APPLICATION UNDER ORDER IX RULE 9 CPC FOR RESTORATION", ["That the suit was dismissed in default on [DATE].", "That the applicant could not appear because [SUFFICIENT CAUSE].", "That the absence was not deliberate."], "the order of dismissal be set aside and the suit be restored to its original number.")),
+  T("Civil Courts", "Amendment of Pleadings (Order VI Rule 17)", "After trial has begun, show due diligence. Attach the proposed amendment.",
+    APP(CJ, CIVIL, "APPLICATION UNDER ORDER VI RULE 17 CPC FOR AMENDMENT", ["That the case is at the stage of [STAGE].", "That the applicant seeks to amend [PARAGRAPH] as follows: [PROPOSED AMENDMENT].", "That the amendment is necessary to decide the real controversy because [REASON].", "That it could not be raised earlier despite due diligence because [REASON]."], "the proposed amendment be allowed.")),
+  T("Civil Courts", "Impleadment of Party (Order I Rule 10)", "Show why the person is a necessary or proper party.",
+    APP(CJ, CIVIL, "APPLICATION UNDER ORDER I RULE 10(2) CPC", ["That [PROPOSED PARTY, ADDRESS] has an interest in the subject matter because [REASON].", "That the dispute cannot be effectively decided without that person."], "[PROPOSED PARTY] be impleaded as [PLAINTIFF / DEFENDANT].")),
+  T("Civil Courts", "Local Commissioner (Order XXVI Rule 9)", "State exactly what the Commissioner should inspect. It is not a way to collect evidence.",
+    APP(CJ, CIVIL, "APPLICATION UNDER ORDER XXVI RULE 9 CPC FOR APPOINTMENT OF LOCAL COMMISSIONER", ["That the dispute concerns [PROPERTY DESCRIPTION].", "That local investigation is necessary to ascertain [MATTER].", "That the applicant is ready to deposit the Commissioner's fee."], "a Local Commissioner be appointed to inspect and report on [MATTER].")),
+  T("Civil Courts", "Rejection of Plaint (Order VII Rule 11)", "Rely only on the plaint and its documents. Identify the exact clause of Rule 11.",
+    APP(CJ, CIVIL, "APPLICATION UNDER ORDER VII RULE 11 CPC FOR REJECTION OF PLAINT", ["That the plaintiff has filed the suit for [RELIEF].", "That the plaint is liable to be rejected under clause [(a) to (f)] because [REASON FROM THE PLAINT ITSELF]."], "the plaint be rejected.")),
+  T("Civil Courts", "Legal Representatives (Order XXII)", "Check the limitation for substitution. Rule 3 is for a deceased plaintiff, Rule 4 for a defendant.",
+    APP(CJ, CIVIL, "APPLICATION UNDER ORDER XXII RULE [3 / 4] CPC", ["That [NAME OF PARTY] died on [DATE].", "That the right to sue survives.", "That the legal representatives are: [NAMES, RELATION, ADDRESSES]."], "the legal representatives be brought on record.")),
+  T("Civil Courts", "List of Witnesses (Order XVI)", "File within the time fixed by the court.",
+    "# IN THE COURT OF CIVIL JUDGE, [PLACE]\n\nCivil Suit No. [NUMBER]\n[PLAINTIFF] v. [DEFENDANT]\n\n## LIST OF WITNESSES ON BEHALF OF THE [PLAINTIFF / DEFENDANT]\n\n1. [NAME, ADDRESS] - to prove [FACT]\n2. [NAME, ADDRESS] - to prove [FACT]\n3. [OFFICIAL] with record of [DOCUMENT] - to prove [FACT]\n\nThe right to add witnesses with the court's permission is reserved.\n\n" + SIGN),
+  T("Civil Courts", "List of Documents", "Attach the documents or say who has them.",
+    "# IN THE COURT OF CIVIL JUDGE, [PLACE]\n\nCivil Suit No. [NUMBER]\n[PLAINTIFF] v. [DEFENDANT]\n\n## LIST OF DOCUMENTS FILED BY THE [PLAINTIFF / DEFENDANT]\n\n1. [DOCUMENT] dated [DATE] - [ORIGINAL / COPY] - relevant to [FACT]\n2. [DOCUMENT] dated [DATE] - [ORIGINAL / COPY] - relevant to [FACT]\n\n" + SIGN),
+  T("Civil Courts", "Affidavit of Evidence (Order XVIII Rule 4)", "Depose only to facts. Refer to exhibits in order.",
+    "# IN THE COURT OF CIVIL JUDGE, [PLACE]\n\nCivil Suit No. [NUMBER]\n[PLAINTIFF] v. [DEFENDANT]\n\n## EXAMINATION-IN-CHIEF BY WAY OF AFFIDAVIT OF [WITNESS] ([PW / DW]-[NUMBER])\n\nI, [NAME], aged [AGE] years, resident of [ADDRESS], do hereby solemnly affirm and state:\n\n1. That I am [RELATION TO THE CASE] and know the facts personally.\n2. That [FACT].\n3. That the document dated [DATE] is exhibited as Ex. [MARK].\n\nDEPONENT\n\n" + VERIFY),
+  T("Civil Courts", "Stay of Execution in Appeal (Order XLI Rule 5)", "Show substantial loss, no unreasonable delay and security.",
+    APP("DISTRICT JUDGE, [DISTRICT]", "Civil Appeal No. [NUMBER]", "APPLICATION FOR STAY UNDER ORDER XLI RULE 5 CPC", ["That the appeal is against the decree dated [DATE].", "That the applicant will suffer substantial loss if execution proceeds because [REASON].", "That this application is made without unreasonable delay.", "That the applicant is ready to furnish security as directed."], "execution of the decree dated [DATE] be stayed until disposal of the appeal.")),
+  T("Criminal Courts", "Police Complaint to SHO (Section 173 BNSS)", "Give date, time, place and names. Keep the acknowledgement.",
+    "To,\nThe Station House Officer,\nPolice Station [NAME], District [NAME]\n\nSubject: Complaint regarding [OFFENCE] and request to register FIR under Section 173 of the BNSS, 2023\n\nSir/Madam,\n\nI, [NAME, PARENTAGE, ADDRESS, PHONE], state:\n\n1. That on [DATE] at about [TIME] at [PLACE], [WHAT HAPPENED].\n2. That the persons involved are [NAMES / DESCRIPTION].\n3. That the witnesses are [NAMES].\n\nI request you to register an FIR and take action according to law.\n\nDate: [DATE]\n\n[SIGNATURE]"),
+  T("Criminal Courts", "Application to Magistrate (Section 175(3) BNSS)", "First approach the police and the Superintendent of Police under Section 173(4), and support this with an affidavit.",
+    APP(JM, "Criminal Misc. Application No. ______ of 20__", "APPLICATION UNDER SECTION 175(3) OF THE BNSS, 2023", ["That on [DATE] [FACTS SHOWING A COGNIZABLE OFFENCE].", "That the applicant approached Police Station [NAME] on [DATE], but no FIR was registered.", "That the applicant then applied to the Superintendent of Police under Section 173(4) on [DATE].", "That the supporting affidavit and copies are annexed."], "the police be directed to register an FIR and investigate.")),
+  T("Criminal Courts", "Superdari - Release of Vehicle or Property", "Attach ownership proof, registration and insurance. Offer an undertaking.",
+    APP(JM, CRIM, "APPLICATION FOR RELEASE OF PROPERTY ON SUPERDARI UNDER SECTIONS 497 AND 503 OF THE BNSS, 2023", ["That [VEHICLE / PROPERTY DETAILS] was seized on [DATE].", "That the applicant is its lawful owner, as shown by [DOCUMENTS].", "That keeping it at the police station will cause damage and loss.", "That the applicant will not alter or transfer it and will produce it when required."], "the property be released to the applicant on superdari.")),
+  T("Criminal Courts", "Discharge Application", "Use Section 262 BNSS before a Magistrate (warrant case) or Section 250 before a Court of Session. Check the time limit.",
+    APP("[MAGISTRATE / SESSIONS COURT]", CRIM, "APPLICATION FOR DISCHARGE UNDER SECTION [262 / 250] OF THE BNSS, 2023", ["That the police report alleges [ALLEGATION].", "That even if the material is accepted, it does not disclose [INGREDIENT OF OFFENCE].", "That [OTHER GROUND]."], "the applicant be discharged.")),
+  T("Criminal Courts", "Criminal Appeal against Conviction (Section 415 BNSS)", "Check the appellate court, limitation and certified copy.",
+    "# IN THE COURT OF SESSIONS JUDGE, [DISTRICT]\n\nCriminal Appeal No. ______ of 20__\n\n[APPELLANT / CONVICT] ...Appellant\n\nVERSUS\n\nState of [STATE] ...Respondent\n\n## APPEAL UNDER SECTION 415 OF THE BNSS, 2023\n\nAgainst the judgment of conviction dated [DATE] and order of sentence dated [DATE] of [TRIAL COURT] in Case No. [NUMBER].\n\n## FACTS\n\n1. [FACT]\n\n## GROUNDS\n\nA. Because the prosecution has not proved its case beyond reasonable doubt as [REASON].\nB. Because [EVIDENCE MISREAD / IGNORED].\nC. Because the sentence is excessive as [REASON].\n\n## PRAYER\n\nIt is prayed that the appeal be allowed, the conviction and sentence be set aside and the appellant be acquitted.\n\n" + SIGN),
+  T("Criminal Courts", "Suspension of Sentence (Section 430 BNSS)", "File with the appeal. State custody, sentence and conduct during trial.",
+    APP("SESSIONS JUDGE, [DISTRICT]", "Criminal Appeal No. [NUMBER]", "APPLICATION FOR SUSPENSION OF SENTENCE AND BAIL UNDER SECTION 430 OF THE BNSS, 2023", ["That the applicant was convicted on [DATE] and sentenced to [SENTENCE].", "That the appeal has arguable grounds: [GROUNDS].", "That the applicant was on bail during trial and did not misuse it [CONFIRM].", "That the appeal is likely to take time."], "the sentence be suspended and the applicant released on bail during the appeal.")),
+  T("Criminal Courts", "Surety Bond", "Use the court's prescribed bond form where one exists.",
+    "# IN THE COURT OF [COURT]\n\nFIR No. [NUMBER], Police Station [NAME]\nState v. [ACCUSED]\n\n## SURETY BOND\n\nI, [SURETY NAME, PARENTAGE, ADDRESS, OCCUPATION], stand surety for [ACCUSED] in the sum of Rs. [AMOUNT]. I undertake that the accused will attend court on every date and comply with the bail conditions. On default I am liable to forfeit the amount.\n\nProperty / security offered: [DETAILS]\n\nDate: [DATE]\n\n[SURETY SIGNATURE]\n\nIdentified by: [ADVOCATE]"),
+  T("Cheque bounce", "Complaint under Section 138 NI Act", "File within one month after the 15-day notice period expires. Check territorial jurisdiction under Section 142 and attach cheque, memo, notice and postal proof.",
+    "# IN THE COURT OF JUDICIAL MAGISTRATE FIRST CLASS, [PLACE]\n\nComplaint No. ______ of 20__\n\n[COMPLAINANT DETAILS] ...Complainant\n\nVERSUS\n\n[ACCUSED DETAILS] ...Accused\n\n## COMPLAINT UNDER SECTION 138 READ WITH SECTION 142 OF THE NEGOTIABLE INSTRUMENTS ACT, 1881\n\n1. That the accused owed the complainant Rs. [AMOUNT] towards [LEGALLY ENFORCEABLE DEBT].\n2. That the accused issued cheque No. [NUMBER] dated [DATE] drawn on [BANK AND BRANCH].\n3. That it was presented on [DATE] through [COMPLAINANT'S BANK AND BRANCH] and returned with the remark \"[REASON]\" on [DATE].\n4. That a demand notice dated [DATE] was sent on [DATE] and served on [DATE].\n5. That the accused failed to pay within fifteen days.\n6. That the complaint is within limitation and this Court has jurisdiction.\n\n## PRAYER\n\nIt is prayed that the accused be summoned, tried and punished under Section 138 and compensation be awarded.\n\n## LIST OF DOCUMENTS\n\nCheque, return memo, notice, postal receipts, tracking report, proof of debt.\n\n" + SIGN),
+  T("Cheque bounce", "Affidavit of Evidence in Cheque Complaint", "Section 145 NI Act allows evidence on affidavit. Exhibit every document.",
+    "# IN THE COURT OF JUDICIAL MAGISTRATE FIRST CLASS, [PLACE]\n\nComplaint No. [NUMBER]\n[COMPLAINANT] v. [ACCUSED]\n\n## AFFIDAVIT OF EVIDENCE OF THE COMPLAINANT UNDER SECTION 145 NI ACT\n\nI, [NAME, ADDRESS], solemnly affirm:\n\n1. That I am the complainant and know the facts.\n2. That [THE DEBT].\n3. That the cheque is Ex. [MARK], the return memo Ex. [MARK], the notice Ex. [MARK] and postal proof Ex. [MARK].\n4. That no payment has been made.\n\nDEPONENT\n\n" + VERIFY),
+  T("Cheque bounce", "Compounding Application (Section 147 NI Act)", "Record the settlement terms and payment proof.",
+    APP(JM, "Complaint No. [NUMBER]", "JOINT APPLICATION FOR COMPOUNDING UNDER SECTION 147 OF THE NI ACT", ["That the parties have settled the dispute for Rs. [AMOUNT].", "That payment [has been made / will be made] as follows: [SCHEDULE].", "That the settlement is voluntary."], "the offence be compounded and the accused be acquitted.")),
+  T("Family Courts", "Divorce Petition (Section 13 HMA)", "Plead the specific ground with dates and incidents. Check jurisdiction under Section 19.",
+    "# IN THE FAMILY COURT, [PLACE]\n\nPetition No. ______ of 20__\n\n[PETITIONER DETAILS] ...Petitioner\n\nVERSUS\n\n[RESPONDENT DETAILS] ...Respondent\n\n## PETITION UNDER SECTION 13 OF THE HINDU MARRIAGE ACT, 1955\n\n1. That the marriage was solemnised on [DATE] at [PLACE] according to [RITES].\n2. That children of the marriage: [DETAILS / NONE].\n3. That the ground is [GROUND], namely: [INCIDENTS WITH DATES].\n4. That the petitioner has not condoned the acts and there is no collusion.\n5. That this Court has jurisdiction because [REASON].\n\n## PRAYER\n\nIt is prayed that the marriage be dissolved by a decree of divorce.\n\n" + SIGN + "\n\n" + VERIFY),
+  T("Family Courts", "Restitution of Conjugal Rights (Section 9 HMA)", "Plead withdrawal from society without reasonable excuse.",
+    APP("FAMILY COURT, [PLACE]", "Petition No. ______ of 20__", "PETITION UNDER SECTION 9 OF THE HINDU MARRIAGE ACT, 1955", ["That the parties were married on [DATE] at [PLACE].", "That the respondent withdrew from the petitioner's society on [DATE] without reasonable excuse.", "That efforts at reconciliation were made: [DETAILS]."], "a decree for restitution of conjugal rights be passed.")),
+  T("Family Courts", "Interim Maintenance (Section 24 HMA)", "Attach the income and asset affidavit required by the court.",
+    APP("FAMILY COURT, [PLACE]", "Petition No. [NUMBER]", "APPLICATION UNDER SECTION 24 OF THE HINDU MARRIAGE ACT, 1955", ["That the main petition is pending.", "That the applicant has no independent income sufficient for support and litigation expenses.", "That the non-applicant's income is [DETAILS]."], "maintenance pendente lite of Rs. [AMOUNT] per month and litigation expenses of Rs. [AMOUNT] be awarded.")),
+  T("Family Courts", "Domestic Violence Application (Section 12)", "Protection of Women from Domestic Violence Act, 2005. Check the reliefs under Sections 18 to 22.",
+    "# IN THE COURT OF JUDICIAL MAGISTRATE FIRST CLASS, [PLACE]\n\nApplication No. ______ of 20__\n\n[AGGRIEVED PERSON] ...Applicant\n\nVERSUS\n\n[RESPONDENT(S)] ...Respondent\n\n## APPLICATION UNDER SECTION 12 OF THE PROTECTION OF WOMEN FROM DOMESTIC VIOLENCE ACT, 2005\n\n1. That the applicant and respondent are in a domestic relationship: [DETAILS].\n2. That the shared household is [ADDRESS].\n3. That the acts of domestic violence are: [INCIDENTS WITH DATES].\n4. That earlier proceedings: [DETAILS / NONE].\n\n## RELIEFS SOUGHT\n\n(a) Protection order under Section 18;\n(b) Residence order under Section 19;\n(c) Monetary relief under Section 20;\n(d) Custody order under Section 21;\n(e) Compensation under Section 22.\n\n" + SIGN + "\n\n" + VERIFY),
+  T("Claims and succession", "Motor Accident Claim (Section 166 MV Act)", "Check the limitation under Section 166(3), and attach FIR, medical records and income proof.",
+    "# BEFORE THE MOTOR ACCIDENT CLAIMS TRIBUNAL, [PLACE]\n\nClaim Petition No. ______ of 20__\n\n[CLAIMANTS] ...Claimants\n\nVERSUS\n\n1. [DRIVER]\n2. [OWNER]\n3. [INSURER]\n...Respondents\n\n## PETITION UNDER SECTION 166 OF THE MOTOR VEHICLES ACT, 1988\n\n1. Injured / deceased: [NAME, AGE, OCCUPATION, MONTHLY INCOME]\n2. Accident: [DATE, TIME, PLACE]; FIR No. [NUMBER]\n3. Vehicle: [NUMBER]; Policy: [NUMBER AND VALIDITY]\n4. Negligence: [HOW THE ACCIDENT HAPPENED]\n5. Injuries / death: [DETAILS]\n\n## COMPENSATION CLAIMED\n\nRs. [AMOUNT] with interest.\n\n" + SIGN + "\n\n" + VERIFY),
+  T("Claims and succession", "Succession Certificate (Section 372)", "For debts and securities of the deceased. Check jurisdiction and court fee.",
+    "# IN THE COURT OF DISTRICT JUDGE, [DISTRICT]\n\nPetition No. ______ of 20__\n\n[PETITIONER] ...Petitioner\n\nVERSUS\n\nGeneral Public and [LEGAL HEIRS]\n\n## PETITION UNDER SECTION 372 OF THE INDIAN SUCCESSION ACT, 1925\n\n1. Date and place of death: [DETAILS]\n2. Ordinary residence of the deceased: [ADDRESS]\n3. Family and near relatives: [DETAILS]\n4. Right in which the petitioner claims: [RELATION]\n5. Absence of any impediment under Section 370: [CONFIRM]\n6. Debts and securities: [DETAILS AND AMOUNTS]\n\n## PRAYER\n\nIt is prayed that a succession certificate be granted.\n\n" + SIGN + "\n\n" + VERIFY),
+);
+
+/* The daily applications are listed first. */
+TEMPLATES.sort((a, b) => (b.cat === DAILY) - (a.cat === DAILY));
+
+/* [name, official page] */
+const ACTS = [
+  ["Constitution of India", "https://lddashboard.legislative.gov.in/constitution-of-india"],
+  ["Bharatiya Nyaya Sanhita, 2023", "https://www.indiacode.nic.in/handle/123456789/20062"],
+  ["Bharatiya Nagarik Suraksha Sanhita, 2023", "https://www.indiacode.nic.in/handle/123456789/21419"],
+  ["Bharatiya Sakshya Adhiniyam, 2023", "https://www.indiacode.nic.in/handle/123456789/20063"],
+  ["Code of Civil Procedure, 1908", "https://www.indiacode.nic.in/handle/123456789/2191"],
+  ["Consumer Protection Act, 2019", "https://www.indiacode.nic.in/handle/123456789/15256"],
+  ["Advocates Act, 1961", "https://www.indiacode.nic.in/handle/123456789/1631"],
+  ["Indian Contract Act, 1872", "https://www.indiacode.nic.in/handle/123456789/2187"],
+  ["Negotiable Instruments Act, 1881", "https://www.indiacode.nic.in/handle/123456789/2189"],
 ];
 
 const POLICIES = `
 <h3>Intended users</h3><p>Law students, advocates and practising lawyers.</p>
 <h3>Not legal advice</h3><p>AI output can be wrong, incomplete or outdated. It does not replace independent research and professional judgment. Check statutes, amendments, rules and judgments against official sources.</p>
 <h3>Your responsibility</h3><p>You are responsible for anything you file, send or rely on. Do not submit privileged, confidential or identifying client information to the AI features.</p>
-<h3>Sources</h3><p>Judgment database results, when connected, come from Indian Kanoon, a secondary source. Act links lead to government websites that NyayaAI does not control.</p>
+<h3>Sources</h3><p>Case results, when a database is connected, come from Indian Kanoon, a secondary source. Act links lead to government websites that NyayaAI does not control.</p>
 <h3>Acceptable use</h3><p>Do not use NyayaAI to fabricate evidence or authorities, mislead a court or harass any person.</p>`;

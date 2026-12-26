@@ -96,3 +96,7 @@ details summary{cursor:pointer;font-weight:600}
   body>*{display:none!important}
   body>#printArea{display:block!important;font:12pt/1.6 Georgia,"Times New Roman",serif;color:#000}
 }
+label.check{display:flex;gap:8px;align-items:center;font-weight:400}
+label.check input{width:auto;margin:0}
+.judgment{font-family:Georgia,"Times New Roman",serif;border-top:1px solid var(--line);padding-top:12px;margin-top:10px}
+.blank-context{display:block;font-weight:400;color:var(--muted)}

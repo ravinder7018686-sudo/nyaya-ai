@@ -15,18 +15,23 @@ NyayaAI is an Indian legal AI workspace for law students, advocates and practisi
 
 No build step and no third-party libraries.
 
-## State of the repository before this update
+## Changes in this update (26 December 2026)
 
-- Branch `nyayaai-upgrade` held only `index.html` and a one-line `README.md`.
-- The Worker V9.0 source was not in the repository. `worker.js` is a new implementation of the same request format the old page used, not an edit of V9.0.
-- Data loss bug: saving a research memo, draft or moot output overwrote whichever document had last been saved or opened. Reproduced and fixed. Existing saved documents carry over.
-- Follow-up questions had no memory (`context` was always empty).
-- No Citation Checker, Legal Review, Privacy page or court hierarchy.
+- Back button on every screen except Home.
+- Legal Research: prepared in 3 parts (law, case law and arguments, strategy), with a list of cases to verify.
+- Legal Review replaced by **Full Case Analysis** in 4 parts. A failed part can be retried without redoing the rest.
+- Legal Templates: 63 formats, including daily court applications and cheque-bounce papers.
+- Drafting: fields that match the document type, a choice of format and language, affidavit and index options, and **Fill blanks** in the editor.
+- Judgment Search and Indian Legal System removed.
+- Citation Checker: one search box; judgment PDFs and text files open inside the app, with AI summary, save and print.
+- Bare Acts: only the Constitution, BNS, BNSS, BSA, CPC 1908, Consumer Protection Act 2019, Advocates Act 1961, Contract Act 1872 and Negotiable Instruments Act 1881. Act PDFs can be added for section search.
+
+The PDF reader (pdf.js 5.4.530) is downloaded from jsDelivr when first used.
 
 ## 1. Publish the website (GitHub Pages)
 
 1. **Back up first.** On GitHub open the branch menu, type `backup-old-site` and create it from `nyayaai-upgrade`.
-2. Switch back to `nyayaai-upgrade`. Choose **Add file > Upload files** and upload `index.html`, `styles.css`, `data.js`, `app.js` and `README.md` together, in the repository root.
+2. Switch back to `nyayaai-upgrade`. Choose **Add file > Upload files** and upload `index.html`, `styles.css`, `data.js`, `app.js` and `README.md` together, in the repository root. Keep the names exactly as they are, in small letters.
 3. Commit. If Pages is set to this branch, this publishes the site.
 4. Check **Settings > Pages**: *Deploy from a branch*, `nyayaai-upgrade`, `/ (root)`.
 5. Wait a few minutes, then reload `https://ravinder7018686-sudo.github.io/nyaya-ai/`.
@@ -72,7 +77,7 @@ All errors look like `{"success":false,"error":"message","code":"CODE"}`.
 
 ### POST /api/ai
 
-Used by Assistant, Research, Drafting, Review, Moot Court and the editor tools.
+Used by Assistant, Research, Case Analysis, Drafting, Moot Court, case summaries and the editor tools. Research makes 3 calls and Case Analysis 4.
 
 ```json
 {"task":"Legal Assistant","language":"Hindi","prompt":"Explain Article 21 of the Indian Constitution in simple Hindi.","context":""}
@@ -108,7 +113,15 @@ Response: `status`, `source`, `searched`, `found`, `results[]` (`title`, `court`
 
 Needs a title, citation or case number. Returns `status` and `candidates[]`, each with a `checks` object showing what was confirmed, what did not match and what could not be checked.
 
-Both database routes return `503 DATABASE_NOT_CONNECTED` without a token.
+The database routes return `503 DATABASE_NOT_CONNECTED` without a token.
+
+### POST /api/case
+
+```json
+{"id":12345}
+```
+
+`id` comes from a search result. Returns `text`, `truncated` and `source`. Needs the token. `/api/judgments/search` is now used only by Legal Research, when a database is connected.
 
 ### Status codes
 
@@ -142,46 +155,20 @@ Base URL: `https://mute-glade-dd87nyayaai-api.ravinder7018686.workers.dev` (or y
 | Blocked origin | add header `Origin: https://example.com` (needs a non-browser interceptor) | 403 |
 | Search | POST `/api/judgments/search` with `{"keywords":"right to privacy","court":"sc"}` | 200, or 503 without a token |
 | Citation | POST `/api/citation/check` with the example above | 200, or 503 without a token |
+| Case text | POST `/api/case` with an `id` from a search result | 200, or 503 without a token |
 
-## 5. Actual test results (25 December 2026)
+## 5. Actual test results (26 December 2026)
 
-- **Worker: 36 of 36 passed**, run locally in Node with the AI and database services **simulated**.
-- **App: 97 of 97 checks passed** in headless Chromium at 360, 390 and 1280 px wide, with a simulated AI and database behind the real `worker.js`.
-- **Not tested:** your live Worker, your live site, real Gemini answers, the real Indian Kanoon API, external links, a physical Android phone, or the print dialog on Android.
+- **Worker: 40 of 40 passed**, run locally with the AI and database services **simulated**.
+- **App: 110 of 110 checks passed** in headless Chromium at phone and desktop widths, also with simulated services. PDF reading was tested with small sample files and a local copy of pdf.js.
+- **Not tested:** your live Worker or site, real Gemini answers and their quality, the real Indian Kanoon API, loading pdf.js from jsDelivr, large real judgment PDFs, or a physical Android phone.
 
-## 6. Status report
+## 6. Limits
 
-**Working** (in local tests)
-- Dashboard, menu, mobile and desktop layouts
-- Editor: formatting, add and delete paragraph, versions, autosave, Print / PDF
-- My Documents: open, rename, delete, search, backup and restore
-- 29 templates, hierarchy, policies, privacy controls
-- Adding your own Act text and searching its sections
-
-**Working once your Worker answers** (tested with a simulated AI)
-- Assistant with follow-ups and three languages, Research, Drafting, Rewrite / Improve / Translate, Legal Review, Moot Court and practice mode
-
-**Requires external API**
-- Judgment search results and citation confirmation (Indian Kanoon token). Its filter syntax follows the published documentation but has **not been tried against the live service**, so test a few known cases.
-
-**Partially working**
-- Bare Acts: 32 Acts listed, not a complete catalogue. Direct official links for 5; the rest go to India Code. Section reading needs you to add the text. Automatic section splitting can be wrong.
-- State coverage: only a few Acts for Himachal Pradesh, Punjab, Haryana and Delhi.
-- Manipur, Telangana and Tripura High Courts have no database filter.
-- Research searches judgments only when you enter keywords, and never searches Acts.
-- "Improve" or "Translate" on a whole document can lose bold and alignment. The earlier version is saved.
-
-**Not implemented**
-- Judgment PDF download inside the app (open the source page)
-- Built-in Bare Act text, amendment tracking and verified current status
-- State rules, and Acts of other States
-- Own judgment index or scraping of court websites (court sites often use CAPTCHAs)
-- Login and sync between devices
-
-**Requires manual configuration**
-- GitHub upload, Worker deployment, `GEMINI_API_KEY`, optional token and rate limit
-
-## Before real use
-
-- Have an advocate check every template and the hierarchy text. They are starting formats, not certified court forms.
-- On Gemini's free tier, Google may use what you submit to improve its products and human reviewers may read it. Do not enter client-confidential information.
+- **Finding a case by name inside the app needs the Indian Kanoon token and the new Worker.** Without them, download the judgment PDF and open it in Citation Checker.
+- Scanned (image) PDFs cannot be read.
+- AI research and analysis are unverified. Check every case before citing it.
+- Bare Act text is not built in; add the official PDF. Automatic section splitting can be wrong.
+- Saved documents stay on one device. Large judgments can fill browser storage.
+- Have an advocate check every template before filing.
+- On Gemini's free tier, Google may use what you submit and human reviewers may read it. Do not enter client-confidential information.

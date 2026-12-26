@@ -3,7 +3,9 @@
 const API_BASE = "https://mute-glade-dd87nyayaai-api.ravinder7018686.workers.dev";
 const DOC_KEY = "nyayaai_docs"; // same key as the earlier version, so saved documents carry over
 const CHAT_KEY = "nyayaai_chat";
-const AI_TIMEOUT = 75000;
+const AI_TIMEOUT = 110000; // the Worker gives up after 90 seconds
+const MASK_KEY = "nyayaai_mask";
+const BACKUP_KEY = "nyayaai_last_backup";
 const PROMPT_MAX = 30000;
 
 const $ = (id) => document.getElementById(id);
@@ -120,7 +122,8 @@ async function api(path, body, timeout = AI_TIMEOUT) {
       : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: controller.signal });
     let data;
     try { data = await res.json(); } catch { throw new Error(`The server returned an unreadable response (HTTP ${res.status}).`); }
-    if (!res.ok || data.success === false) throw new Error(data.error || `Request failed (HTTP ${res.status}).`);
+    if (!res.ok || data.success === false)
+      throw new Error((data.error || `Request failed (HTTP ${res.status}).`) + (res.status >= 500 && data.requestId ? ` (Ref: ${data.requestId})` : ""));
     return data;
   } catch (e) {
     if (e.name === "AbortError") throw new Error("The request timed out. Try again with shorter input.");
@@ -131,17 +134,61 @@ async function api(path, body, timeout = AI_TIMEOUT) {
   }
 }
 
-async function askAI(task, prompt, context = "", language = $("language").value) {
+/* ---------- hiding personal details before text is sent ---------- */
+const maskOn = () => { try { return localStorage.getItem(MASK_KEY) !== "off"; } catch { return true; } };
+/* [label, pattern, keepPrefix]. Order matters: phone numbers before the 12-digit Aadhaar pattern. */
+const MASKS = [
+  ["EMAIL", /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g],
+  ["PAN", /\b[A-Z]{5}\d{4}[A-Z]\b/g],
+  ["ACCOUNT", /(\b(?:a\/c|account|acct)\b\.?\s*(?:no\.?|number)?\s*[:#-]?\s*)(\d{9,18})\b/gi, true],
+  ["PASSPORT", /(\bpassport\b\s*(?:no\.?|number)?\s*[:#-]?\s*)([A-Z]\d{7})\b/gi, true],
+  ["PHONE", /(?<![\w/])(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}(?![\d/])/g],
+  ["AADHAAR", /(?<![\d/])[2-9]\d{3}[ -]?\d{4}[ -]?\d{4}(?![\d/])/g],
+];
+function createMask() {
+  const values = new Map(); // token -> original, kept only in memory for this request
+  const tokens = new Map();
+  const counts = {};
+  const tokenFor = (label, value) => {
+    if (!tokens.has(value)) {
+      counts[label] = (counts[label] || 0) + 1;
+      const key = `${label}_${counts[label]}`;
+      tokens.set(value, `[[${key}]]`);
+      values.set(key, value);
+    }
+    return tokens.get(value);
+  };
+  return {
+    hide: (text) => MASKS.reduce((out, [label, re, prefix]) => out.replace(re, prefix ? (m, lead, value) => lead + tokenFor(label, value) : (m) => tokenFor(label, m)), String(text)),
+    show: (text) => String(text).replace(/\[{1,2}((?:EMAIL|PAN|ACCOUNT|PASSPORT|PHONE|AADHAAR)_\d+)\]{1,2}/g, (m, key) => (values.has(key) ? values.get(key) : m)),
+  };
+}
+
+/* options: { context, language, quality: "high", web: true } */
+async function askAIData(task, prompt, options = {}) {
+  let { context = "", language = $("language").value } = options;
   // Workers before 10.0 may ignore "context", so put it inside the prompt for them.
   if (context && !features.context) {
     prompt = `Earlier conversation:\n${context}\n\nCurrent request:\n${prompt}`;
     context = "";
   }
   if (prompt.length > PROMPT_MAX * 2) throw new Error("The text is too long. Shorten it or work on one part at a time.");
-  const data = await api("/api/ai", { task, language, prompt, context });
+  const mask = maskOn() ? createMask() : null;
+  const body = { task, language, prompt: mask ? mask.hide(prompt) : prompt, context: mask ? mask.hide(context) : context };
+  if (options.quality) body.quality = options.quality;
+  if (options.web) body.web = true;
+  const data = await api("/api/ai", body);
   if (typeof data.answer !== "string" || !data.answer.trim()) throw new Error("The server returned no answer.");
+  if (mask) data.answer = mask.show(data.answer);
+  return data;
+}
+async function askAI(task, prompt, context = "", language = $("language").value, options = {}) {
+  const data = await askAIData(task, prompt, { ...options, context, language });
   return data.answer + (data.truncated ? "\n\n[Output reached the length limit. Ask for the remaining part.]" : "");
 }
+
+/* Placeholder lines shown while the AI is working. */
+const skeleton = (label) => el("div", { class: "skeleton", role: "status" }, el("p", { class: "status" }, label), el("i"), el("i"), el("i"));
 
 async function checkHealth() {
   try {
@@ -152,13 +199,16 @@ async function checkHealth() {
     $("apiStatus").textContent = "API unavailable";
   }
   $("rKeywordsWrap").hidden = !features.judgmentSearch;
+  $("webNote").textContent = features.webSearch
+    ? "Live web search is on: a final part checks the latest position and lists the pages it used."
+    : "Live web search is off, so answers come from the AI model and are not verified. Check them against the official sources below.";
 }
 
 /* Disable a form's submit button and show progress while an async job runs. */
 async function busy(button, output, job) {
   if (button.disabled) return;
   button.disabled = true;
-  output.replaceChildren(el("p", { class: "status" }, "Working… this can take up to a minute."));
+  output.replaceChildren(skeleton("Working… this can take up to a minute."));
   try {
     await job();
   } catch (e) {
@@ -168,18 +218,34 @@ async function busy(button, output, job) {
   }
 }
 
-function showAnswer(target, title, text) {
+function showAnswer(target, title, text, label = "AI-GENERATED · NOT VERIFIED") {
   const copy = el("button", { class: "btn light", type: "button" }, "Copy");
   copy.addEventListener("click", () => copyText(text, copy));
   const body = el("div", { class: "prose answer" });
   body.innerHTML = mdToHtml(text);
   target.replaceChildren(el("article", { class: "output" },
-    el("p", {}, el("span", { class: "badge" }, "AI-GENERATED · NOT VERIFIED")),
+    el("p", {}, el("span", { class: "badge" }, label)),
     body,
     el("div", { class: "row" },
       el("button", { class: "btn", type: "button", onclick: () => openNewDoc(title, mdToHtml(text)) }, "Save and open in editor"),
       copy,
       el("button", { class: "btn light", type: "button", onclick: () => printHtml(mdToHtml("# " + title + "\n\n" + text)) }, "Print / PDF"))));
+}
+
+/* A grounded answer. Google requires its search suggestions to be shown with it. */
+function showWeb(target, data, title) {
+  const body = el("div", { class: "prose answer" });
+  body.innerHTML = mdToHtml(data.answer);
+  const sources = data.sources || [];
+  const kids = [el("h2", {}, title), el("p", {}, el("span", { class: "badge" }, "LIVE WEB SEARCH · CHECK EACH SOURCE")), body];
+  if (sources.length) kids.push(el("h3", {}, "Pages used by the search"), el("ul", { class: "list" }, ...sources.map((x) => el("li", {}, el("span", { class: "grow" }, x.title), extLink(x.url, "Open")))));
+  else kids.push(el("p", { class: "hint" }, "The search returned no source links, so treat this as unverified AI text."));
+  if (data.searchHtml) {
+    const frame = el("iframe", { class: "suggest", sandbox: "allow-popups allow-popups-to-escape-sandbox", title: "Google Search suggestions" });
+    frame.srcdoc = '<base target="_blank">' + data.searchHtml;
+    kids.push(frame);
+  }
+  target.replaceChildren(el("div", { class: "panel" }, ...kids));
 }
 
 async function copyText(text, button) {
@@ -343,12 +409,20 @@ function renderVersions(doc) {
     } }, "Restore"))));
 }
 
+const DOCS_PER_PAGE = 20;
+let docsShown = DOCS_PER_PAGE;
 function renderDocs() {
   const q = $("docSearch").value.trim().toLowerCase();
-  const docs = getDocs().filter((d) => !q || (d.title + " " + (d.content || "")).toLowerCase().includes(q))
+  const all = getDocs();
+  const docs = all.filter((d) => !q || (d.title + " " + (d.content || "")).toLowerCase().includes(q))
     .sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
-  if (!docs.length) return $("docList").replaceChildren(el("li", {}, q ? "No document matches." : "No saved documents yet."));
-  $("docList").replaceChildren(...docs.map((d) => el("li", {},
+  let last = null;
+  try { last = localStorage.getItem(BACKUP_KEY); } catch {}
+  $("backupNote").textContent = all.length ? (last ? `Last backup: ${new Date(last).toLocaleDateString()}.` : "No backup downloaded yet.") : "";
+  $("docMore").hidden = docs.length <= docsShown;
+  if (!docs.length) return $("docList").replaceChildren(el("li", { class: "empty" }, el("span", { class: "grow" },
+    q ? "No document matches. Try fewer words." : "No saved documents yet. Start from a template, a draft or a blank page.")));
+  $("docList").replaceChildren(...docs.slice(0, docsShown).map((d) => el("li", {},
     el("span", { class: "grow" }, d.title, el("small", {}, new Date(d.updated).toLocaleString())),
     el("button", { class: "btn", type: "button", onclick: () => openDoc(d.id) }, "Open"),
     el("button", { class: "btn light", type: "button", onclick: () => {
@@ -522,6 +596,7 @@ async function sendChat(event) {
   $("sendChat").disabled = true;
   const question = bubble("user", prompt);
   const waiting = bubble("ai", "Thinking…", false);
+  waiting.classList.add("thinking");
   $("messages").append(question, waiting);
   $("messages").scrollTop = $("messages").scrollHeight;
   try {
@@ -533,6 +608,7 @@ async function sendChat(event) {
   } catch (e) {
     if (run !== chatRun) return;
     waiting.textContent = "Error: " + e.message;
+    waiting.classList.remove("thinking");
     waiting.classList.add("error");
     if (!$("chatInput").value) $("chatInput").value = prompt;
   } finally {
@@ -575,34 +651,87 @@ function caseItem(r) {
     open, extLink(r.url, "Source"));
 }
 
+const VERIFY_LINKS = (q) => [
+  ["Search Indian Kanoon", "https://indiankanoon.org/search/?formInput=" + encodeURIComponent(q)],
+  ["Supreme Court Reports", "https://digiscr.sci.gov.in/"],
+  ["eCourts judgments", "https://judgments.ecourts.gov.in/"],
+  ["H.P. High Court", "https://highcourt.hp.gov.in/"],
+];
+const verifyPanel = (q) => el("div", { class: "panel" }, el("h2", {}, "Verify and read the judgment"),
+  el("div", { class: "row" }, ...VERIFY_LINKS(q).map(([name, url]) => el("a", { class: "btn light", href: url, target: "_blank", rel: "noopener" }, name))));
+
+const casePrompt = (query, court, year) => `An Indian advocate wants to understand this case: "${query}".${court ? " Court: " + court + "." : ""}${year ? " Year: " + year + "." : ""}
+The name may be a popular short name or misspelt, or it may be a citation. Identify the case first.
+Use these headings: Case identified (full name, court, year, bench if sure); Citation (only if certain, otherwise "to be checked"); Facts; Issues; Arguments; Held; Ratio decidendi; Provisions involved; Later developments and present status; How it can be used; What to verify.
+If you cannot identify the case with confidence, say so plainly and do not describe an invented case: list possible matches by name only and say what detail would help. Never invent quotations, citations or paragraph numbers.`;
+
+async function explainCase(query, out) {
+  const court = $("cCourt").value ? $("cCourt").selectedOptions[0].textContent : "";
+  const year = $("cYear").value.trim();
+  const prompt = casePrompt(query, court, year);
+  let note = "";
+  if (features.webSearch) {
+    out.replaceChildren(skeleton("Searching the web for this case…"));
+    try {
+      const data = await askAIData("Citation Checker", prompt + "\nSearch official court websites and reliable Indian legal sources.", { web: true, quality: "high" });
+      const box = el("div");
+      showWeb(box, data, query);
+      out.replaceChildren(box, el("div", { class: "row" }, el("button", { class: "btn light", type: "button", onclick: () => openNewDoc(query, mdToHtml(data.answer)) }, "Save and open in editor")), verifyPanel(query));
+      return;
+    } catch (e) {
+      note = "Web search failed: " + e.message + " Showing an answer from the AI model instead.";
+    }
+  }
+  out.replaceChildren(skeleton("Preparing the case note…"));
+  try {
+    const answer = await askAI("Citation Checker", prompt, "", $("language").value, { quality: "high" });
+    const box = el("div");
+    showAnswer(box, query, answer, "AI ANSWER FROM MEMORY — NOT VERIFIED");
+    out.replaceChildren(note ? el("p", { class: "banner" }, note) : "", box, verifyPanel(query));
+  } catch (e) {
+    out.replaceChildren(el("p", { class: "panel error", role: "alert" }, e.message), verifyPanel(query));
+  }
+}
+
 async function findCase(event) {
   event.preventDefault();
   const query = $("cQuery").value.trim();
   const out = $("citeOut");
+  const button = $("citeForm").querySelector("button");
+  if (button.disabled) return;
   if (!query) return out.replaceChildren(el("p", { class: "panel error" }, "Type a case name or citation."));
   const format = citationFormat(query);
-  const hint = format ? el("p", { class: "hint" }, `Citation format: ${format}. A recognised format does not show that the case exists.`) : null;
-  if (!features.judgmentSearch) {
-    const q = [query, $("cYear").value.trim()].filter(Boolean).join(" ");
-    return out.replaceChildren(el("div", { class: "panel" },
-      el("span", { class: "badge none" }, "NOT SEARCHED — NO DATABASE CONNECTED"),
-      el("p", {}, "To read this case here: open one of these sites, download the judgment PDF, then choose it below."),
-      hint,
-      el("div", { class: "row" },
-        el("a", { class: "btn", href: "https://indiankanoon.org/search/?formInput=" + encodeURIComponent(q), target: "_blank", rel: "noopener" }, "Search Indian Kanoon"),
-        el("a", { class: "btn light", href: "https://digiscr.sci.gov.in/", target: "_blank", rel: "noopener" }, "Supreme Court Reports"),
-        el("a", { class: "btn light", href: "https://highcourt.hp.gov.in/", target: "_blank", rel: "noopener" }, "H.P. High Court"))));
+  const hint = format ? el("p", { class: "hint" }, `Citation format: ${format}. A recognised format does not show that the case exists.`) : "";
+  $("reader").hidden = true;
+  $("caseStatus").textContent = "";
+  button.disabled = true;
+  try {
+    if (!features.judgmentSearch) {
+      const box = el("div");
+      out.replaceChildren(hint, box);
+      await explainCase(query, box);
+      return;
+    }
+    let court = $("cCourt").value;
+    if (NO_DB_FILTER.includes(court)) court = "allhc";
+    out.replaceChildren(skeleton("Searching the case database…"));
+    try {
+      const data = await api("/api/citation/check", { [format ? "citation" : "title"]: query, court, year: $("cYear").value.trim() });
+      const ai = el("div");
+      const explain = el("button", { class: "btn light", type: "button" }, "Explain this case (AI)");
+      explain.addEventListener("click", async () => { explain.disabled = true; await explainCase(query, ai); explain.disabled = false; });
+      out.replaceChildren(el("div", { class: "panel" },
+        el("span", { class: STATUS_CLASS(data.status) }, data.status),
+        el("p", { class: "hint" }, `${data.source}. Powered by IKanoon. Query: ${data.searched}. ${data.note}`),
+        hint,
+        el("ul", { class: "list" }, ...data.candidates.map(caseItem)),
+        el("div", { class: "row" }, explain)), ai, verifyPanel(query));
+    } catch (e) {
+      out.replaceChildren(el("p", { class: "panel error", role: "alert" }, e.message), verifyPanel(query));
+    }
+  } finally {
+    button.disabled = false;
   }
-  let court = $("cCourt").value;
-  if (NO_DB_FILTER.includes(court)) court = "allhc";
-  await busy($("citeForm").querySelector("button"), out, async () => {
-    const data = await api("/api/citation/check", { [format ? "citation" : "title"]: query, court, year: $("cYear").value.trim() });
-    out.replaceChildren(el("div", { class: "panel" },
-      el("span", { class: STATUS_CLASS(data.status) }, data.status),
-      el("p", { class: "hint" }, `${data.source}. Powered by IKanoon. Query: ${data.searched}. ${data.note}`),
-      hint,
-      el("ul", { class: "list" }, ...data.candidates.map(caseItem))));
-  });
 }
 
 async function fetchCase(r, button) {
@@ -639,68 +768,26 @@ async function summariseCase() {
   if (long) text = text.slice(0, 18000) + "\n\n[... middle portion left out ...]\n\n" + text.slice(-11000);
   const prompt = `Summarise this judgment for an Indian advocate using ONLY the text below. Do not add anything from memory. Headings: Court and parties; Facts; Issues; Arguments; Held; Ratio decidendi; Sections and cases referred to in this text; How it may be used. If something is not in the text, write "Not found in the supplied text".\n\n${text}`;
   await busy($("caseSummary"), $("summaryOut"), async () => {
-    const answer = await askAI("Case Summary", prompt);
+    const answer = await askAI("Case Summary", prompt, "", $("language").value, { quality: "high" });
     if (current !== openCase) return;
     showAnswer($("summaryOut"), "Case summary - " + current.title, answer);
     if (long) $("summaryOut").prepend(el("p", { class: "banner" }, "The judgment is long, so the middle part was not sent. Read the full text before relying on this."));
   });
 }
 
-async function importCase(event) {
-  event.preventDefault();
-  const status = $("caseStatus");
-  const file = $("caseFile").files[0];
-  const pasted = $("casePaste").value.trim();
-  if (!file && !pasted) { status.textContent = "Choose a file or paste the text."; return; }
-  try {
-    status.textContent = "Reading…";
-    const text = file ? await readFile(file) : pasted;
-    showCase(file ? file.name.replace(/\.(pdf|txt)$/i, "") : $("caseName").value.trim() || "Judgment", text.trim(), file ? "file added by you: " + file.name : "text pasted by you");
-    $("caseImport").reset();
-  } catch (e) {
-    status.textContent = e.message;
-  }
-}
-
-/* ---------- reading PDF and text files on the device ---------- */
-const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.530/legacy/build/";
-let pdfLibrary = null;
-async function readFile(file) {
-  if (file.size > 25e6) throw new Error("The file is larger than 25 MB.");
-  if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") return file.text();
-  let lib;
-  try {
-    pdfLibrary = pdfLibrary || import(PDFJS + "pdf.min.mjs");
-    lib = await pdfLibrary;
-  } catch {
-    pdfLibrary = null;
-    throw new Error("Could not load the PDF reader. Check your internet connection, or paste the text instead.");
-  }
-  lib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.mjs";
-  let pdf;
-  try { pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; }
-  catch { throw new Error("This PDF could not be opened. It may be damaged or password protected."); }
-  const pages = [];
-  for (let i = 1; i <= Math.min(pdf.numPages, 800); i++) {
-    const content = await (await pdf.getPage(i)).getTextContent();
-    pages.push(content.items.map((item) => (item.str || "") + (item.hasEOL ? "\n" : "")).join(""));
-  }
-  const text = pages.join("\n\n");
-  if (!text.trim()) throw new Error("This PDF is a scanned image with no readable text.");
-  return text;
-}
-
 /* ---------- reports prepared in parts ---------- */
-const RULES = "Write as a senior Indian advocate: precise, issue-wise, applying the law to these facts, not general notes. Never invent facts, evidence, cases, citations or quotations; if you are not sure a case exists, leave it out. Mark every case UNVERIFIED. BNS, BNSS and BSA apply from 1 July 2024; say where IPC, CrPC or the Evidence Act still apply. No URLs. For every case you name, add at the very end a separate line: CASE: case name | year";
+const RULES = "Write as a Senior Advocate practising in the Supreme Court of India would advise a briefing counsel: precise, issue-wise and applied to these facts, not general notes. Consider the Constitution, Central and State statutes, rules and notifications, and Supreme Court and High Court authority. State the contrary view and the weak points honestly. Never invent facts, evidence, cases, citations or quotations; if you are not sure a case exists, leave it out. Give a citation only if certain. Mark every case UNVERIFIED. BNS, BNSS and BSA apply from 1 July 2024; say where IPC, CrPC or the Evidence Act still apply. No URLs. For every case you name, add at the very end a separate line: CASE: case name | year";
 
-async function stagedReport(button, out, title, brief, parts) {
+async function stagedReport(button, out, title, brief, parts, webTask) {
   if (button.disabled) return;
   const done = [];
   const cases = new Set();
   const body = el("div", { class: "prose answer" });
   const state = el("p", { class: "status" });
+  const loader = el("div");
+  const live = el("div");
   const extra = el("div");
-  out.replaceChildren(el("article", { class: "output" }, el("p", {}, el("span", { class: "badge" }, "AI-GENERATED · NOT VERIFIED")), body, state, extra));
+  out.replaceChildren(el("article", { class: "output" }, el("p", {}, el("span", { class: "badge" }, "AI-GENERATED · NOT VERIFIED")), body, state, loader, extra), live);
   const run = async () => {
     button.disabled = true;
     extra.replaceChildren();
@@ -708,10 +795,11 @@ async function stagedReport(button, out, title, brief, parts) {
     let error = null;
     while (done.length < parts.length) {
       const [heading, task] = parts[done.length];
-      state.textContent = `Preparing part ${done.length + 1} of ${parts.length}: ${heading}…`;
-      const earlier = done.join("\n\n").slice(-7000);
+      state.textContent = "";
+      loader.replaceChildren(skeleton(`Preparing part ${done.length + 1} of ${parts.length}: ${heading}…`));
+      const earlier = done.join("\n\n").slice(-12000);
       try {
-        const answer = await askAI(title, `${brief}\n\n${earlier ? "Earlier parts of this report (do not repeat them):\n" + earlier + "\n\n" : ""}Now write ONLY this part, "${heading}":\n${task}\n\n${RULES}`);
+        const answer = await askAI(title, `${brief}\n\n${earlier ? "Earlier parts of this report (do not repeat them):\n" + earlier + "\n\n" : ""}Now write ONLY this part, "${heading}":\n${task}\n\n${RULES}`, "", $("language").value, { quality: "high" });
         const text = answer.split("\n").filter((line) => {
           const m = line.match(/^[\s>*-]*\**CASE:\**\s*(.+)$/i);
           if (m) cases.add(m[1].replace(/\*/g, "").trim());
@@ -724,6 +812,7 @@ async function stagedReport(button, out, title, brief, parts) {
         break;
       }
     }
+    loader.replaceChildren();
     button.disabled = false;
     state.textContent = error ? `Stopped at part ${done.length + 1}: ${error.message}` : "Report complete.";
     if (error) state.className = "status error";
@@ -741,6 +830,17 @@ async function stagedReport(button, out, title, brief, parts) {
         done.length ? el("button", { class: "btn", type: "button", onclick: () => openNewDoc(title, mdToHtml(full())) }, "Save and open in editor") : "",
         done.length ? copy : "",
         done.length ? el("button", { class: "btn light", type: "button", onclick: () => printHtml(mdToHtml("# " + title + "\n\n" + full())) }, "Print / PDF") : ""));
+    // The live check is shown on its own; it is not saved or fed back into the report.
+    if (!error && webTask && features.webSearch) {
+      button.disabled = true;
+      live.replaceChildren(skeleton("Checking the latest position on the web…"));
+      try {
+        showWeb(live, await askAIData(title, `${brief}\n\n${webTask}`, { web: true, quality: "high" }), "Latest position from the web");
+      } catch (e) {
+        live.replaceChildren(el("p", { class: "panel error" }, "Live web check failed: " + e.message));
+      }
+      button.disabled = false;
+    }
   };
   await run();
 }
@@ -765,10 +865,11 @@ async function runResearch(event) {
   }
   const brief = `Legal research under Indian law.\nArea: ${$("rArea").value}\nForum: ${$("rForum").value}\nActing for: ${$("rSide").value}\nRelief wanted: ${$("rRelief").value.trim() || "NOT STATED"}\nResearch question: ${question}\nFacts: ${$("rFacts").value.trim() || "NONE GIVEN"}`;
   await stagedReport(button, $("researchOut"), "Legal research report", brief, [
-    ["Issues and statutory framework", "Short answer first. Then: research question; material facts; assumptions; each legal issue framed precisely; applicable Acts and sections with the ingredients of each provision in a table (ingredient | facts that satisfy it | gap); jurisdiction, maintainability and limitation."],
-    ["Case law and arguments", "Issue by issue: legal principle; leading authorities with what each held and how it applies or can be distinguished; strongest arguments for each side; counterarguments and replies."],
-    ["Strategy and conclusion", "Procedural roadmap; drafting points and prayers; evidence checklist; missing facts; risks; research findings; reasoned conclusion with confidence level (strong / arguable / weak) and why; what must be verified before filing."],
-  ]);
+    ["Issues and statutory framework", "Short answer first. Then: research question; material facts; assumptions; each legal issue framed precisely; constitutional provisions, Central and State Acts, rules and notifications that apply, with the ingredients of each provision in a table (ingredient | facts that satisfy it | gap); old and new law where dates matter; jurisdiction, maintainability and limitation."],
+    ["Case law", "Issue by issue: Supreme Court authority first, Constitution Bench before smaller benches, then the jurisdictional High Court, then others. For each: what was decided, the ratio as distinct from passing remarks, whether it binds this forum, and how it applies or can be distinguished. Note conflicting lines of authority and any overruling or statutory change you know of."],
+    ["Arguments and questions from the Bench", "For each issue: our strongest submissions in the order they should be made; the best case of the other side; our rebuttal; likely questions from the Bench with a short answer to each; concessions that can safely be made and those that must not."],
+    ["Strategy and conclusion", "Remedy and forum options compared; procedural roadmap with limitation; interim relief; drafting points and prayers; evidence checklist; missing facts; risks; reasoned conclusion with confidence level (strong / arguable / weak) and why; an exact list of what to verify and in which official source."],
+  ], "Search the web for this research question. Prefer India Code, the e-Gazette, Supreme Court, High Court and eCourts websites, then established legal reporting. Report only what the pages show: the current text or amendments of the provisions, recent Supreme Court and High Court decisions on these issues (name, court, date, what was held) and anything overruled or changed. Say clearly if nothing reliable was found.");
 }
 
 async function runAnalysis(event) {
@@ -777,11 +878,12 @@ async function runAnalysis(event) {
   if (!facts) return;
   const brief = `Full case analysis under Indian law.\nType of case: ${$("vType").value}\nActing for: ${$("vSide").value}\nCourt: ${$("vForum").value.trim() || "NOT PROVIDED"}\nStage: ${$("vStage").value}\nFacts: ${facts}\nEvidence actually available: ${$("vEvidence").value.trim() || "NONE STATED"}\nOther side's version: ${$("vOpponent").value.trim() || "NOT KNOWN"}\nDo not assume any fact or evidence that is not stated. Do not give a percentage chance of success.`;
   await stagedReport(event.target.querySelector("button"), $("analysisOut"), "Full case analysis", brief, [
-    ["Case summary and law", "Nature of the case; parties; chronology as a table (date | event); points in issue; applicable provisions and what each requires; jurisdiction, maintainability and limitation."],
-    ["Strengths, weaknesses and evidence", "Strengths; weaknesses; burden of proof; a table (fact to be proved | evidence available | evidence missing | how to obtain); missing facts and missing documents; admissibility problems."],
-    ["Opponent's case and procedure", "Likely arguments and objections of the other side with the reply to each; procedural issues; interim applications open to either side; cross-examination points for important witnesses."],
-    ["Strategy and final opinion", "Recommended strategy; step-by-step next actions with timelines to check; documents to draft; settlement or alternative options; risks; suggested improvements; final review opinion (strong / arguable / weak) with reasons."],
-  ]);
+    ["Case summary and chronology", "Nature of the case; parties and their positions; chronology as a table (date | event | proof | significance); admitted and disputed facts; gaps and contradictions in the story."],
+    ["Law, maintainability and limitation", "Points in issue; applicable provisions and the ingredients of each (table: ingredient | facts | proof | gap); leading authorities with what each held; jurisdiction, maintainability, limitation and preliminary objections; old or new criminal law as the dates require."],
+    ["Evidence, strengths and weaknesses", "Burden of proof and presumptions; a table (fact to be proved | evidence available | evidence missing | how to obtain | admissibility); electronic evidence certificate if relevant; strengths; weaknesses, stated frankly."],
+    ["Opponent's case and courtroom preparation", "The other side's best case; each likely objection with our reply; interim applications open to either side; witness-wise cross-examination questions; examination-in-chief points; likely questions from the court with answers."],
+    ["Strategy and final opinion", "Recommended strategy with alternatives; step-by-step action plan with time limits to check; documents to draft; settlement options; worst case and how to limit it; final opinion (strong / arguable / weak) with reasons."],
+  ], "Search the web for the law on the points in issue in this case. Prefer India Code, the e-Gazette, Supreme Court, High Court and eCourts websites. Report only what the pages show: recent decisions (name, court, date, what was held) and any amendment or overruling that affects this case. Say clearly if nothing reliable was found.");
 }
 
 async function runMoot(event) {
@@ -858,20 +960,50 @@ function setForum() {
 async function runDraft(event) {
   event.preventDefault();
   const facts = $("dFacts").value.trim();
-  if (!facts) return;
+  if (!facts || $("dGenerate").disabled) return;
   const type = $("dType").value;
   const court = $("dCourt").value;
-  const marker = "=====REVIEW=====";
+  const language = $("dLanguage").value;
   const format = TEMPLATES.find((t) => t.name === $("dFormat").value);
   const details = [...$("dDetails").querySelectorAll("input")].filter((i) => i.value.trim()).map((i) => `${i.dataset.detail}: ${i.value.trim()}`).join("\n");
-  const prompt = `Draft a complete, detailed "${type}" for: ${court}.\nParties: ${$("dParties").value.trim() || "NOT PROVIDED"}\n${details}\nFacts and grounds: ${facts}\nRelief or terms: ${$("dRelief").value.trim() || "NOT PROVIDED"}\n\nDraft as an experienced Indian court lawyer: correct court heading and case number line, cause title, the exact provision in the title, facts in numbered paragraphs in date order, separate lettered grounds, jurisdiction and limitation paragraphs where the document needs them, precise prayer, place, date and signature block.${$("dAffidavit").checked ? " Add a supporting affidavit and verification after the main document." : ""}${$("dIndex").checked ? " Begin with an index and a list of dates and events." : ""}\n${format ? "Follow the structure of this format:\n" + format.body + "\n" : ""}\nOutput the document first, using "# " for main headings and "## " for sub-headings. Use [BRACKETED PLACEHOLDERS] for anything not provided. Never invent facts, sections or cases. No disclaimers or notes inside the document.\nThen output a line containing only ${marker}\nAfter it, give a review: missing information, weaknesses, documents to attach, and jurisdiction, limitation and filing points to verify.`;
-  await busy($("dGenerate"), $("draftStatus"), async () => {
-    const answer = await askAI("Legal Drafting", prompt, "", $("dLanguage").value);
-    const [body, ...rest] = answer.split(marker);
-    const review = rest.join("\n").trim() || "The AI did not separate its review. Read the whole document and remove any notes before using it.";
-    $("draftStatus").replaceChildren();
-    openNewDoc(`${type} - ${court}`, mdToHtml(body.trim()), { review: "## Review\n\n" + review });
-  });
+  const higher = /Supreme Court|High Court/i.test(court) && /petition|appeal|writ|revision|review/i.test(type);
+  const brief = `Document: "${type}" for: ${court}.\nParties: ${$("dParties").value.trim() || "NOT PROVIDED"}\n${details}\nFacts and grounds: ${facts}\nRelief or terms: ${$("dRelief").value.trim() || "NOT PROVIDED"}`;
+  const rules = `Rules: Use "# " for main headings and "## " for sub-headings. Use [BRACKETED PLACEHOLDERS] for anything not provided. Never invent facts, sections or cases. Do not cite case law inside the document unless the case is named in the facts above. Output only the document: no disclaimers, notes or commentary.`;
+  const draftPrompt = `${brief}\n\nDraft the complete document as an experienced Supreme Court advocate would: correct court heading and case number line, cause title and memo of parties, the exact provision in the title, facts in numbered paragraphs in date order (one fact per paragraph), separate lettered grounds each developed with the legal rule and its application to these facts, jurisdiction, maintainability and limitation paragraphs where the document needs them, interim relief where justified, precise and complete prayers, place, date and signature block. For a deed, contract or notice use the proper clauses of that instrument instead of pleadings.${higher ? " Include a synopsis, a list of dates and events and the questions of law before the petition." : ""}${$("dAffidavit").checked ? " Add a supporting affidavit and verification after the main document." : ""}${$("dIndex").checked ? " Begin with an index and a list of dates and events." : ""}\n${format ? "Follow the structure of this format:\n" + format.body + "\n" : ""}\n${rules}`;
+  const button = $("dGenerate");
+  const status = $("draftStatus");
+  const step = (text) => status.replaceChildren(skeleton(text));
+  const options = { language, quality: "high" };
+  const notes = [];
+  button.disabled = true;
+  try {
+    step("Step 1 of 3: preparing the draft…");
+    let draft = await askAIData("Legal Drafting", draftPrompt, options);
+    step("Step 2 of 3: settling the draft as a Senior Advocate would…");
+    try {
+      const settled = await askAIData("Legal Drafting", `${brief}\n\nBelow is a junior's draft. Settle it as a Senior Advocate before filing: tighten the language, remove repetition, make every ground specific and persuasive, fix the order, add any missing part of the pleading and make the prayers complete. Keep every fact and [PLACEHOLDER]; add no new facts. Return the whole document in full, not a summary.\n\n<<<\n${draft.answer}\n>>>\n\n${rules}`, options);
+      // A much shorter or cut-off second version would lose content, so keep the first one then.
+      if (!settled.truncated && settled.answer.length > draft.answer.length * 0.7) draft = settled;
+      else notes.push("The settling step returned an incomplete version, so this is the first draft.");
+    } catch (e) {
+      notes.push("The settling step failed (" + e.message + "), so this is the first draft.");
+    }
+    const body = draft.answer.replace(/^\s*<<<|>>>\s*$/g, "").trim();
+    if (draft.truncated) notes.push("The draft reached the length limit, so its end may be missing.");
+    step("Step 3 of 3: preparing review notes…");
+    let review = "";
+    try {
+      review = (await askAIData("Legal Drafting", `${brief}\n\nReview the draft below as a Senior Advocate. Give, under short headings: missing information; weak points and likely objections; documents to attach; jurisdiction, limitation, court fee and filing points to verify; authorities that may support the grounds (mark each UNVERIFIED, leave out any you are unsure of).\n\n<<<\n${body.slice(0, 30000)}\n>>>`, options)).answer;
+    } catch (e) {
+      review = "The review could not be prepared: " + e.message;
+    }
+    status.replaceChildren();
+    openNewDoc(`${type} - ${court}`, mdToHtml(body), { review: "## Review\n\n" + [...notes, review].join("\n\n") });
+  } catch (e) {
+    status.replaceChildren(el("p", { class: "panel error", role: "alert" }, e.message));
+  } finally {
+    button.disabled = false;
+  }
 }
 
 /* ---------- fill blanks ---------- */
@@ -910,97 +1042,32 @@ function applyBlanks(event) {
 }
 
 /* ---------- templates ---------- */
+const CATEGORY_ORDER = ["Supreme Court", "High Courts", "District Courts", "Civil Courts", "Criminal Courts", "Family Courts", "Consumer Forums", "Tribunals", "Company documents", "Contracts", "Agreements", "Property and deeds", "Legal Notices", "Affidavits", "Cheque bounce", "Claims and succession", "Courts (general)", "Other services"];
+function categories() {
+  const rank = (c) => (CATEGORY_ORDER.indexOf(c) + 1) || CATEGORY_ORDER.length + 1;
+  return [...new Set(TEMPLATES.map((t) => t.cat))].sort((a, b) => rank(a) - rank(b));
+}
 function renderTemplates() {
-  const q = $("tSearch").value.trim().toLowerCase();
   const cat = $("tCategory").value;
-  const list = TEMPLATES.filter((t) => (!cat || t.cat === cat) && (!q || (t.name + " " + t.cat + " " + t.body).toLowerCase().includes(q)));
-  $("templateGrid").replaceChildren(...(list.length ? list.map((t) => el("button", { class: "tile", type: "button", onclick: () => openNewDoc(t.name, mdToHtml(t.body), { checks: t.checks }) },
-    el("strong", {}, t.name), el("small", {}, t.cat))) : [el("p", {}, "No template matches.")]));
+  $("templateGrid").replaceChildren(...categories().filter((c) => !cat || c === cat).flatMap((c) => [
+    el("h2", { class: "group" }, c),
+    el("div", { class: "grid" }, ...TEMPLATES.filter((t) => t.cat === c).map((t) => el("button", { class: "tile", type: "button", onclick: () => openNewDoc(t.name, mdToHtml(t.body), { checks: t.checks }) },
+      el("strong", {}, t.name)))),
+  ]));
 }
 
-/* ---------- Bare Acts ---------- */
+/* ---------- Bare Acts: one official link for each Act ---------- */
 function renderActs() {
   const q = $("actSearch").value.trim().toLowerCase();
   const list = ACTS.filter(([n]) => !q || n.toLowerCase().includes(q));
   $("actList").replaceChildren(...(list.length ? list.map(([name, url]) => el("li", {},
-    el("span", { class: "grow" }, name),
-    extLink(url, "Official page"),
-    el("button", { class: "btn light", type: "button", onclick: () => { $("iName").value = name; $("importForm").scrollIntoView(); } }, "Add text"))) : [el("li", {}, "No Act in this list matches.")]));
-}
-
-function splitSections(text) {
-  const clean = text.replace(/\r/g, "");
-  const re = /^[ \t]*(?:\d{0,2}\[)?(?:(?:Section|Article)\s+)?(\d{1,3}[A-Z]{0,3})\.[ \t]*(?=[A-Z\[“"(\u0900-\u097F])/gm;
-  const marks = [...clean.matchAll(re)];
-  const best = new Map(); // keeps the longest passage per number, which skips the contents list
-  marks.forEach((m, i) => {
-    const body = clean.slice(m.index, i + 1 < marks.length ? marks[i + 1].index : clean.length).trim();
-    if (!best.has(m[1]) || body.length > best.get(m[1]).length) best.set(m[1], body);
-  });
-  return [...best].map(([no, body]) => ({ no, body })).sort((a, b) => parseInt(a.no) - parseInt(b.no) || a.no.localeCompare(b.no));
-}
-
-function actStore(mode, run) {
-  return new Promise((resolve, reject) => {
-    const open = indexedDB.open("nyayaai_acts", 1);
-    open.onupgradeneeded = () => open.result.createObjectStore("acts", { keyPath: "name" });
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-      const db = open.result;
-      const tx = db.transaction("acts", mode);
-      const request = run(tx.objectStore("acts"));
-      tx.oncomplete = () => { db.close(); resolve(request.result); };
-      tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
-    };
-  });
-}
-let myActs = [];
-async function loadActs(select) {
-  try { myActs = await actStore("readonly", (s) => s.getAll()); } catch { myActs = []; $("importStatus").textContent = "This browser does not allow storing Act text."; }
-  fill($("readerAct"), myActs.length ? myActs.map((a) => [a.name, a.name]) : [["", "None added yet"]]);
-  if (select) $("readerAct").value = select;
-  renderSections();
-}
-function renderSections() {
-  const act = myActs.find((a) => a.name === $("readerAct").value);
-  $("removeAct").hidden = !act;
-  $("readerMeta").textContent = act ? `Source: ${act.source} · Added: ${new Date(act.added).toLocaleDateString()} · ${act.sections.length} sections detected. Automatic splitting can be wrong: compare with the official text.` : "";
-  if (!act) return $("sections").replaceChildren();
-  const q = $("sectionSearch").value.trim().toLowerCase();
-  const isNumber = /^\d+[a-z]*$/.test(q);
-  const hits = act.sections.filter((s) => !q || (isNumber ? s.no.toLowerCase() === q : s.body.toLowerCase().includes(q)));
-  $("sections").replaceChildren(
-    el("p", { class: "hint" }, `${hits.length} match${hits.length === 1 ? "" : "es"}${hits.length > 40 ? ", first 40 shown" : ""}.`),
-    ...hits.slice(0, 40).map((s) => {
-      const d = el("details", { class: "panel" }, el("summary", {}, s.body.split("\n")[0].slice(0, 110)), el("div", { class: "section-text" }, s.body),
-        el("button", { class: "btn light", type: "button", onclick: () => { $("chatInput").value = `Explain this provision of ${act.name} in simple language with an example:\n\n${s.body.slice(0, 6000)}`; go("assistant"); } }, "Ask the Assistant to explain"));
-      if (hits.length === 1) d.open = true;
-      return d;
-    }));
-}
-async function importAct(event) {
-  event.preventDefault();
-  const status = $("importStatus");
-  const file = $("iFile").files[0];
-  try {
-    status.textContent = "Reading…";
-    const text = file ? await readFile(file) : $("iText").value;
-    const sections = splitSections(text);
-    if (!sections.length) throw new Error("No numbered sections were found. Check that the text has lines like “1. Short title”.");
-    const name = $("iName").value.trim();
-    if (myActs.some((a) => a.name === name) && !confirm(`Replace the stored text of ${name}?`)) return;
-    await actStore("readwrite", (s) => s.put({ name, source: file ? file.name : "text pasted by you", added: new Date().toISOString(), sections }));
-    $("importForm").reset();
-    status.textContent = `${sections.length} sections added.`;
-    await loadActs(name);
-  } catch (e) {
-    status.textContent = e.message || "Could not store the Act.";
-  }
+    el("span", { class: "grow" }, name), extLink(url, "Official page"))) : [el("li", {}, "No Act in this list matches.")]));
 }
 
 /* ---------- privacy and data ---------- */
 function renderDataSummary() {
-  $("dataSummary").textContent = `${getDocs().length} saved document(s), ${myActs.length} added Act(s).`;
+  $("dataSummary").textContent = `${getDocs().length} saved document(s) on this device.`;
+  $("maskToggle").checked = maskOn();
 }
 function exportData() {
   flushSave();
@@ -1011,6 +1078,7 @@ function exportData() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  try { localStorage.setItem(BACKUP_KEY, new Date().toISOString()); } catch {}
   $("dataStatus").textContent = "Backup download started.";
 }
 async function restoreData(event) {
@@ -1038,9 +1106,13 @@ function start() {
   const courts = [["", "All courts"], ["sc", "Supreme Court of India"], ["allhc", "All High Courts"], ...HIGH_COURTS.map(([id, n]) => [id, n + " High Court"])];
   fill($("cCourt"), courts);
   fill($("dForum"), [["", "Select…"], ...FORUMS.map((f) => [f.id, f.name])]);
-  fill($("tCategory"), [["", "All categories"], ...[...new Set(TEMPLATES.map((t) => t.cat))].map((c) => [c, c])]);
-  fill($("iName"), ACTS.map(([n]) => [n, n]));
-  fill($("dFormat"), [["", "Standard court format"], ...TEMPLATES.map((t) => [t.name, t.name])]);
+  fill($("tCategory"), [["", "All categories"], ...categories().map((c) => [c, c])]);
+  $("dFormat").replaceChildren(el("option", { value: "" }, "Standard court format"), ...categories().map((c) => {
+    const group = el("optgroup", { label: c });
+    group.append(...TEMPLATES.filter((t) => t.cat === c).map((t) => el("option", { value: t.name }, t.name)));
+    return group;
+  }));
+  $("sourceList").replaceChildren(...SOURCES.map(([name, url]) => el("li", {}, el("span", { class: "grow" }, name), extLink(url, "Open"))));
   $("backBtn").addEventListener("click", goBack);
   $("policies").innerHTML = POLICIES;
 
@@ -1101,27 +1173,20 @@ function start() {
   $("printDoc").addEventListener("click", () => { saveNow(); printHtml($("editor").innerHTML); });
   $("reviewDoc").addEventListener("click", () => { saveNow(); $("vFacts").value = htmlToText($("editor").innerHTML); go("analysis"); });
   $("newDoc").addEventListener("click", () => openNewDoc("Untitled document", "<p><br></p>"));
-  $("docSearch").addEventListener("input", renderDocs);
+  let searchTimer = null;
+  $("docSearch").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { docsShown = DOCS_PER_PAGE; renderDocs(); }, 200);
+  });
+  $("docMore").addEventListener("click", () => { docsShown += DOCS_PER_PAGE; renderDocs(); });
 
   $("citeForm").addEventListener("submit", findCase);
-  $("caseImport").addEventListener("submit", importCase);
-  $("caseFile").addEventListener("change", () => { if ($("caseFile").files[0]) $("caseImport").requestSubmit(); });
   $("caseSummary").addEventListener("click", summariseCase);
   $("caseSave").addEventListener("click", () => openNewDoc(openCase.title, caseHtml()));
   $("casePrint").addEventListener("click", () => printHtml(caseHtml()));
   $("caseClose").addEventListener("click", () => { openCase = null; $("reader").hidden = true; });
 
   $("actSearch").addEventListener("input", renderActs);
-  $("importForm").addEventListener("submit", importAct);
-  $("readerAct").addEventListener("change", renderSections);
-  $("sectionSearch").addEventListener("input", renderSections);
-  $("removeAct").addEventListener("click", async () => {
-    if (!confirm("Remove this Act's stored text?")) return;
-    await actStore("readwrite", (s) => s.delete($("readerAct").value));
-    await loadActs();
-  });
-
-  $("tSearch").addEventListener("input", renderTemplates);
   $("tCategory").addEventListener("change", renderTemplates);
 
   $("exportData").addEventListener("click", exportData);
@@ -1133,17 +1198,27 @@ function start() {
     $("dataStatus").textContent = "All documents deleted.";
     renderDataSummary();
   });
-  $("wipeActs").addEventListener("click", async () => {
-    if (!confirm("Delete all added Act text?")) return;
-    try { await actStore("readwrite", (s) => s.clear()); await loadActs(); $("dataStatus").textContent = "Added Acts deleted."; }
-    catch { $("dataStatus").textContent = "Could not delete the Acts."; }
-    renderDataSummary();
-  });
   $("wipeChat").addEventListener("click", () => { clearChat(); $("dataStatus").textContent = "Chat cleared."; });
+  $("maskToggle").addEventListener("change", () => {
+    try { localStorage.setItem(MASK_KEY, $("maskToggle").checked ? "on" : "off"); } catch {}
+    $("dataStatus").textContent = $("maskToggle").checked ? "Personal details will be hidden before sending." : "Personal details will be sent as typed.";
+  });
+  $("wipeAll").addEventListener("click", () => {
+    if (!confirm("Delete ALL NyayaAI data on this device (documents, chat, settings)? This cannot be undone.")) return;
+    clearTimeout(saveTimer); saveTimer = null; currentId = null;
+    try {
+      for (const key of Object.keys(localStorage).filter((k) => k.startsWith("nyayaai_"))) localStorage.removeItem(key);
+      sessionStorage.removeItem("nyayaai_open");
+    } catch {}
+    try { indexedDB.deleteDatabase("nyayaai_acts"); } catch {} // Act text stored by an earlier version
+    clearChat();
+    renderDataSummary();
+    $("dataStatus").textContent = "All NyayaAI data on this device was deleted.";
+  });
+  $("copyEmail").addEventListener("click", () => copyText("nyayaai.support@gmail.com", $("copyEmail")));
 
   renderTemplates();
   renderActs();
-  loadActs();
   loadChat();
   route();
   checkHealth();

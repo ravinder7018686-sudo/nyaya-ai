@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://mute-glade-dd87nyayaai-api.ravinder7018686.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b2147">
 <meta name="description" content="NyayaAI - Indian legal workspace for law students and advocates">
 <title>NyayaAI | Indian Legal Workspace</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <header class="topbar">
@@ -56,8 +58,10 @@
     <label>Facts with dates<textarea id="rFacts" rows="6"></textarea></label>
     <label id="rKeywordsWrap" hidden>Keywords for case database (optional)<input id="rKeywords"></label>
     <button class="btn">Start in-depth research</button>
-    <p class="hint">Prepared in 3 parts. Keep this page open until it finishes.</p>
+    <p class="hint">Prepared in 4 parts. Keep this page open until it finishes.</p>
+    <p class="hint" id="webNote"></p>
   </form>
+  <details class="panel"><summary>Official Indian legal sources</summary><ul class="list" id="sourceList"></ul></details>
   <div class="panel" id="researchDb" hidden></div>
   <div id="researchOut"></div>
 </section>
@@ -82,6 +86,7 @@
       <label class="check"><input type="checkbox" id="dAffidavit"> Add supporting affidavit and verification</label>
       <label class="check"><input type="checkbox" id="dIndex"> Add index and list of dates</label>
       <div class="row"><button class="btn" id="dGenerate">Generate draft</button><button class="btn light" type="button" id="dBlank">Start blank</button></div>
+      <p class="hint">The draft is written, then settled, then reviewed. Keep this page open until it opens in the editor.</p>
     </div>
     <div class="status" id="draftStatus" role="status"></div>
   </form>
@@ -135,7 +140,7 @@
     <label>Documents, evidence and witnesses you actually have<textarea id="vEvidence" rows="4"></textarea></label>
     <label>Other side's version (if known)<textarea id="vOpponent" rows="3"></textarea></label>
     <button class="btn">Analyse the full case</button>
-    <p class="hint">Prepared in 4 parts. Keep this page open until it finishes.</p>
+    <p class="hint">Prepared in 5 parts. Keep this page open until it finishes.</p>
   </form>
   <div id="analysisOut"></div>
 </section>
@@ -164,14 +169,10 @@
     <label>Case name or citation<input id="cQuery" type="search" enterkeyhint="search"></label>
     <div class="cols"><label>Court (optional)<select id="cCourt"></select></label><label>Year (optional)<input id="cYear" inputmode="numeric" maxlength="4"></label></div>
     <button class="btn">Find case</button>
+    <p class="hint">Gives facts, issues, decision and ratio. Always confirm from the judgment itself before citing it.</p>
   </form>
   <div id="citeOut" aria-live="polite"></div>
-  <form class="panel" id="caseImport">
-    <h2>Open a judgment file here</h2>
-    <label>Judgment PDF or text file<input id="caseFile" type="file" accept=".pdf,.txt,application/pdf,text/plain"></label>
-    <details><summary>Or paste the judgment text</summary><label>Case name<input id="caseName"></label><label>Judgment text<textarea id="casePaste" rows="6"></textarea></label><button class="btn">Open pasted text</button></details>
-    <div class="status" id="caseStatus" role="status"></div>
-  </form>
+  <div class="status" id="caseStatus" role="status"></div>
   <article class="panel" id="reader" hidden>
     <h2 id="readerTitle"></h2>
     <p class="hint" id="readerSource"></p>
@@ -185,59 +186,68 @@
   <div class="head"><h1>Bare Acts</h1></div>
   <p class="banner">Amendments and current status are not verified here. Check the official text. For offences and proceedings before 1 July 2024, the IPC, CrPC and Evidence Act may still apply.</p>
   <div class="panel"><label>Search Acts<input id="actSearch" type="search"></label><ul class="list" id="actList"></ul></div>
-  <div class="panel"><h2>Read and search sections</h2>
-    <p class="hint">Download the official PDF, then choose it here. It is read and stored on this device only.</p>
-    <form id="importForm">
-      <label>Act<select id="iName"></select></label>
-      <label>PDF or text file<input id="iFile" type="file" accept=".pdf,.txt,application/pdf,text/plain"></label>
-      <details><summary>Or paste the text</summary><label>Act text<textarea id="iText" rows="4"></textarea></label></details>
-      <button class="btn">Add Act text</button>
-    </form>
-    <div class="status" id="importStatus" role="status"></div>
-    <div class="cols"><label>Added Act<select id="readerAct"></select></label><label>Section number or words<input id="sectionSearch" type="search"></label></div>
-    <p class="hint" id="readerMeta"></p>
-    <div id="sections"></div>
-    <button class="btn danger" id="removeAct" hidden>Remove this Act</button>
-  </div>
 </section>
 
 <section class="page" id="page-templates" hidden>
   <div class="head"><h1>Legal Templates</h1></div>
-  <div class="panel"><div class="cols"><label>Search templates<input id="tSearch" type="search"></label><label>Category<select id="tCategory"></select></label></div></div>
-  <div class="grid" id="templateGrid"></div>
+  <div class="panel"><label>Category<select id="tCategory"></select></label><p class="hint">Starting formats. Check the court's current rules and the law before filing.</p></div>
+  <div id="templateGrid"></div>
 </section>
 
 <section class="page" id="page-documents" hidden>
   <div class="head"><h1>My Documents</h1><button class="btn" id="newDoc">New document</button></div>
   <p class="hint">Stored in this browser on this device. Not synced. Clearing browser data deletes them, so download a backup from Privacy &amp; Data Controls.</p>
-  <div class="panel"><label>Search documents<input id="docSearch" type="search"></label><ul class="list" id="docList"></ul></div>
+  <p class="hint" id="backupNote"></p>
+  <div class="panel"><label>Search documents<input id="docSearch" type="search"></label><ul class="list" id="docList"></ul><button class="btn light" type="button" id="docMore" hidden>Show more</button></div>
 </section>
 
 <section class="page" id="page-policies" hidden><div class="head"><h1>Legal Policies</h1></div><div class="panel prose" id="policies"></div></section>
 
-<section class="page" id="page-contact" hidden><div class="head"><h1>Contact Us</h1></div><div class="panel"><p>Feedback and support:</p><p><a href="mailto:nyayaai.support@gmail.com">nyayaai.support@gmail.com</a></p></div></section>
+<section class="page" id="page-contact" hidden>
+  <div class="head"><h1>Contact Us</h1></div>
+  <div class="panel prose">
+    <h2>Support and feedback</h2>
+    <p><a href="mailto:nyayaai.support@gmail.com">nyayaai.support@gmail.com</a></p>
+    <div class="row"><a class="btn" href="mailto:nyayaai.support@gmail.com?subject=NyayaAI%20support">Send email</a><button class="btn light" type="button" id="copyEmail">Copy</button></div>
+    <h3>Please include</h3>
+    <ul><li>The page or feature</li><li>What you did and what happened</li><li>Phone or computer, and browser</li><li>The reference code, if an error showed one</li></ul>
+    <p>Do not email client names, case facts, identity numbers or passwords.</p>
+  </div>
+</section>
 
 <section class="page" id="page-privacy" hidden>
   <div class="head"><h1>Privacy &amp; Data Controls</h1></div>
   <div class="panel prose">
-    <h2>What stays on your device</h2><p>Saved documents, versions and added Act text are kept in this browser. The current chat is kept until this tab is closed. There is no login.</p>
-    <h2>What leaves your device</h2><p>Text you submit to an AI feature goes to the NyayaAI Cloudflare Worker and then to Google's Gemini API. On Gemini's free tier Google may use inputs and outputs to improve its products, and human reviewers may read them. Do not submit sensitive, confidential or personal information. Case searches go to Indian Kanoon when connected. Judgment and Act files you open are read on your device; the PDF reader is downloaded from jsDelivr when first needed. If you ask for an AI case summary, the judgment text is sent to the AI service.</p>
+    <h2>What stays on your device</h2><p>Saved documents and versions are kept in this browser. The current chat is kept until this tab is closed. There is no login, advertising or tracking.</p>
+    <h2>What leaves your device</h2><p>Text you submit to an AI feature goes to the NyayaAI Cloudflare Worker and then to Google's Gemini API. On Gemini's free tier Google may use inputs and outputs to improve its products, and human reviewers may read them. Case searches go to Indian Kanoon or Google Search when connected. Do not submit confidential client information.</p>
+  </div>
+  <div class="panel"><h2>Protect personal details</h2>
+    <label class="check"><input type="checkbox" id="maskToggle"> Hide phone, email, Aadhaar, PAN, bank account and passport numbers before sending</label>
+    <p class="hint">They are replaced by codes and put back in the answer on your device. Names, addresses and other details are NOT hidden.</p>
   </div>
   <div class="panel"><h2>Your data</h2>
     <p id="dataSummary"></p>
     <div class="row"><button class="btn" id="exportData">Download backup</button></div>
     <label>Restore documents from a backup file<input type="file" id="importData" accept=".json,application/json"></label>
-    <div class="row"><button class="btn danger" id="wipeDocs">Delete all documents</button><button class="btn danger" id="wipeActs">Delete added Acts</button><button class="btn danger" id="wipeChat">Clear chat</button></div>
+    <div class="row"><button class="btn danger" id="wipeDocs">Delete all documents</button><button class="btn danger" id="wipeChat">Clear chat</button><button class="btn danger" id="wipeAll">Delete all NyayaAI data</button></div>
     <div class="status" id="dataStatus" role="status"></div>
   </div>
 </section>
 
-<section class="page" id="page-about" hidden><div class="head"><h1>About NyayaAI</h1></div><div class="panel"><p>NyayaAI is an Indian legal AI workspace for law students, advocates and practising lawyers.</p><p>Version 7.0</p><p>Case database, when connected: <a href="https://indiankanoon.org/" target="_blank" rel="noopener">Powered by IKanoon</a></p></div></section>
+<section class="page" id="page-about" hidden>
+  <div class="head"><h1>About NyayaAI</h1></div>
+  <div class="panel prose">
+    <p>NyayaAI is an Indian legal AI workspace for law students, advocates and practising lawyers: assistant, research, drafting, case analysis, moot practice, citation help, nine core Acts, templates and your own documents.</p>
+    <p>AI output is a working aid, not a verified source or legal advice.</p>
+    <p>Version 7.0</p>
+    <p>Case database, when connected: <a href="https://indiankanoon.org/" target="_blank" rel="noopener">Powered by IKanoon</a></p>
+  </div>
+</section>
 
 </main>
 <div id="printArea" class="prose"></div>
 <noscript>NyayaAI needs JavaScript.</noscript>
-<script src="data.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="data.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

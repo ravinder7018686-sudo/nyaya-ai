@@ -8,25 +8,24 @@ NyayaAI is an Indian legal AI workspace for law students, advocates and practisi
 |---|---|---|
 | `index.html` | All screens | GitHub |
 | `styles.css` | Navy and white theme, mobile first, print layout | GitHub |
-| `data.js` | Templates, Act list, hierarchy, courts, policies | GitHub |
+| `data.js` | Templates, Act list, official sources, courts, policies | GitHub |
 | `app.js` | App logic | GitHub |
-| `worker.js` | Cloudflare Worker 10.0 | Cloudflare |
+| `worker.js` | Cloudflare Worker 11.0 | Cloudflare |
 | `README.md` | This guide | GitHub |
 
 No build step and no third-party libraries.
 
-## Changes in this update (26 December 2026)
+## Changes in this update (26 December 2026, second round)
 
-- Back button on every screen except Home.
-- Legal Research: prepared in 3 parts (law, case law and arguments, strategy), with a list of cases to verify.
-- Legal Review replaced by **Full Case Analysis** in 4 parts. A failed part can be retried without redoing the rest.
-- Legal Templates: 63 formats, including daily court applications and cheque-bounce papers.
-- Drafting: fields that match the document type, a choice of format and language, affidavit and index options, and **Fill blanks** in the editor.
-- Judgment Search and Indian Legal System removed.
-- Citation Checker: one search box; judgment PDFs and text files open inside the app, with AI summary, save and print.
-- Bare Acts: only the Constitution, BNS, BNSS, BSA, CPC 1908, Consumer Protection Act 2019, Advocates Act 1961, Contract Act 1872 and Negotiable Instruments Act 1881. Act PDFs can be added for section search.
+- **Drafting:** three passes (draft, settling as a Senior Advocate, separate review notes).
+- **Research:** 4 parts (law, case law, arguments and Bench questions, strategy), plus a list of official sources. **Case Analysis:** 5 parts.
+- **Citation Checker:** always gives an answer. Without a database or web search it is labelled "AI answer from memory, not verified". The judgment upload and paste boxes are removed.
+- **Bare Acts:** nine Acts, one official link each. The Act reader is removed.
+- **Templates:** 142 formats grouped by court or subject. The search box and the daily court applications are removed.
+- **Privacy and safety:** phone, email, Aadhaar, PAN, account and passport numbers are hidden before text is sent; content security policy; "Delete all NyayaAI data"; rewritten policies, contact and about pages.
+- **Speed and reliability:** loading placeholders, delayed document search, "Show more", last-backup date, retry and model fallback, request IDs and logs without content.
 
-The PDF reader (pdf.js 5.4.530) is downloaded from jsDelivr when first used.
+No third-party scripts are loaded.
 
 ## 1. Publish the website (GitHub Pages)
 
@@ -36,25 +35,31 @@ The PDF reader (pdf.js 5.4.530) is downloaded from jsDelivr when first used.
 4. Check **Settings > Pages**: *Deploy from a branch*, `nyayaai-upgrade`, `/ (root)`.
 5. Wait a few minutes, then reload `https://ravinder7018686-sudo.github.io/nyaya-ai/`.
 
-The new site is built to work with your current V9.0 Worker (`/api/health` and `/api/ai`), so you can do this before step 2.
+The site still works with the earlier Worker, so you can do this before step 2. Drafting, research and analysis are better with Worker 11.0.
 
 ## 2. Deploy the Worker (Cloudflare)
 
-1. Open your current Worker, choose **Edit code**, and save a copy of the V9.0 code somewhere safe. If it does anything `worker.js` does not, compare before replacing it.
-2. Recommended: create a second Worker (for example `nyayaai-api-v10`), paste `worker.js`, deploy, add the secret and run the tests below.
-3. When it passes, paste `worker.js` into `mute-glade-dd87nyayaai-api` and deploy. To undo, use **Deployments > Rollback**.
+1. Open `mute-glade-dd87nyayaai-api`, choose **Edit code**, and keep a copy of the present code.
+2. Replace it with all of `worker.js` and press **Deploy**. To undo, use **Deployments > Rollback**.
+3. Open `/api/health`: it should show `"version":"11.0"`.
 
 ### Secrets and variables (Settings > Variables and Secrets)
 
 | Name | Type | Needed | Purpose |
 |---|---|---|---|
-| `GEMINI_API_KEY` | Secret | Yes | AI features. **Check what V9.0 calls its secret.** If the name differs, add it again under this name. |
-| `INDIANKANOON_API_TOKEN` | Secret | No | Judgment search and citation checking |
+| `GEMINI_API_KEY` | Secret | Yes | AI features |
+| `GEMINI_MODEL_PRO` | Text | No, recommended | Stronger model for drafting, research, analysis and citations, for example `gemini-3.8-flash`. If it fails or is out of quota, the default model answers. |
+| `ENABLE_WEB_SEARCH` | Text | No | `true` turns on live Google Search. **Costs money**, see below. |
+| `INDIANKANOON_API_TOKEN` | Secret | No | Case database search |
 | `GEMINI_MODEL` | Text | No | Default `gemini-3.5-flash-lite` |
 | `ALLOWED_ORIGINS` | Text | No | Default: your GitHub Pages origin and `https://hoppscotch.io` |
-| `TIMEOUT_MS` | Text | No | Default `55000` |
+| `TIMEOUT_MS` | Text | No | Default `90000` |
 
 Never put a key in any GitHub file.
+
+### Live web search (optional, paid)
+
+On Google's pricing page, checked 26 December 2026, Search grounding for Gemini 3 models needs a billing account: 5,000 searches a month were free across Gemini 3 models, then USD 14 per 1,000. One request can run more than one search. Model token charges apply on a paid account. Prices can change. **Your Worker URL is public, so set a budget alert and a quota cap before turning this on.** Google's terms require the search suggestions to be shown with results; the app shows them and does not save the live results.
 
 ### Judgment database (optional, paid)
 
@@ -69,15 +74,15 @@ All errors look like `{"success":false,"error":"message","code":"CODE"}`.
 ### GET /api/health
 
 ```json
-{"success":true,"status":"online","version":"10.0","model":"gemini-3.5-flash-lite",
- "features":{"ai":true,"context":true,"judgmentSearch":false}}
+{"success":true,"status":"online","version":"11.0","model":"gemini-3.5-flash-lite",
+ "features":{"ai":true,"context":true,"judgmentSearch":false,"webSearch":false,"proModel":null},"requestId":"1a2b3c4d"}
 ```
 
 `ai: true` only means a key is present. Test `/api/ai` to confirm it works.
 
 ### POST /api/ai
 
-Used by Assistant, Research, Case Analysis, Drafting, Moot Court, case summaries and the editor tools. Research makes 3 calls and Case Analysis 4.
+Used by every AI feature. Research makes 4 calls (5 with web search), Case Analysis 5 (6), Drafting 3.
 
 ```json
 {"task":"Legal Assistant","language":"Hindi","prompt":"Explain Article 21 of the Indian Constitution in simple Hindi.","context":""}
@@ -89,7 +94,7 @@ Response:
 {"success":true,"answer":"...","model":"gemini-3.5-flash-lite","truncated":false,"verified":false}
 ```
 
-`prompt` is required. `language` is `English`, `Hindi` or `Hinglish`.
+`prompt` is required. `language` is `English`, `Hindi` or `Hinglish`. Optional: `"quality":"high"` uses `GEMINI_MODEL_PRO`; `"web":true` uses Google Search and adds `sources` and `searchHtml` to the response.
 
 ### POST /api/judgments/search
 
@@ -134,7 +139,7 @@ The database routes return `503 DATABASE_NOT_CONNECTED` without a token.
 | 422 | AI declined |
 | 429 | Rate limit or AI quota |
 | 502 | AI or database error |
-| 503 | Secret not set |
+| 503 | Secret not set or web search not enabled |
 | 504 | Timeout |
 
 ## 4. Hoppscotch tests
@@ -159,16 +164,15 @@ Base URL: `https://mute-glade-dd87nyayaai-api.ravinder7018686.workers.dev` (or y
 
 ## 5. Actual test results (26 December 2026)
 
-- **Worker: 40 of 40 passed**, run locally with the AI and database services **simulated**.
-- **App: 110 of 110 checks passed** in headless Chromium at phone and desktop widths, also with simulated services. PDF reading was tested with small sample files and a local copy of pdf.js.
-- **Not tested:** your live Worker or site, real Gemini answers and their quality, the real Indian Kanoon API, loading pdf.js from jsDelivr, large real judgment PDFs, or a physical Android phone.
+- **Worker: 53 of 53 passed**, run locally with the AI and database services **simulated**.
+- **App: 120 of 120 checks passed** in headless Chromium at phone and desktop widths, also with simulated services.
+- **Not tested:** your live Worker or site, real Gemini answers and their quality, real web search, the real Indian Kanoon API, or a physical Android phone.
 
 ## 6. Limits
 
-- **Finding a case by name inside the app needs the Indian Kanoon token and the new Worker.** Without them, download the judgment PDF and open it in Citation Checker.
-- Scanned (image) PDFs cannot be read.
-- AI research and analysis are unverified. Check every case before citing it.
-- Bare Act text is not built in; add the official PDF. Automatic section splitting can be wrong.
-- Saved documents stay on one device. Large judgments can fill browser storage.
-- Have an advocate check every template before filing.
+- AI research, analysis, drafts and case notes are unverified. Check every provision and case before using it. No model guarantees the quality of a senior advocate.
+- The app does not hold a database of all Indian law. It links to official sources; web search and the case database work only when you connect them.
+- Hiding personal details does not hide names or addresses.
+- Templates are starting points; have an advocate check them against current rules.
+- Saved documents stay on one device and are not encrypted.
 - On Gemini's free tier, Google may use what you submit and human reviewers may read it. Do not enter client-confidential information.

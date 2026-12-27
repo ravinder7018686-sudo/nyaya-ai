@@ -17,7 +17,6 @@ h3{font-size:15px;margin:12px 0 6px}
 .sidebar.open{transform:none;visibility:visible}
 .sidebar a{padding:11px 12px;border-radius:8px;text-decoration:none;color:var(--text)}
 .sidebar a.active{background:var(--navy);color:#fff}
-.side-foot{margin-top:auto;font-size:12px;color:var(--muted)}
 .scrim{position:fixed;inset:58px 0 0;background:#0007;z-index:18}
 main{max-width:1100px;margin:0 auto;padding:14px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
@@ -111,3 +110,28 @@ label.check input{width:auto;margin:0}
 @keyframes enter{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .panel.prose h2,.panel.prose h3{text-align:left}
+.sidebar{overflow-y:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{display:flex;gap:6px;align-items:center;margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:20px;font-weight:400;cursor:pointer}
+.chip input{width:auto;margin:0}
+.chip:has(input:checked){background:#e7edfa;border-color:var(--blue)}
+details{margin:0 0 12px}
+details.panel{margin:0 0 14px}
+.stages{margin:0;padding-left:22px}
+.stages li{padding:3px 0;color:var(--muted)}
+.stages li.now{color:var(--navy);font-weight:700}
+.stages li.done{color:#1c7a47}
+.stages li.done::after{content:" ✓"}
+.stages li.failed{color:var(--red)}
+.pdf-page{display:block;width:100%;height:auto;margin:0 0 10px;border:1px solid var(--line);background:#fff}
+.web-toggle{padding:6px 12px 0;margin:0;font-size:13px}
+.compare h3{overflow-wrap:anywhere}
+.badge.none{color:var(--red)}
+.prose sup{font-size:.7em;color:var(--muted);line-height:1.2}
+.paper hr,.answer hr{border:0;border-top:2px dashed var(--line);margin:24px 0}
+@media print{
+  @page{margin:20mm;@bottom-center{content:counter(page)}}
+  #printArea hr{break-after:page;border:0;height:0;margin:0}
+  #printArea h1,#printArea h2,#printArea h3{break-after:avoid}
+  #printArea sup{color:#000}
+}

@@ -1,0 +1,102 @@
+# Builds judgments.json (the searchable list of Supreme Court judgments) from the open dataset
+# "Indian Supreme Court Judgments" (Dattam Labs, from eCourts, CC BY 4.0). No key or payment is needed.
+name: Update judgment list
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/judgment-index.yml"]
+  schedule:
+    - cron: "30 2 5 * *" # 5th of every month
+permissions:
+  contents: write
+  pages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build judgments.json
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, datetime, html, io, json, re, tarfile, time, urllib.error, urllib.request
+
+          ROOT = "https://indian-supreme-court-judgments.s3.amazonaws.com/metadata/tar/"
+
+          def fetch(url):
+              for attempt in range(4):
+                  try:
+                      with urllib.request.urlopen(url, timeout=300) as r:
+                          return r.read()
+                  except urllib.error.HTTPError as e:
+                      if e.code in (403, 404):
+                          return None
+                      if attempt == 3:
+                          raise
+                  except Exception:
+                      if attempt == 3:
+                          raise
+                  time.sleep(5 * (attempt + 1))
+
+          def text(s):
+              return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]*>", " ", s))).strip()
+
+          def first(pattern, raw):
+              m = re.search(pattern, raw, re.S | re.I)
+              return text(m.group(1)) if m else ""
+
+          def record(year, meta):
+              raw = meta.get("raw_html") or ""
+              path = meta.get("path") or ""
+              title = first(r"<button[^>]*\bid=[\"']?link_[^>]*>.*?<strong[^>]*>(.*?)</strong>", raw) or first(r"<button[^>]*>(.*?)</button>", raw)
+              if not title or not re.fullmatch(r"[A-Za-z0-9_]{3,80}", path):
+                  return None
+              date = first(r"Decision Date(?:\s|:|&nbsp;|<[^>]*>)*(\d{1,2}-\d{1,2}-\d{4})", raw)
+              citation = first(r"class=[\"'][^\"']*\bescrText\b[^\"']*[\"'][^>]*>(.*?)</", raw)
+              neutral = first(r"class=[\"'][^\"']*\bncDisplay\b[^\"']*[\"'][^>]*>(.*?)</", raw) or str(meta.get("nc_display") or "")
+              return [year, path, title[:250], date, citation[:80], neutral[:40]]
+
+          def year_records(year):
+              index = fetch(f"{ROOT}year={year}/metadata.index.json")
+              names = [p["name"] for p in json.loads(index).get("parts", [])] if index else ["metadata.tar"]
+              rows = {}
+              for name in names:
+                  data = fetch(f"{ROOT}year={year}/{name}")
+                  if not data:
+                      continue
+                  with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+                      for member in tar:
+                          if not member.name.endswith(".json"):
+                              continue
+                          row = record(year, json.load(tar.extractfile(member)))
+                          if row:
+                              rows[row[1]] = row
+              return year, list(rows.values())
+
+          years = range(1950, datetime.date.today().year + 1)
+          items = []
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              for year, rows in pool.map(year_records, years):
+                  print(year, len(rows))
+                  items.extend(rows)
+          # A broken download or a changed format must not replace a good list with a poor one.
+          if len(items) < 20000:
+              raise SystemExit(f"Only {len(items)} judgments were read. judgments.json was not changed.")
+          items.sort(key=lambda r: (r[0], r[1]))
+          with open("judgments.json", "w", encoding="utf-8") as f:
+              json.dump({"source": "Indian Supreme Court Judgments (Dattam Labs, from eCourts), CC BY 4.0",
+                         "updated": str(datetime.date.today()), "items": items}, f, ensure_ascii=False, separators=(",", ":"))
+          print("Saved", len(items), "judgments; without citation:", sum(1 for r in items if not r[4]), "without date:", sum(1 for r in items if not r[3]))
+          PY
+      - name: Save the list to the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add judgments.json
+          git diff --cached --quiet || git commit -m "Update Supreme Court judgment list"
+          git push
+      # A commit made by this job does not rebuild the website by itself, so ask for a rebuild.
+      - name: Publish the website again
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

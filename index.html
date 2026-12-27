@@ -3,13 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://mute-glade-dd87nyayaai-api.ravinder7018686.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://mute-glade-dd87nyayaai-api.ravinder7018686.workers.dev; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b2147">
 <meta name="description" content="NyayaAI - Indian legal workspace for law students and advocates">
 <title>NyayaAI | Indian Legal Workspace</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NyayaAI">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <header class="topbar">
@@ -27,7 +32,7 @@
   <a href="#contact" data-nav="contact">Contact Us</a>
   <a href="#privacy" data-nav="privacy">Privacy &amp; Data Controls</a>
   <a href="#about" data-nav="about">About NyayaAI</a>
-  <p class="side-foot">Version 7.0<br><span id="apiStatus">Checking API…</span></p>
+  <a href="#install" data-nav="install">Install the app</a>
 </nav>
 
 <main id="main">
@@ -35,12 +40,14 @@
 <section class="page" id="page-home">
   <h1 class="sr-only">Workspace</h1>
   <div class="grid" id="moduleGrid"></div>
+  <p class="row"><a class="btn light" href="#install">Install the app on your phone or computer</a></p>
 </section>
 
 <section class="page" id="page-assistant" hidden>
   <div class="head"><h1>Legal Assistant</h1><button class="btn light" id="newChat">New chat</button></div>
   <p class="hint">AI-generated legal information, not a verified source. Do not enter confidential client details.</p>
   <div class="chat"><div class="messages" id="messages" aria-live="polite"></div>
+    <label class="check web-toggle" id="chatWebWrap" hidden><input type="checkbox" id="chatWeb"> Search the web for this question</label>
     <form class="composer" id="chatForm"><textarea id="chatInput" rows="2" aria-label="Your question"></textarea><button class="btn" id="sendChat">Send</button></form>
   </div>
 </section>
@@ -48,45 +55,73 @@
 <section class="page" id="page-research" hidden>
   <div class="head"><h1>Legal Research</h1></div>
   <form class="panel" id="researchForm">
+    <details><summary>Professional profile (optional)</summary>
+      <p class="hint">Choose any that fit. Nothing is locked and no proof is needed.</p>
+      <div class="chips" id="rRoles"></div>
+      <label>Other profession or background<input id="rCustom"></label>
+    </details>
+    <label>Research question<textarea id="rQuestion" rows="3" required></textarea></label>
+    <label>Facts of the case with dates<textarea id="rFacts" rows="5"></textarea></label>
     <div class="cols">
-      <label>Area of law<select id="rArea"><option>Criminal Law</option><option>Civil Procedure</option><option>Constitutional Law</option><option>Contract Law</option><option>Property Law</option><option>Family Law</option><option>Cheque Bounce (NI Act)</option><option>Consumer Law</option><option>Service and Labour Law</option><option>Company Law</option><option>Other</option></select></label>
-      <label>Court / forum<select id="rForum"><option>District / Sessions Court - Himachal Pradesh</option><option>Himachal Pradesh High Court</option><option>Supreme Court of India</option><option>Other High Court</option><option>Tribunal / Commission</option><option>India - General</option></select></label>
+      <label>Area of law<select id="rArea"></select></label>
+      <label>Court / jurisdiction<select id="rForum"></select></label>
+      <label>Case type<input id="rCaseType"></label>
       <label>You act for<select id="rSide"><option>Not decided / neutral</option><option>Petitioner / Plaintiff / Complainant</option><option>Respondent / Defendant / Accused</option></select></label>
       <label>Relief you want<input id="rRelief"></label>
+      <label>Project or folder name<input id="rProject"></label>
     </div>
-    <label>Research question<textarea id="rQuestion" rows="3" required></textarea></label>
-    <label>Facts with dates<textarea id="rFacts" rows="6"></textarea></label>
-    <label id="rKeywordsWrap" hidden>Keywords for case database (optional)<input id="rKeywords"></label>
-    <button class="btn">Start in-depth research</button>
-    <p class="hint">Prepared in 4 parts. Keep this page open until it finishes.</p>
+    <details><summary>Research purpose and type</summary>
+      <h3>Purpose</h3><div class="chips" id="rPurposes"></div>
+      <h3>Type of research</h3><div class="chips" id="rTypes"></div>
+    </details>
+    <div class="cols">
+      <label>Depth<select id="rDepth"><option value="quick">Quick - short answer</option><option value="deep" selected>Deep - 4 parts</option><option value="exhaustive">Exhaustive - 6 parts</option></select></label>
+      <label>Explanation level<select id="rLevel"><option>Simple</option><option selected>Professional</option><option>Advanced</option></select></label>
+      <label>Output language<select id="rLanguage"><option>English</option><option>Hindi</option><option>Hinglish</option></select></label>
+    </div>
+    <details><summary>Advanced filters</summary>
+      <div class="cols" id="rFilters"></div>
+      <p class="hint">These guide the research. They are not a database filter, so check each authority against them.</p>
+      <button class="btn light" type="button" id="clearFilters">Clear filters</button>
+    </details>
+    <div class="row"><button class="btn">Start research</button></div>
     <p class="hint" id="webNote"></p>
   </form>
-  <details class="panel"><summary>Official Indian legal sources</summary><ul class="list" id="sourceList"></ul></details>
-  <div class="panel" id="researchDb" hidden></div>
   <div id="researchOut"></div>
+  <div class="panel" id="followUp" hidden>
+    <form id="followForm"><label>Continue this research: ask a follow-up<textarea id="followInput" rows="2" required></textarea></label><button class="btn">Ask</button></form>
+    <div id="followOut"></div>
+  </div>
+  <details class="panel"><summary>Saved research (<span id="historyCount">0</span>)</summary><ul class="list" id="historyList"></ul></details>
+  <details class="panel"><summary>Official Indian legal sources</summary><ul class="list" id="sourceList"></ul></details>
 </section>
 
 <section class="page" id="page-drafting" hidden>
   <div class="head"><h1>Legal Drafting</h1></div>
   <form class="panel" id="draftForm">
-    <label>1. Court, forum or category<select id="dForum" required></select></label>
+    <label>1. Level of court or kind of document<select id="dForum" required></select></label>
     <div id="dStep2" hidden>
-      <div class="cols">
-        <label>2. Court<select id="dCourt"></select></label>
-        <label>3. Document type<select id="dType"></select></label>
+      <div class="cols" id="dPlace" hidden>
+        <label>2. District (sessions division)<select id="dDistrict"></select></label>
+        <label id="dStationWrap" hidden>Place where the court sits<select id="dStation"></select></label>
+        <label id="dTownWrap" hidden>Place and State<input id="dTown"></label>
       </div>
+      <div class="cols">
+        <label>Court<select id="dCourt"></select></label>
+        <label id="dCustomWrap" hidden>Name of the court<input id="dCustom"></label>
+        <label>Document<select id="dType"></select></label>
+      </div>
+      <label>Follow a format (only formats for this court are listed)<select id="dFormat"></select></label>
+      <div class="row"><button class="btn light" type="button" id="dUseFormat">Open this format now</button><button class="btn light" type="button" id="dBlank">Start blank</button></div>
       <label>Parties (names, parentage, addresses)<textarea id="dParties" rows="3"></textarea></label>
       <div class="cols" id="dDetails"></div>
       <label>Facts, dates and legal grounds<textarea id="dFacts" rows="6" required></textarea></label>
       <label>Relief or terms sought<textarea id="dRelief" rows="2"></textarea></label>
-      <div class="cols">
-        <label>Follow a format<select id="dFormat"></select></label>
-        <label>Draft language<select id="dLanguage"><option>English</option><option>Hindi</option><option>Hinglish</option></select></label>
-      </div>
+      <label>Draft language<select id="dLanguage"><option>English</option><option>Hindi</option><option>Hinglish</option></select></label>
       <label class="check"><input type="checkbox" id="dAffidavit"> Add supporting affidavit and verification</label>
       <label class="check"><input type="checkbox" id="dIndex"> Add index and list of dates</label>
-      <div class="row"><button class="btn" id="dGenerate">Generate draft</button><button class="btn light" type="button" id="dBlank">Start blank</button></div>
-      <p class="hint">The draft is written, then settled, then reviewed. Keep this page open until it opens in the editor.</p>
+      <div class="row"><button class="btn" id="dGenerate">Generate draft</button></div>
+      <p class="hint">The draft is written, then settled, then reviewed. Keep this page open until it opens in the editor. Check that the chosen court sits at that place and has power to hear the matter.</p>
     </div>
     <div class="status" id="draftStatus" role="status"></div>
   </form>
@@ -121,6 +156,7 @@
     <button class="btn" id="saveDoc">Save</button>
     <button class="btn light" id="saveVersion">Save version</button>
     <button class="btn light" id="printDoc">Print / PDF</button>
+    <button class="btn light" id="wordDoc">Word (.docx)</button>
     <button class="btn light" id="reviewDoc">Full case analysis</button>
   </div>
   <div class="panel" id="versionsPanel" hidden><h2>Versions</h2><ul class="list" id="versionList"></ul></div>
@@ -130,17 +166,10 @@
 <section class="page" id="page-analysis" hidden>
   <div class="head"><h1>Full Case Analysis</h1></div>
   <form class="panel" id="analysisForm">
-    <div class="cols">
-      <label>Type of case<select id="vType"><option>Criminal</option><option>Civil</option><option>Cheque bounce</option><option>Matrimonial / Family</option><option>Property / Revenue</option><option>Consumer</option><option>Service</option><option>Motor accident</option><option>Writ</option><option>Other</option></select></label>
-      <label>You act for<select id="vSide"><option>Plaintiff / Petitioner / Complainant</option><option>Defendant / Respondent / Accused</option><option>Neutral assessment</option></select></label>
-      <label>Court / forum<input id="vForum"></label>
-      <label>Present stage<select id="vStage"><option>Before filing</option><option>Notice / pleadings</option><option>Bail</option><option>Charge / issues</option><option>Evidence</option><option>Final arguments</option><option>Appeal / revision</option><option>Execution</option></select></label>
-    </div>
-    <label>Full facts with dates<textarea id="vFacts" rows="9" required></textarea></label>
-    <label>Documents, evidence and witnesses you actually have<textarea id="vEvidence" rows="4"></textarea></label>
-    <label>Other side's version (if known)<textarea id="vOpponent" rows="3"></textarea></label>
-    <button class="btn">Analyse the full case</button>
-    <p class="hint">Prepared in 5 parts. Keep this page open until it finishes.</p>
+    <p>Enter the facts of your case. NyayaAI will identify the legal issues, applicable laws, relevant judgments, evidence requirements and possible legal strategies automatically.</p>
+    <label>Full facts of the case<textarea id="vFacts" rows="12" required placeholder="Write or paste all facts of your case here. Include dates, events, parties, disputes, police actions, court proceedings and any other relevant information, if available. You can write in English, Hindi or Hinglish."></textarea></label>
+    <button class="btn">ANALYSE FULL CASE</button>
+    <p class="hint">Prepared in 5 parts in the language chosen at the top. Keep this page open until it finishes.</p>
   </form>
   <div id="analysisOut"></div>
 </section>
@@ -153,6 +182,7 @@
       <label>Side<select id="mSide"><option>Petitioner / Appellant</option><option>Respondent</option><option>Both sides</option></select></label>
       <label>Prepare<select id="mOutput"><option>Problem analysis</option><option>Legal issues</option><option>Petitioner arguments</option><option>Respondent arguments</option><option>Memorial draft</option><option>Oral submissions</option><option>Rebuttals</option><option>Judge questions with suggested answers</option><option>Case law research leads</option></select></label>
     </div>
+    <p class="hint">Memorial draft makes a full memorial in formal English. Both sides gives two separate documents and takes several minutes.</p>
     <div class="row"><button class="btn">Prepare material</button><button class="btn light" type="button" id="practiceStart">Start practice mode</button></div>
   </form>
   <div id="mootOut"></div>
@@ -166,31 +196,31 @@
 <section class="page" id="page-citations" hidden>
   <div class="head"><h1>Citation Checker</h1></div>
   <form class="panel" id="citeForm">
-    <label>Case name or citation<input id="cQuery" type="search" enterkeyhint="search"></label>
-    <div class="cols"><label>Court (optional)<select id="cCourt"></select></label><label>Year (optional)<input id="cYear" inputmode="numeric" maxlength="4"></label></div>
+    <label>Case name or citation<input id="cQuery" type="search" enterkeyhint="search" placeholder="e.g. Maneka Gandhi, or [2025] 5 SCR 275"></label>
+    <label>Year (optional)<input id="cYear" inputmode="numeric" maxlength="4"></label>
     <button class="btn">Find case</button>
-    <p class="hint">Gives facts, issues, decision and ratio. Always confirm from the judgment itself before citing it.</p>
+    <p class="hint">Shows the real Supreme Court judgment from the official record. Read it before you cite it.</p>
   </form>
-  <div id="citeOut" aria-live="polite"></div>
-  <div class="status" id="caseStatus" role="status"></div>
+  <div id="compareOut"></div>
   <article class="panel" id="reader" hidden>
     <h2 id="readerTitle"></h2>
     <p class="hint" id="readerSource"></p>
-    <div class="row"><button class="btn" type="button" id="caseSummary">AI case summary</button><button class="btn light" type="button" id="caseSave">Save to My Documents</button><button class="btn light" type="button" id="casePrint">Print / PDF</button><button class="btn light" type="button" id="caseClose">Close</button></div>
+    <div class="row"><a class="btn" id="pdfLink" target="_blank" rel="noopener">Open PDF</a><button class="btn light" type="button" id="caseSummary">AI summary of this judgment</button><button class="btn light" type="button" id="caseSave">Save to My Documents</button><button class="btn light" type="button" id="casePrint">Print / PDF</button><button class="btn light" type="button" id="caseClose">Close</button></div>
     <div id="summaryOut"></div>
     <div class="section-text judgment" id="readerText"></div>
+    <div id="readerPages"></div>
   </article>
-</section>
-
-<section class="page" id="page-acts" hidden>
-  <div class="head"><h1>Bare Acts</h1></div>
-  <p class="banner">Amendments and current status are not verified here. Check the official text. For offences and proceedings before 1 July 2024, the IPC, CrPC and Evidence Act may still apply.</p>
-  <div class="panel"><label>Search Acts<input id="actSearch" type="search"></label><ul class="list" id="actList"></ul></div>
+  <div class="status" id="caseStatus" role="status"></div>
+  <div id="citeOut" aria-live="polite"></div>
 </section>
 
 <section class="page" id="page-templates" hidden>
   <div class="head"><h1>Legal Templates</h1></div>
-  <div class="panel"><label>Category<select id="tCategory"></select></label><p class="hint">Starting formats. Check the court's current rules and the law before filing.</p></div>
+  <div class="panel">
+    <p><strong id="tCount"></strong></p>
+    <div class="cols"><label>Search templates<input id="tSearch" type="search" placeholder="e.g. bail, rent, notice"></label><label>Category<select id="tCategory"></select></label></div>
+    <p class="hint">Starting formats. Check the court's current rules and the law before filing.</p>
+  </div>
   <div id="templateGrid"></div>
 </section>
 
@@ -219,7 +249,7 @@
   <div class="head"><h1>Privacy &amp; Data Controls</h1></div>
   <div class="panel prose">
     <h2>What stays on your device</h2><p>Saved documents and versions are kept in this browser. The current chat is kept until this tab is closed. There is no login, advertising or tracking.</p>
-    <h2>What leaves your device</h2><p>Text you submit to an AI feature goes to the NyayaAI Cloudflare Worker and then to Google's Gemini API. On Gemini's free tier Google may use inputs and outputs to improve its products, and human reviewers may read them. Case searches go to Indian Kanoon or Google Search when connected. Do not submit confidential client information.</p>
+    <h2>What leaves your device</h2><p>Text you submit to an AI feature is sent over HTTPS to the NyayaAI server and to an outside AI service provider that writes the answer. That provider may use what is sent to improve its services, and its reviewers may read it. Web and case database searches, where available, go to outside search services. Opening a judgment fetches it from the public judgment record. Do not submit confidential client information.</p>
   </div>
   <div class="panel"><h2>Protect personal details</h2>
     <label class="check"><input type="checkbox" id="maskToggle"> Hide phone, email, Aadhaar, PAN, bank account and passport numbers before sending</label>
@@ -237,17 +267,32 @@
 <section class="page" id="page-about" hidden>
   <div class="head"><h1>About NyayaAI</h1></div>
   <div class="panel prose">
-    <p>NyayaAI is an Indian legal AI workspace for law students, advocates and practising lawyers: assistant, research, drafting, case analysis, moot practice, citation help, nine core Acts, templates and your own documents.</p>
-    <p>AI output is a working aid, not a verified source or legal advice.</p>
-    <p>Version 7.0</p>
-    <p>Case database, when connected: <a href="https://indiankanoon.org/" target="_blank" rel="noopener">Powered by IKanoon</a></p>
+    <p>NyayaAI is an Indian legal workspace for law students, advocates and practising lawyers. It brings together a legal assistant, research, court drafting, full case analysis, moot court, a judgment checker, legal templates and your own documents.</p>
+    <p>Supreme Court judgments shown in the Citation Checker come from the official eCourts record, through the open dataset <a href="https://registry.opendata.aws/indian-supreme-court-judgments/" target="_blank" rel="noopener">Indian Supreme Court Judgments</a> (Dattam Labs), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+    <p>Answers, research and drafts are written by AI. They are a working aid, not a verified source or legal advice. Check the judgment, the provision and the current law before you rely on them.</p>
+  </div>
+</section>
+
+<section class="page" id="page-install" hidden>
+  <div class="head"><h1>Install the app</h1></div>
+  <div class="panel prose">
+    <p>NyayaAI can be installed on your phone or computer with its own icon. No app store is needed.</p>
+    <p><button class="btn" type="button" id="installBtn" hidden>Install NyayaAI</button></p>
+    <p id="installNote"></p>
+    <h3>Android (Chrome)</h3><p>Open the menu ⋮ and choose <b>Add to Home screen</b> or <b>Install app</b>.</p>
+    <h3>iPhone and iPad (Safari)</h3><p>Tap the Share button and choose <b>Add to Home Screen</b>.</p>
+    <h3>Laptop or computer (Chrome or Edge)</h3><p>Click the install icon at the right end of the address bar, or open the menu and choose <b>Install NyayaAI</b>.</p>
+    <p>AI features and judgments need an internet connection. Saved documents and templates open without it.</p>
   </div>
 </section>
 
 </main>
 <div id="printArea" class="prose"></div>
 <noscript>NyayaAI needs JavaScript.</noscript>
-<script src="data.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="data.js?v=8"></script>
+<script src="docx.js?v=8"></script>
+<script src="cases.js?v=8"></script>
+<script src="legal.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

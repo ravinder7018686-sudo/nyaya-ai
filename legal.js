@@ -76,9 +76,11 @@ function canStart(key) {
 const CASE_LINE = 'For every case you name, add at the very end a separate line exactly in this form: CASE: case name | court | year | S.C.R. or INSC citation (write - for anything you are not certain of).';
 const RULES = "Be specific to these facts, not general notes. Never invent facts, evidence, statutes, sections, cases, citations, quotations or paragraph numbers; if you are not sure a case exists or what it held, leave it out. State the contrary view and the weak points honestly. BNS, BNSS and BSA apply from 1 July 2024; say where IPC, CrPC or the Evidence Act still apply because of the date of the events. Do not repeat earlier parts or the part heading. No URLs. " + CASE_LINE;
 
-async function aiPart(title, prompt, signal, cases, language) {
-  const data = await askAIData(title, prompt, { quality: "high", signal, language });
-  return takeCases(data.answer + (data.truncated ? "\n\n[This part reached the length limit.]" : ""), cases);
+/* Links written by the AI are removed: only links the app builds from a real record are shown. */
+const cleanLinks = (text) => String(text).replace(/\[([^\]]*)\]\(\s*[a-z]+:[^)]*\)/gi, "$1").replace(/<?https?:\/\/[^\s)>\]]+>?/g, "");
+async function aiPart(title, prompt, signal, cases, language, files) {
+  const data = await askAIData(title, prompt, { quality: "high", signal, language, files });
+  return cleanLinks(takeCases(data.answer + (data.truncated ? "\n\n[This part reached the length limit.]" : ""), cases));
 }
 
 /* Buttons under a finished (or stopped) report. */
@@ -92,34 +94,155 @@ function reportActions(title, markdown) {
     el("button", { class: "btn light", type: "button", onclick: () => downloadDocx(title, mdToHtml("# " + title + "\n\n" + markdown())) }, "Word (.docx)"));
 }
 
-/* Run a multi-part report into `out`. parts: [heading, instruction]. */
-function runReport({ key, out, title, brief, parts, webTask, language, onComplete }) {
+/* ---------- the research engine (research and full case analysis) ----------
+   1 the AI frames the issues and names authorities
+   2 each case named is looked for in the Supreme Court record
+   3 the judgments found are opened and read, one by one
+   4 the web is searched, where the server allows it
+   5 the report is written from that checked material
+   6 the verification table and source list are made by the app itself, not by the AI */
+const DEPTHS = { standard: { reads: 2 }, deep: { reads: 4 }, comprehensive: { reads: 6 } };
+const shortTitle = (t) => (t.length > 60 ? t.slice(0, 57) + "…" : t);
+const cell = (s) => String(s || "-").replace(/\|/g, "/").replace(/\n/g, " ").trim() || "-";
+
+/* The status of one authority. Each says only what was actually done. */
+function authorityStatus(item) {
+  if (item.read === "yes") return item.v.status === "VERIFIED" ? "Full Text Verified" : "Partially Verified";
+  if (item.read === "offpoint") return "Citation Located - read, not on this point";
+  if (item.v.match) return "Citation Located - full judgment not examined";
+  if (item.v.status === "SOURCE NOT FOUND") return "Not Found";
+  if (!judgmentIndex.length) return "Source Unavailable";
+  return "Requires Manual Verification";
+}
+
+function verificationParts(state, items, web) {
+  const rows = items.map((i) => `| ${cell(i.c.name)} | ${cell(i.c.court)} | ${cell(i.v.match && i.v.match.citation ? i.v.match.citation : i.c.citation)} | ${authorityStatus(i)} |`);
+  const read = items.filter((i) => i.read === "yes" || i.read === "offpoint");
+  const failed = items.filter((i) => i.read === "failed");
+  const limits = [
+    "# Part 11 - Research limitations and verification",
+    "## Authorities and their status",
+    rows.length ? "| Case | Court | Citation | Status |\n|---|---|---|---|\n" + rows.join("\n") : "No case was relied on.",
+    "## What was actually checked",
+    `- Supreme Court record of judgments: ${judgmentIndex.length ? judgmentIndex.length.toLocaleString("en-IN") + " entries searched by name and citation" : "could not be loaded, so no case was checked"}.`,
+    `- Judgments whose full PDF was read by the AI: ${read.length ? read.map((i) => i.c.name).join("; ") : "none"}.`,
+    failed.length ? `- Could not be read: ${failed.map((i) => `${i.c.name} (${i.why})`).join("; ")}.` : "",
+    web && web.sources ? `- A web search was made; ${web.sources.length} page(s) are listed in Part 12.` : `- Web search: ${state.webNote || "not made"}.`,
+    "- High Court, District Court and tribunal judgments: not checked. Check them on the court's own website.",
+    "- Acts, sections, amendments and commencement dates: written by AI and NOT checked against the official text. Status of every provision: Requires Manual Verification.",
+    "- Later treatment (whether a judgment was overruled or modified): not checked automatically.",
+  ].filter(Boolean).join("\n");
+
+  const link = (name, url) => `- [${name.replace(/[\[\]]/g, "")}](${url})`;
+  const judgments = items.filter((i) => i.v.match).map((i) => link(`${i.v.match.title} - judgment PDF`, pdfUrl(i.v.match)));
+  const pages = ((web && web.sources) || []).map((x) => link(x.title, x.url));
+  const sources = [
+    "# Part 12 - Sources and references",
+    judgments.length ? "## Judgments (public record of the Supreme Court)\n\n" + [...new Set(judgments)].join("\n") + "\n\n" + CREDIT : "",
+    pages.length ? "## Web pages used by the search (open and check each)\n\n" + pages.join("\n") : "",
+    "## Official sources to check the Acts and provisions\n\n" + SOURCES.filter(([n]) => /India Code|Gazette|eCourts judgment|Digital Supreme|Himachal Pradesh$/.test(n)).map(([n, u]) => link(n, u)).join("\n"),
+  ].filter(Boolean).join("\n\n");
+  return limits + "\n\n" + sources;
+}
+
+const statusClass = (status) => "badge" + (status === "Full Text Verified" ? " found" : /^Not Found|Unavailable|Manual/.test(status) ? " none" : "");
+
+/* parts: [heading, instruction]. `question` is what each judgment is read for. */
+function runEngine({ key, out, title, brief, question, reads, parts, webTask, language, files = [], onComplete }) {
   const progress = el("div");
   const body = el("div", { class: "prose answer" });
   const checks = el("div");
   const actions = el("div");
   const live = el("div");
-  const article = el("article", { class: "output", hidden: "" }, el("p", {}, el("span", { class: "badge" }, "AI-GENERATED · NOT VERIFIED")), body, checks, actions);
+  const article = el("article", { class: "output", hidden: "" }, el("p", {}, el("span", { class: "badge" }, "AI-GENERATED · CHECK EVERY AUTHORITY BEFORE USE")), body, checks, actions);
   out.replaceChildren(progress, article, live);
   const done = [];
   const cases = new Map();
-  let list = null;
-  const full = () => done.join("\n\n") + (list && list.markdown ? "\n\n" + list.markdown : "");
-  const steps = parts.map(([heading, task]) => [heading, async (signal) => {
-    const earlier = done.join("\n\n").slice(-12000);
-    const text = await aiPart(title, `${brief}\n\n${earlier ? "Earlier parts of this report (do not repeat them):\n" + earlier + "\n\n" : ""}Now write ONLY this part, "${heading}":\n${task}\n\n${RULES}`, signal, cases, language);
-    done.push(`# ${heading}\n\n${text}`);
-    body.innerHTML = mdToHtml(done.join("\n\n"));
-    article.hidden = false;
-  }]);
-  steps.push(["Checking the cases named against the Supreme Court record", async () => {
-    await loadIndex();
-    list = checkedList(cases);
-    checks.replaceChildren(list.node || "");
-  }]);
-  if (webTask && features.webSearch) steps.push(["Searching the web for the latest position", async (signal) => {
-    showWeb(live, await askAIData(title, `${brief}\n\n${webTask}`, { web: true, quality: "high", signal, language }), "Latest position from the web");
-  }]);
+  const state = { plan: "", items: [], web: null, webNote: "", queued: false, rules: "" };
+  let tail = "";
+  const full = () => done.join("\n\n") + (tail ? "\n\n" + tail : "");
+  const show = () => { body.innerHTML = mdToHtml(full()); article.hidden = !done.length; };
+  const itemFor = (c) => {
+    const v = verifyCase(c);
+    return { c, v, read: "" };
+  };
+  /* Every case named anywhere, once each; a matched record is counted once however it was spelt. */
+  const allItems = () => {
+    const seen = new Set(state.items.map((i) => (i.v.match ? i.v.match.path : nameWords(i.c.name).join(" "))));
+    for (const c of cases.values()) {
+      const item = itemFor(c);
+      const id = item.v.match ? item.v.match.path : nameWords(c.name).join(" ");
+      if (!seen.has(id)) { seen.add(id); state.items.push(item); }
+    }
+    return state.items;
+  };
+  const material = () => {
+    const list = allItems().map((i) => `- ${i.c.name}${i.v.match && i.v.match.citation ? ", " + i.v.match.citation : ""} (${i.c.court || "court not stated"}): ${authorityStatus(i)}`);
+    const extracts = state.items.filter((i) => i.note).map((i) => `### ${i.c.name}${i.v.match.citation ? ", " + i.v.match.citation : ""}\n${i.note}`);
+    return [
+      "Plan of the research:\n" + state.plan.slice(0, 4000),
+      "CASES AND THEIR CHECK STATUS:\n" + (list.join("\n") || "none"),
+      extracts.length ? "EXTRACTS taken from the judgments themselves:\n" + extracts.join("\n\n") : "No judgment text could be read.",
+      state.web ? "WEB SEARCH RESULTS:\n" + cleanLinks(state.web.answer).slice(0, 4000) : "",
+    ].filter(Boolean).join("\n\n");
+  };
+
+  const steps = [
+    ["Finding the legal issues and the law", async (signal) => {
+      state.plan = await aiPart(title, `${brief}\n\nDo not write the report yet. Plan the research: list the precise legal issues; the Acts and sections that may apply; and up to ${reads * 2 + 2} real judgments that could decide these issues, both supporting and against, Supreme Court first. ${RULES}`, signal, cases, language, files);
+    }],
+    ["Checking the cases against the Supreme Court record", async () => {
+      await loadIndex();
+      allItems();
+      if (state.queued) return;
+      state.queued = true;
+      const toRead = [];
+      const found = state.items.filter((i) => i.v.match).sort((a, b) => (a.v.status === "VERIFIED" ? 0 : 1) - (b.v.status === "VERIFIED" ? 0 : 1));
+      for (const item of found) if (toRead.length < reads && !toRead.some((x) => x.v.match.path === item.v.match.path)) toRead.push(item);
+      for (const item of toRead) {
+        steps.push([`Reading the judgment: ${shortTitle(item.v.match.title)}`, async (signal) => {
+          try {
+            const data = await api("/api/judgment/brief", { year: item.v.match.year, path: item.v.match.path, question: question.slice(0, 2000), language: language === "Auto" ? "English" : language }, AI_TIMEOUT, signal);
+            if (/does not deal with the question/i.test(data.answer.slice(0, 250))) item.read = "offpoint";
+            else { item.read = "yes"; item.note = cleanLinks(data.answer).slice(0, 3500); }
+          } catch (e) {
+            if (signal.aborted) throw e;
+            item.read = "failed"; // the report goes on, and says this one was not read
+            item.why = e.message;
+          }
+        }]);
+      }
+      if (webTask && features.webSearch) steps.push(["Searching the web for the latest position", async (signal) => {
+        try {
+          state.web = await askAIData(title, `${brief}\n\n${webTask}`, { web: true, signal, language });
+          showWeb(live, state.web, "Latest position from the web");
+        } catch (e) {
+          if (signal.aborted) throw e;
+          state.webNote = "could not be made (" + e.message + ")";
+        }
+      }]);
+      else if (webTask) state.webNote = "not available on the server";
+      for (const [heading, task] of parts) {
+        steps.push(["Writing: " + heading.replace(/# /g, ""), async (signal) => {
+          const earlier = done.join("\n\n").slice(-9000);
+          const text = await aiPart(title, `${brief}\n\n${material()}\n\n${earlier ? "Earlier parts of this report (do not repeat them):\n" + earlier + "\n\n" : ""}Now write ONLY this: ${task}
+Start each part with its heading as a line beginning "# " exactly as given. Say what a judgment held, and give paragraph numbers, only where an EXTRACT above shows it; for any other case say "holding not checked". Do not bring in a case that is not in the list above. Mark each case with its check status.\n\n${RULES}`, signal, cases, language, files);
+          done.push(/^\s*#\s/.test(text) ? text : `# ${heading}\n\n${text}`);
+          show();
+        }]);
+      }
+      steps.push(["Preparing the verification table and sources", async () => {
+        const items = allItems();
+        tail = verificationParts(state, items, state.web);
+        show();
+        checks.replaceChildren(items.length ? el("div", {}, el("h2", {}, "Open the judgments"),
+          el("ul", { class: "list" }, ...items.map((i) => el("li", {},
+            el("div", { class: "grow" }, el("span", { class: statusClass(authorityStatus(i)) }, authorityStatus(i)), el("div", {}, el("strong", {}, i.c.name)),
+              el("small", {}, [i.c.court, i.c.year, i.v.match ? i.v.match.citation : i.c.citation].filter(Boolean).join(" · "))),
+            el("button", { class: "btn light", type: "button", onclick: () => (i.v.match ? openJudgment(i.v.match) : searchFor(i.c.name, i.c.year)) }, i.v.match ? "Read judgment" : "Search"))))) : "");
+      }]);
+    }],
+  ];
   activeJobs[key] = createJob(progress, steps, ({ complete }) => {
     actions.replaceChildren(done.length ? reportActions(title, full) : "");
     if (complete && onComplete) onComplete(full());
@@ -127,48 +250,36 @@ function runReport({ key, out, title, brief, parts, webTask, language, onComplet
 }
 
 /* ---------- research ---------- */
-const ROLES = [
-  ["Law Student", "student"], ["Advocate / Lawyer", "advocate"], ["Judge / Judicial Officer", "judge"], ["Judicial Aspirant", "student"],
-  ["Legal Researcher / Academic", "academic"], ["Professor / Law Faculty", "academic"], ["Legal Intern / Trainee", "student"], ["Law Clerk / Research Assistant", "advocate"],
-  ["Government Legal Officer", "government"], ["Public Prosecutor", "government"], ["Defence Lawyer", "advocate"], ["Corporate / In-House Lawyer", "corporate"],
-  ["Legal Consultant", "advocate"], ["Police / Investigation", "government"], ["Arbitrator / Mediator", "judge"], ["NGO / Human Rights Researcher", "academic"],
-  ["Legal Journalist", "public"], ["Independent Researcher", "academic"], ["General Public", "public"],
-];
-const ROLE_RULES = {
-  student: "Student: explain provisions simply, define legal terms, separate ratio from obiter, give examples and moot or examination points, and end with further questions to read on.",
-  advocate: "Advocate: litigation focus; strong and weak grounds, both sides, binding before persuasive authority, procedure, limitation, objections and reliefs.",
-  judge: "Judicial: strictly neutral research note; separate questions of law and fact; examine every side equally; note bench strength and conflicting decisions; never predict or recommend an outcome.",
-  academic: "Academic: doctrinal analysis, historical development, comparative view where useful, legislative intent, conflicting opinions and research gaps.",
-  corporate: "Corporate: compliance duties, contracts and governance, regulatory and employment points, business risk and exposure.",
-  government: "Government or prosecution: public and administrative law, notifications and rules, investigation and prosecution points together with the defence case.",
-  public: "General public: plain language, rights and duties, the remedy and how to use it, and when a lawyer is needed.",
+const AREAS = ["Identify automatically", "Constitutional Law", "Criminal Law", "Civil Law", "Property Law", "Contract Law", "Family Law", "Company Law", "Labour and Employment Law", "Consumer Law", "Banking and Financial Law", "Taxation Law", "Administrative Law", "Environmental Law", "Intellectual Property Law", "Service Law", "Motor Accident Claims", "Revenue and Land Law"];
+const JURISDICTIONS = ["Not sure - identify it", "Supreme Court of India", "Himachal Pradesh High Court", "Another High Court", "District Court", "Sessions Court", "Magistrate Court", "Family Court", "Consumer Commission", "Tribunal"];
+
+/* The report layout is the same every time. */
+const H = {
+  1: "Part 1 - Executive summary", 2: "Part 2 - Facts and chronology", 3: "Part 3 - Issues for determination", 4: "Part 4 - Applicable statutes and provisions",
+  5: "Part 5 - Relevant case laws", 6: "Part 6 - Issue-wise legal analysis", 7: "Part 7 - Arguments for both sides", 8: "Part 8 - Evidence and documents",
+  9: "Part 9 - Procedure, limitation and remedies", 10: "Part 10 - Final legal opinion",
 };
-const PURPOSES = ["Learning / understanding law", "Case preparation", "Court / judicial analysis", "Assignment / moot court", "Research paper / dissertation", "Legal compliance", "Personal legal problem", "Legal drafting support"];
-const RESEARCH_TYPES = ["Fact-based", "Issue-wise", "Section-wise", "Bare Act", "Judgment", "Precedent", "Citation verification", "Procedural", "Comparative judgment", "Historical law", "Latest amendment", "Constitutional validity", "Defence", "Prosecution", "Petitioner", "Respondent", "Appeal / revision / review", "Remedy and relief"];
-const AREAS = ["Identify automatically", "Constitutional", "Criminal", "Criminal Procedure", "Evidence", "Civil Procedure", "Contract", "Property", "Family", "Company and Corporate", "Commercial", "Tax", "Cyber", "Labour and Employment", "Service", "Administrative", "Consumer", "Banking and Finance", "Cheque Bounce", "Arbitration", "Environmental", "Intellectual Property", "Human Rights", "Education", "Medical and Healthcare", "Motor Accident", "Competition", "Election", "Insolvency and Bankruptcy", "Immigration and Citizenship", "International", "Revenue and Land"];
-const JURISDICTIONS = ["Identify automatically", "District courts - Himachal Pradesh", "Himachal Pradesh High Court", "Supreme Court of India", "Another High Court", "Tribunal / Commission", "All India"];
-const DEPTHS = {
-  quick: [["Answer, law and next steps", "Short direct answer first; the Acts and sections that apply; the two or three most relevant authorities with what each held; main arguments for and against; next steps; what is uncertain."]],
-  deep: [
-    ["Executive summary, facts and issues", "Executive summary; material facts (mark them as stated by the user, not proven); missing facts; each legal issue framed precisely as a question of law or of fact."],
-    ["Statutes and precedents", "Applicable Acts, sections, rules and notifications with ingredients and any amendment, commencement or transition point. Then issue by issue: binding precedents first, then persuasive ones; for each, what was held, the bench strength if known, how it applies or is distinguished, and any overruling."],
-    ["Arguments on both sides", "Arguments in favour; arguments against; counter-arguments and rebuttals; evidentiary gaps; procedural objections."],
-    ["Procedure, remedies and conclusion", "Critical analysis; procedural options with limitation; reliefs and remedies; risks; reasoned conclusion with confidence level; research limitations; what to verify and in which official source."],
-  ],
-  exhaustive: [
-    ["Executive summary, facts and issues", "Executive summary; material facts (stated by the user, not proven); facts for and against; missing and disputed facts; every legal issue and sub-issue, law and fact separated."],
-    ["Statutory framework and amendments", "Constitutional provisions, Central and State Acts, sections, rules and notifications; ingredients in a table (ingredient | facts | gap); legislative history; amendments, commencement, repeal and saving provisions; which law governs on the relevant dates."],
-    ["Binding and persuasive precedents", "Issue by issue: Constitution Bench and Supreme Court authority, the jurisdictional High Court, then others. Say which bind this forum and why; conflicting lines; larger and smaller benches; anything overruled, reversed or distinguished."],
-    ["Judgment analysis", "For the three or four most important authorities: facts, procedural history, issues, arguments, reasoning, ratio, obiter, decision, provisions considered and later treatment. Leave out any point you are not sure of."],
-    ["Arguments, counter-arguments and evidence", "Best case for each side; counter-arguments and rebuttals; likely questions from the court; evidence required, burden and admissibility; alternative interpretations."],
-    ["Procedure, remedies and conclusion", "Forum and remedy options compared; procedural road map with limitation; interim relief; risks; reasoned conclusion with confidence level; research limitations; what to verify and in which official source."],
-  ],
+const PART_TASKS = {
+  1: "nature of the dispute; main legal question; area of law; important facts; preliminary legal position; main risks.",
+  2: "facts given; important dates and sequence (table: date | event); disputed facts; missing facts; assumptions. Keep what the user alleges apart from what is proved. If no facts were given, say so and treat it as a question of law.",
+  3: "each legal issue separately, numbered, each marked as a question of law or of fact.",
+  4: "for each provision: Act, section or article number, its title, essential ingredients, explanation, application, whether it is in force (with amendment, commencement, repeal and saving points), and which of old or new law applies on the relevant dates.",
+  5: "group as A. Binding supporting; B. Binding contrary; C. Persuasive supporting; D. Persuasive contrary; E. Distinguishable or overruled. For each: name, court, date, citation, issue, what was held, ratio, paragraphs, relevance, and check status. Leave a group out if it is empty, and say so.",
+  6: "for every issue: Issue; Applicable law; Judicial authorities (both ways); Legal principle; Application to facts; Arguments in favour; Arguments against; Evidence required; Reasoned finding.",
+  7: "Side A: submissions, grounds, provisions, judgments, expected objections. Side B: objections, contrary provisions and judgments, rebuttals.",
+  8: "documents and evidence available, missing and needed; why each matters; admissibility, electronic records and any certificate; burden and standard of proof; gaps. Use the evidence law that applies to the proceeding.",
+  9: "territorial, pecuniary and subject-matter jurisdiction; maintainability; limitation with the Article or special provision, its starting point, exclusions and the facts still needed; court fee; procedure; interim relief; appeal, revision and review.",
+  10: "strongest position; weakest position; main authorities; main risks; missing information; practical points; reasoned conclusion. No success percentage.",
 };
-const FILTERS = [["fCourt", "Court"], ["fJudge", "Judge"], ["fFrom", "From year"], ["fTo", "To year"], ["fBench", "Bench strength"], ["fAct", "Act"], ["fSection", "Section"], ["fCitation", "Citation"], ["fTopic", "Legal topic"], ["fStatus", "Judgment status"], ["fSource", "Research source"]];
+const part = (...numbers) => [numbers.map((n) => H[n]).join(", "), numbers.map((n) => `the heading "# ${H[n]}" followed by ${PART_TASKS[n]}`).join(" Then ")];
+const RESEARCH_PARTS = {
+  standard: [part(1, 2, 3, 4), part(5, 6, 7), part(8, 9, 10)],
+  deep: [part(1, 2, 3), part(4, 5), part(6, 7), part(8, 9, 10)],
+  comprehensive: [part(1, 2, 3), part(4), part(5), part(6), part(7, 8), part(9, 10)],
+};
 
 const RESEARCH_KEY = "nyayaai_research";
-const RESEARCH_FIELDS = ["rProject", "rQuestion", "rFacts", "rArea", "rForum", "rCaseType", "rSide", "rRelief", "rDepth", "rLevel", "rLanguage", "rCustom", ...FILTERS.map((f) => f[0])];
-const RESEARCH_GROUPS = ["rRoles", "rPurposes", "rTypes"];
+const RESEARCH_FIELDS = ["rQuestion", "rFacts", "rArea", "rForum", "rSide", "rDepth", "rLanguage"];
 function getResearch() {
   try {
     const list = JSON.parse(localStorage.getItem(RESEARCH_KEY) || "[]");
@@ -179,46 +290,45 @@ function setResearch(list) {
   try { localStorage.setItem(RESEARCH_KEY, JSON.stringify(list.slice(0, 50))); return true; }
   catch { alert("Could not save the research: browser storage is full. Delete older research or documents."); return false; }
 }
-const ticked = (id) => [...$(id).querySelectorAll("input:checked")].map((i) => i.value);
-const researchInputs = () => ({
-  ...Object.fromEntries(RESEARCH_FIELDS.map((id) => [id, $(id).value])),
-  ...Object.fromEntries(RESEARCH_GROUPS.map((id) => [id, ticked(id)])),
-});
+const researchInputs = () => Object.fromEntries(RESEARCH_FIELDS.map((id) => [id, $(id).value]));
+/* Saved research from the earlier form may hold choices that no longer exist; those are left as they are. */
 function fillResearch(inputs) {
-  for (const id of RESEARCH_FIELDS) if (inputs[id] !== undefined) $(id).value = inputs[id];
-  for (const id of RESEARCH_GROUPS) $(id).querySelectorAll("input").forEach((i) => (i.checked = (inputs[id] || []).includes(i.value)));
+  for (const id of RESEARCH_FIELDS) {
+    const node = $(id), value = inputs[id];
+    if (value === undefined) continue;
+    if (node.tagName !== "SELECT" || [...node.options].some((o) => o.value === value)) node.value = value;
+  }
 }
 
-function researchBrief() {
+let researchFiles = null;
+let analysisFiles = null;
+
+function researchBrief(attached) {
   const v = (id) => $(id).value.trim();
-  const roles = ticked("rRoles");
-  const modes = [...new Set(roles.map((r) => (ROLES.find((x) => x[0] === r) || [])[1]).filter(Boolean))];
-  const filters = FILTERS.filter(([id]) => v(id)).map(([id, label]) => `${label}: ${v(id)}`);
   return [
-    "Legal research under Indian law.",
-    roles.length || v("rCustom") ? "Reader: " + [...roles, v("rCustom")].filter(Boolean).join(", ") : "",
-    ...modes.map((m) => ROLE_RULES[m]),
-    `Explanation level: ${v("rLevel")}.`,
-    ticked("rPurposes").length ? "Purpose: " + ticked("rPurposes").join(", ") : "",
-    ticked("rTypes").length ? "Research types wanted: " + ticked("rTypes").join(", ") : "",
-    `Area of law: ${v("rArea")}\nCourt / jurisdiction: ${v("rForum")}\nCase type: ${v("rCaseType") || "identify it"}\nActing for: ${v("rSide")}\nRelief wanted: ${v("rRelief") || "not stated"}`,
-    filters.length ? "Restrict the research to these filters, and say plainly where you cannot confirm that an authority meets one:\n" + filters.join("\n") : "",
-    `Research question: ${v("rQuestion")}\nFacts stated by the user (not proven): ${v("rFacts") || "none"}`,
+    "Legal research under Indian law for a law student or advocate.",
+    `Area of law: ${v("rArea")}\nCourt / jurisdiction: ${v("rForum")}\nSide: ${v("rSide")}`,
+    `Research topic or question: ${v("rQuestion")}\nFacts stated by the user (not proven): ${v("rFacts") || "none given"}`,
+    attached,
   ].filter(Boolean).join("\n");
 }
 
 function runResearch(event) {
   event.preventDefault();
-  if (!$("rQuestion").value.trim() || !canStart("research")) return;
-  const brief = researchBrief();
+  if (!$("rQuestion").value.trim()) return;
+  if (researchFiles.busy()) { $("webNote").textContent = "Wait for the file to finish uploading."; return; }
+  if (!canStart("research")) return;
+  const depth = DEPTHS[$("rDepth").value] ? $("rDepth").value : "deep";
+  const brief = researchBrief(researchFiles.text());
   const inputs = researchInputs();
   const id = newId();
   $("followUp").hidden = true;
-  runReport({
-    key: "research", out: $("researchOut"), title: "Legal research report", brief, parts: DEPTHS[$("rDepth").value], language: $("rLanguage").value,
+  runEngine({
+    key: "research", out: $("researchOut"), title: "Legal research report", brief, language: $("rLanguage").value, files: researchFiles.files(),
+    question: `${inputs.rQuestion}\n${inputs.rFacts}`.trim(), reads: DEPTHS[depth].reads, parts: RESEARCH_PARTS[depth],
     webTask: "Search the web for this research question. Prefer India Code, the e-Gazette, Supreme Court, High Court and eCourts websites. Report only what the pages show: current text or amendments, recent decisions (name, court, date, what was held) and anything overruled or changed. Say clearly if nothing reliable was found.",
     onComplete: (markdown) => {
-      const entry = { id, project: inputs.rProject.trim(), title: inputs.rQuestion.trim().slice(0, 120), at: new Date().toISOString(), inputs, markdown };
+      const entry = { id, title: inputs.rQuestion.trim().slice(0, 120), at: new Date().toISOString(), inputs, markdown };
       if (setResearch([entry, ...getResearch().filter((x) => x.id !== id)])) renderHistory();
       showFollowUp(entry);
     },
@@ -275,24 +385,29 @@ function openResearch(entry) {
 
 /* ---------- full case analysis: facts only ---------- */
 const ANALYSIS_PARTS = [
-  ["Part 1 - Case summary and facts", "Case summary; nature and type of case (civil, criminal, constitutional, family, property or other) and present stage if it can be told; parties and their legal positions; chronology as a table (date | event | proof | significance); admitted and disputed facts; missing facts and why each matters; contradictions and gaps."],
-  ["Part 2 - Legal analysis", "Applicable Acts and sections; legal ingredients in a table (ingredient | facts | gap); issues for determination; possible causes of action; jurisdiction and proper court; maintainability; limitation; procedural requirements; relevant principles; relevant judgments with what each held."],
-  ["Part 3 - Evidence analysis", "Evidence found in the facts; evidence required; burden of proof and presumptions; admissibility, including any certificate for electronic records; witnesses; strengths and weaknesses; missing documents; how to collect each item lawfully."],
-  ["Part 4 - Arguments of both sides", "Best arguments for each party; likely objections; counter-arguments; precedents each side would use; likely questions from the court; witness examination strategy; interim applications open to either side."],
-  ["Part 5 - Strategy and final opinion", "Best legal strategy; alternative remedies; reliefs; documents required; filing procedure; risks; recommended next steps; final preliminary opinion (strong / arguable / weak) with reasons and what further information could change it."],
+  ["1. Understanding the case", "heading \"# 1. Understanding the case\": nature of dispute and proceeding; parties and their relationship; cause of action; place and present stage; relief. A table of facts (fact | admitted, alleged, disputed or inferred | material or not). A chronology table (date | event | person | evidence | legal significance), writing \"Date not provided\" where there is none. Missing information (what; why it matters; who has it; how to get it lawfully; which issue it affects). Contradictions, only where the material shows one."],
+  ["2. Law and jurisdiction", "heading \"# 2. Law and jurisdiction\": each applicable provision with Act, section, subsection, heading, ingredients and application; an ingredients table (ingredient | required by law | supporting facts | missing evidence | assessment); old or new law according to the dates; territorial, subject-matter and pecuniary jurisdiction; the proper court or forum; limitation."],
+  ["3. Judgments", "heading \"# 3. Judgments\": a table (case | court | citation | principle | relevance | check status), then for each judgment with an EXTRACT: facts, issue, held, ratio, paragraphs, which party it helps and how it can be distinguished."],
+  ["4. Issue-wise analysis and arguments", "heading \"# 4. Issue-wise analysis and arguments\": for every issue use ISSUE, RULE, APPLICATION, CONCLUSION; then the first party's argument, the second party's argument, counter-argument, evaluation and preliminary finding. Treat both sides with equal care."],
+  ["5. Evidence and witnesses", "heading \"# 5. Evidence and witnesses\": an evidence table (evidence | supports | weakness | legal admissibility | further action); electronic evidence and any certificate under section 63 BSA where it applies; burden and standard of proof and presumptions; for each witness: role, relevance, questions in chief, in cross-examination and in re-examination, with the purpose of the important ones. Do not invent what a witness has said."],
+  ["6. Remedies, strategy and final opinion", "heading \"# 6. Remedies, strategy and final opinion\": each available remedy with provision, forum, stage, limitation, documents, grounds and likely objections; strategy for each party; whether settlement, mediation or compounding is legally open; final opinion with one label - Strong, Moderately Strong, Arguable, Weak or Insufficient Information - with reasons, what could change it, and next steps."],
 ];
 function runAnalysis(event) {
   event.preventDefault();
   const facts = $("vFacts").value.trim();
-  if (!facts || !canStart("analysis")) return;
+  if (!facts) return;
+  if (analysisFiles.busy()) { $("aNote").textContent = "Wait for the file to finish uploading."; return; }
+  if (!canStart("analysis")) return;
+  const attached = analysisFiles.text();
   const brief = `Full case analysis under Indian law. The user has given only the facts. Identify for yourself the nature of the case, parties, forum, stage, area of law, provisions, issues, remedies, jurisdiction and limitation from those facts.
 Do not invent any fact or evidence. Where information is missing, say what is missing and why it matters, go on with what is there, and label every assumption and conditional conclusion. Do not ask the user questions first.
 If the user's side cannot be told from the facts, assess every side neutrally. Never support one party blindly. Do not give a percentage chance of success. Write so that a person without legal training can follow it.
 Apply the old or new criminal law according to the dates of the events and the stage of proceedings; do not assume the new law applies.
 
 FACTS (stated by the user, not proven):
-${facts}`;
-  runReport({ key: "analysis", out: $("analysisOut"), title: "Full case analysis", brief, parts: ANALYSIS_PARTS,
+${facts}${attached ? "\n\n" + attached : ""}`;
+  runEngine({ key: "analysis", out: $("analysisOut"), title: "Full case analysis", brief, parts: ANALYSIS_PARTS, reads: 4, question: facts,
+    language: $("aLanguage").value, files: analysisFiles.files(),
     webTask: "Search the web for the law on the points in issue in this case. Prefer India Code, the e-Gazette, Supreme Court, High Court and eCourts websites. Report only what the pages show: recent decisions (name, court, date, what was held) and any amendment or overruling that affects this case. Say clearly if nothing reliable was found." });
 }
 
@@ -318,7 +433,7 @@ const LINE = (text, key) => [...String(text).matchAll(new RegExp("^[\\s>*-]*\\**
 /* Cut STATUTE:/BOOK:/JOURNAL:/OTHER: lines out of the text and collect them for the index of authorities. */
 function takeAuthorities(text, into) {
   return text.split("\n").filter((line) => {
-    const m = line.match(/^[\s>*-]*\**\s*(STATUTE|BOOK|JOURNAL|OTHER)\s*:\**\s*(.+)$/i);
+    const m = line.match(/^[\s>*-]*\**\s*(STATUTE|CONSTITUTION|RULE|BOOK|JOURNAL|OTHER)\s*:\**\s*(.+)$/i);
     if (!m) return true;
     const item = m[2].replace(/\*/g, "").trim();
     if (item && item !== "-" && !/^(nil|none)$/i.test(item)) into[m[1].toUpperCase()].add(item);
@@ -342,7 +457,7 @@ function numberParagraphs(html) {
 
 function assembleMemorial(info, side, parts, issues, cases, auth) {
   const ON = `MEMORIAL ON BEHALF OF THE ${side.toUpperCase()}`;
-  const cover = centre("p", "TEAM CODE: [TEAM CODE]") + centre("p", "[NAME OF THE MOOT COURT COMPETITION, YEAR]") + centre("h1", "BEFORE THE HON'BLE " + info.court.toUpperCase()) +
+  const cover = centre("p", "TEAM CODE: " + (info.team || "[TEAM CODE]")) + centre("p", (info.competition || "[NAME OF THE MOOT COURT COMPETITION, YEAR]").toUpperCase()) + centre("h1", "BEFORE THE HON'BLE " + info.court.toUpperCase()) +
     centre("p", info.number) + centre("p", "IN THE MATTER OF:") + centre("h2", info.petitioner.toUpperCase()) + centre("p", "... PETITIONER / APPELLANT") + centre("p", "VERSUS") +
     centre("h2", info.respondent.toUpperCase()) + centre("p", "... RESPONDENT") + centre("h1", ON) + centre("p", "COUNSEL FOR THE " + side.toUpperCase());
   const heads = ["List of Abbreviations", "Index of Authorities", "Statement of Jurisdiction", "Statement of Facts", "Issues Raised", "Summary of Arguments", "Arguments Advanced", "Prayer"];
@@ -355,7 +470,7 @@ function assembleMemorial(info, side, parts, issues, cases, auth) {
   });
   const plainList = (set) => (set.size ? "<ol>" + [...set].sort().map((x) => "<li>" + esc(x) + "</li>").join("") + "</ol>" : "<p>Nil.</p>");
   const index = centre("h1", "INDEX OF AUTHORITIES") + "<h2>Table of Cases</h2>" + (caseRows.length ? table([["Case", "Citation", "Court and year"], ...caseRows]) : "<p>Nil.</p>") +
-    "<h2>Statutes and Bare Acts</h2>" + plainList(auth.STATUTE) + "<h2>Books</h2>" + plainList(auth.BOOK) + "<h2>Journals and Articles</h2>" + plainList(auth.JOURNAL) + "<h2>Other Legal Authorities</h2>" + plainList(auth.OTHER);
+    "<h2>Statutes and Acts</h2>" + plainList(auth.STATUTE) + "<h2>Constitutional Provisions</h2>" + plainList(auth.CONSTITUTION) + "<h2>Rules and Regulations</h2>" + plainList(auth.RULE) + "<h2>Books and Commentaries</h2>" + plainList(auth.BOOK) + "<h2>Journals and Articles</h2>" + plainList(auth.JOURNAL) + "<h2>Other Legal Authorities</h2>" + plainList(auth.OTHER);
   const args = numberParagraphs(issues.map((x, i) => centre("h2", `ISSUE ${i + 1}`) + centre("p", x.toUpperCase()) + mdToHtml(parts.arguments[i] || "")).join(""));
   return [
     cover, toc,
@@ -379,7 +494,8 @@ function runMemorial(facts, chosen) {
   const progress = el("div");
   const results = el("div");
   out.replaceChildren(progress, results);
-  const info = { court: "[COURT]", number: "[CASE TYPE] NO. ______ OF 20__", petitioner: "[PETITIONER]", respondent: "[RESPONDENT]", provision: "" };
+  const given = { competition: $("mCompetition").value.trim(), team: $("mTeam").value.trim(), number: $("mNumber").value.trim() };
+  const info = { court: "[COURT]", number: "[CASE TYPE] NO. ______ OF 20__", petitioner: "[PETITIONER]", respondent: "[RESPONDENT]", provision: "", competition: given.competition, team: given.team };
   let issues = [];
   const language = "English";
   const base = () => `Moot proposition:\n${facts}\n\nCourt: ${info.court}\nPetitioner / Appellant: ${info.petitioner}\nRespondent: ${info.respondent}\nIssues:\n${issues.map((x, i) => `${i + 1}. ${x}`).join("\n")}`;
@@ -400,6 +516,7 @@ ISSUE: each issue as a question beginning "Whether" (2 to 4 lines; use the issue
 ${facts}`, signal);
     for (const [key, field] of [["COURT", "court"], ["NUMBER", "number"], ["PETITIONER", "petitioner"], ["RESPONDENT", "respondent"]]) info[field] = LINE(text, key)[0] || info[field];
     info.court = info.court.replace(/^(before )?(the )?(hon'?ble )?/i, "");
+    if (given.number) info.number = given.number.toUpperCase();
     issues = LINE(text, "ISSUE").slice(0, 4);
     if (!issues.length) throw new Error("No issues could be framed. Add more detail to the problem and retry.");
     addSideSteps();
@@ -411,7 +528,7 @@ ${facts}`, signal);
     for (const side of sides) {
       const parts = { arguments: [] };
       const cases = new Map();
-      const auth = { STATUTE: new Set(), BOOK: new Set(), JOURNAL: new Set(), OTHER: new Set() };
+      const auth = { STATUTE: new Set(), CONSTITUTION: new Set(), RULE: new Set(), BOOK: new Set(), JOURNAL: new Set(), OTHER: new Set() };
       const role = `You are drafting ONLY for the ${side}. Analyse this side's position independently and argue it as strongly as the law allows.`;
       steps.push([`${side}: jurisdiction and statement of facts`, async (signal) => {
         const text = await ask(`${base()}\n\n${role}\nWrite two sections, each starting with its marker line exactly.
@@ -437,7 +554,7 @@ Under C, include only judgments directly on this point (with any strong contrary
 **Relevance to the Present Case:** ...
 **Application:** ...
 Say whether it is binding or persuasive. ${MEMO_RULES}
-After the text add, each on its own line: CASE: case name | court | year | citation or - for every case used; STATUTE: name of each Act or Constitution provision relied on; BOOK:, JOURNAL: or OTHER: only for a work you actually relied on and are certain exists.`, signal);
+After the text add, each on its own line: CASE: case name | court | year | citation or - for every case used; STATUTE: name of each Act relied on; CONSTITUTION: each Article relied on; RULE: each rule or regulation relied on; BOOK:, JOURNAL: or OTHER: only for a work you actually relied on and are certain exists.`, signal);
         parts.arguments[i] = takeAuthorities(takeCases(text, cases), auth);
       }]));
       steps.push([`${side}: summary, prayer and assembling the memorial`, async (signal) => {

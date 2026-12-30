@@ -150,6 +150,9 @@ details.panel{margin:0 0 14px}
 .voice[data-state=speaking] .orb{animation:breathe .9s ease-in-out infinite}
 .voice[data-state=thinking] .orb{opacity:.6}
 .voice-reply{max-width:560px;max-height:30vh;overflow:auto;margin:0}
-body.voice-open .topbar,body.voice-open main{visibility:hidden}
+.voice .gear{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:20px;cursor:pointer;line-height:1}
+.voice .vset{position:absolute;top:62px;right:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;width:230px;text-align:left;box-shadow:0 8px 24px #0b214726}
+.voice .vset label{font-size:13px;margin:0 0 8px}
+.voice .vset select{margin-top:2px}
 @keyframes breathe{50%{box-shadow:0 0 0 18px #1d4ed82e}}
 @media(prefers-reduced-motion:reduce){.voice .orb{animation:none!important}}

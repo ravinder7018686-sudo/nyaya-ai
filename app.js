@@ -563,90 +563,6 @@ function discardAI() {
   $("aiStatus").textContent = "";
 }
 
-/* ---------- assistant ---------- */
-let chat = [];
-let chatRun = 0;
-function loadChat() {
-  try { chat = JSON.parse(sessionStorage.getItem(CHAT_KEY) || "[]"); } catch { chat = []; }
-  renderChat();
-}
-const keepChat = () => { try { sessionStorage.setItem(CHAT_KEY, JSON.stringify(chat.slice(-40))); } catch {} };
-
-function bubble(role, text, actions) {
-  const node = el("div", { class: "msg " + role });
-  if (role === "user") node.textContent = text;
-  else {
-    const body = el("div", { class: "prose" });
-    body.innerHTML = mdToHtml(text);
-    node.append(body);
-    if (actions) {
-      const copy = el("button", { class: "btn light", type: "button" }, "Copy");
-      copy.addEventListener("click", () => copyText(text, copy));
-      node.append(el("div", { class: "row" }, copy, el("button", { class: "btn light", type: "button", onclick: () => openNewDoc("Assistant answer", mdToHtml(text)) }, "Save")));
-    }
-  }
-  return node;
-}
-function renderChat() {
-  $("messages").replaceChildren(
-    bubble("ai", "Ask me about Indian law, a section, a case or a procedure.", false),
-    ...chat.map((m) => bubble(m.role, m.text, m.role === "ai")));
-  $("messages").scrollTop = $("messages").scrollHeight;
-}
-const historyText = (items, limit = 8000) => items.map((m) => (m.role === "user" ? "User: " : "Assistant: ") + m.text.slice(0, 2500)).join("\n").slice(-limit);
-
-async function sendChat(event) {
-  event.preventDefault();
-  const prompt = $("chatInput").value.trim();
-  if (!prompt || $("sendChat").disabled) return;
-  const context = historyText(chat.slice(-8));
-  const run = chatRun;
-  $("chatInput").value = "";
-  $("sendChat").disabled = true;
-  const question = bubble("user", prompt);
-  const waiting = bubble("ai", "Thinking…", false);
-  waiting.classList.add("thinking");
-  $("messages").append(question, waiting);
-  $("messages").scrollTop = $("messages").scrollHeight;
-  try {
-    const web = features.webSearch && $("chatWeb").checked;
-    const data = await askAIData("Legal Assistant", `${prompt}\n\n(Give the direct answer first, then the legal basis with Act and section, the exceptions, and what should be checked. If something is uncertain or may have changed, say so. ${CASE_LINE})`, { context, quality: "high", web });
-    if (run !== chatRun) return;
-    const cases = new Map();
-    let answer = takeCases(data.answer, cases);
-    if (data.truncated) answer += "\n\n[Output reached the length limit. Ask for the remaining part.]";
-    if (cases.size) {
-      await loadIndex();
-      answer += "\n\n" + checkedList(cases).markdown;
-    }
-    if (web && data.sources && data.sources.length) answer += "\n\n## Pages used by the web search\n\n" + data.sources.map((x) => `- ${x.title}`).join("\n");
-    if (run !== chatRun) return;
-    chat.push({ role: "user", text: prompt }, { role: "ai", text: answer });
-    keepChat();
-    renderChat();
-    if (web) {
-      const box = el("div");
-      showWeb(box, data, "Web sources");
-      $("messages").append(box);
-      $("messages").scrollTop = $("messages").scrollHeight;
-    }
-  } catch (e) {
-    if (run !== chatRun) return;
-    waiting.textContent = "Error: " + e.message;
-    waiting.classList.remove("thinking");
-    waiting.classList.add("error");
-    if (!$("chatInput").value) $("chatInput").value = prompt;
-  } finally {
-    $("sendChat").disabled = false;
-  }
-}
-function clearChat() {
-  chatRun++;
-  chat = [];
-  keepChat();
-  renderChat();
-}
-
 /* ---------- moot practice ---------- */
 let practice = [];
 let practiceRun = 0;
@@ -931,7 +847,6 @@ async function installApp() {
 }
 
 /* ---------- start ---------- */
-const checkboxes = (values) => values.map((v) => el("label", { class: "chip" }, el("input", { type: "checkbox", value: v }), v));
 function start() {
   $("moduleGrid").replaceChildren(...MODULES.map(([id, icon, name, desc]) => el("a", { class: "tile", href: "#" + id }, el("span", { "aria-hidden": "true" }, icon), el("strong", {}, name), el("small", {}, desc))));
   fill($("dForum"), [["", "Select…"], ...FORUMS.map((f) => [f.id, f.name])]);
@@ -939,10 +854,9 @@ function start() {
   fill($("tCategory"), [["", "All categories"], ...categories().map((c) => [c, catLabel(c)])]);
   fill($("rArea"), AREAS.map((a) => [a, a]));
   fill($("rForum"), JURISDICTIONS.map((a) => [a, a]));
-  $("rRoles").replaceChildren(...checkboxes(ROLES.map((r) => r[0])));
-  $("rPurposes").replaceChildren(...checkboxes(PURPOSES));
-  $("rTypes").replaceChildren(...checkboxes(RESEARCH_TYPES));
-  $("rFilters").replaceChildren(...FILTERS.map(([id, label]) => el("label", {}, label, el("input", { id }))));
+  researchFiles = attachBox($("rAttach"));
+  analysisFiles = attachBox($("aAttach"));
+  setupAssistant();
   $("sourceList").replaceChildren(...SOURCES.map(([name, url]) => el("li", {}, el("span", { class: "grow" }, name), extLink(url, "Open"))));
   $("backBtn").addEventListener("click", goBack);
   $("policies").innerHTML = POLICIES;
@@ -957,7 +871,6 @@ function start() {
   window.addEventListener("pagehide", flushSave);
 
   $("chatForm").addEventListener("submit", sendChat);
-  $("chatInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(pointer:fine)").matches) { e.preventDefault(); $("chatForm").requestSubmit(); } });
   $("newChat").addEventListener("click", clearChat);
 
   $("researchForm").addEventListener("submit", runResearch);
@@ -1026,7 +939,6 @@ function start() {
   $("tCategory").addEventListener("change", renderTemplates);
   $("tSearch").addEventListener("input", renderTemplates);
   $("followForm").addEventListener("submit", followUpResearch);
-  $("clearFilters").addEventListener("click", () => FILTERS.forEach(([id]) => ($(id).value = "")));
   $("installBtn").addEventListener("click", installApp);
 
   $("exportData").addEventListener("click", exportData);

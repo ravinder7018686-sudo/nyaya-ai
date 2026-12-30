@@ -32,15 +32,42 @@ function loadIndex() {
 const hasWord = (j, w) => j.set.has(w) || (w.length >= 5 && j.words.some((x) => x.startsWith(w)));
 const sameCite = (j, c) => c && (normCite(j.citation) === c || normCite(j.neutral) === c);
 
-function searchIndex(query, year) {
+/* Edit distance, used only when an exact search finds nothing (so "shabano" can find "Shah Bano"). */
+function lev(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let k = 1; k <= b.length; k++) cur[k] = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function fuzzyHas(j, w) {
+  if (hasWord(j, w)) return true;
+  if (w.length < 5) return false;
+  const tol = w.length >= 9 ? 2 : 1;
+  const ws = j.words;
+  for (let i = 0; i < ws.length; i++) {
+    if (Math.abs(ws[i].length - w.length) <= tol && lev(ws[i], w) <= tol) return true;
+    // two words written as one, e.g. "shabano" for "Shah Bano"
+    if (i + 1 < ws.length) {
+      const joined = ws[i] + ws[i + 1];
+      if (Math.abs(joined.length - w.length) <= tol && lev(joined, w) <= tol) return true;
+    }
+  }
+  return false;
+}
+
+function searchIndex(query, year, fuzzy = false) {
   const pool = year ? judgmentIndex.filter((j) => String(j.date).endsWith(year) || String(j.year) === year) : judgmentIndex;
   const cite = normCite(query);
   if (/\d/.test(query) && /scr|insc/.test(cite)) return { exact: true, results: pool.filter((j) => sameCite(j, cite)).slice(0, 30) };
   const words = nameWords(query);
   if (!words.length) return { exact: false, results: [] };
   const scored = [];
+  const has = fuzzy ? fuzzyHas : hasWord;
   for (const j of pool) {
-    const hits = words.filter((w) => hasWord(j, w)).length;
+    const hits = words.filter((w) => has(j, w)).length;
     if (hits / words.length >= 0.75) scored.push([hits === words.length ? 1 : 0, hits * 10 - j.words.length * 0.1, j]);
   }
   scored.sort((a, b) => b[0] - a[0] || b[1] - a[1] || b[2].year - a[2].year);
@@ -298,7 +325,8 @@ async function findCase(event) {
     const scr = query.match(/^\W*((?:19|20)\d{2})\W+(?:supp\W+)?\(?(\d{1,2})\)?\W*s\W?c\W?r\W*(\d{1,4})\W*$/i);
     let found = 0;
     if (judgmentIndex.length) {
-      const { exact, results } = searchIndex(query, year);
+      let { exact, results } = searchIndex(query, year);
+      if (!results.length) ({ exact, results } = searchIndex(query, year, true));
       found = results.length;
       parts.push(el("div", { class: "panel" }, el("h2", {}, found ? `${found}${found === 30 ? "+" : ""} Supreme Court record(s)` : "Not found in the Supreme Court record"),
         found && !exact ? el("p", { class: "banner" }, "No record has all those words. These are near matches.") : null,

@@ -1,7 +1,7 @@
 /* NyayaAI offline support. Fresh files are used when online; the saved copy only when there is no connection.
    Only files of this website are kept. Questions, answers and judgment PDFs are never cached here. */
-const CACHE = "nyayaai-shell-9";
-const SHELL = ["./", "index.html", "styles.css?v=9", "data.js?v=9", "docx.js?v=9", "cases.js?v=9", "legal.js?v=9", "assistant.js?v=9", "app.js?v=9", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "nyayaai-shell-10";
+const SHELL = ["./", "index.html", "styles.css?v=10", "data.js?v=10", "docx.js?v=10", "cases.js?v=10", "legal.js?v=10", "assistant.js?v=10", "app.js?v=10", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

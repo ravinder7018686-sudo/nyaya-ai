@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NyayaAI">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <header class="topbar">
@@ -44,15 +44,12 @@
 </section>
 
 <section class="page" id="page-assistant" hidden>
-  <div class="head"><h1>Legal Assistant</h1><div class="row"><button class="btn light" id="voiceStart" type="button">Voice chat</button><button class="btn light" id="newChat" type="button">New chat</button></div></div>
-  <p class="hint">AI-generated answers. Not a verified source. Do not enter confidential client details.</p>
+  <div class="head"><h1>Legal Assistant</h1><div class="row"><button class="btn light" id="voiceStart" type="button">Voice chat</button><button class="btn light small" id="newChat" type="button">New chat</button></div></div>
   <div class="chat">
     <div class="messages" id="messages" aria-live="polite"></div>
     <p class="status" id="chatStatus" role="status"></p>
-    <label class="check web-toggle" id="chatWebWrap" hidden><input type="checkbox" id="chatWeb"> Search the web for this question</label>
     <div class="attach-wrap" id="chatAttach"></div>
     <form class="composer" id="chatForm">
-      <button class="btn light mic" id="chatMic" type="button" aria-label="Speak your question" aria-pressed="false">Mic</button>
       <textarea id="chatInput" rows="2" aria-label="Your question"></textarea>
       <button class="btn" id="sendChat" type="submit">Send</button>
     </form>
@@ -301,11 +298,11 @@
 </div>
 <div id="printArea" class="prose"></div>
 <noscript>NyayaAI needs JavaScript.</noscript>
-<script src="data.js?v=9"></script>
-<script src="docx.js?v=9"></script>
-<script src="cases.js?v=9"></script>
-<script src="legal.js?v=9"></script>
-<script src="assistant.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="data.js?v=10"></script>
+<script src="docx.js?v=10"></script>
+<script src="cases.js?v=10"></script>
+<script src="legal.js?v=10"></script>
+<script src="assistant.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://mute-glade-dd87nyayaai-api.ravinder7018686.workers.dev; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://mute-glade-dd87nyayaai-api.ravinder7018686.workers.dev; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b2147">
 <meta name="description" content="NyayaAI - Indian legal workspace for law students and advocates">
@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NyayaAI">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 <header class="topbar">
@@ -44,48 +44,53 @@
 </section>
 
 <section class="page" id="page-assistant" hidden>
-  <div class="head"><h1>Legal Assistant</h1><button class="btn light" id="newChat">New chat</button></div>
-  <p class="hint">AI-generated legal information, not a verified source. Do not enter confidential client details.</p>
-  <div class="chat"><div class="messages" id="messages" aria-live="polite"></div>
+  <div class="head"><h1>Legal Assistant</h1><div class="row"><button class="btn light" id="voiceStart" type="button">Voice chat</button><button class="btn light" id="newChat" type="button">New chat</button></div></div>
+  <p class="hint">AI-generated answers. Not a verified source. Do not enter confidential client details.</p>
+  <div class="chat">
+    <div class="messages" id="messages" aria-live="polite"></div>
+    <p class="status" id="chatStatus" role="status"></p>
     <label class="check web-toggle" id="chatWebWrap" hidden><input type="checkbox" id="chatWeb"> Search the web for this question</label>
-    <form class="composer" id="chatForm"><textarea id="chatInput" rows="2" aria-label="Your question"></textarea><button class="btn" id="sendChat">Send</button></form>
+    <div class="attach-wrap" id="chatAttach"></div>
+    <form class="composer" id="chatForm">
+      <button class="btn light mic" id="chatMic" type="button" aria-label="Speak your question" aria-pressed="false">Mic</button>
+      <textarea id="chatInput" rows="2" aria-label="Your question"></textarea>
+      <button class="btn" id="sendChat" type="submit">Send</button>
+    </form>
+  </div>
+  <details class="panel"><summary>Voice settings</summary>
+    <div class="cols">
+      <label>Voice<select id="vGender"><option value="female">Female</option><option value="male">Male</option></select></label>
+      <label>Speaking speed<select id="vSpeed"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.2">Faster</option></select></label>
+      <label>Voice quality<select id="vNatural"><option value="natural">Natural (needs internet)</option><option value="device">This device's voice</option></select></label>
+      <label>I speak<select id="vLang"><option value="hi-IN">Hindi or Hinglish</option><option value="en-IN">English (India)</option></select></label>
+    </div>
+    <p class="hint">Hindi and Hinglish speech work best with the Hindi setting. A voice choice may not be exact on every device.</p>
+  </details>
+  <div class="voice" id="voicePanel" data-state="idle" hidden role="dialog" aria-modal="true" aria-label="Voice conversation">
+    <p class="status" id="voiceState"></p>
+    <button class="orb" id="voiceOrb" type="button" aria-label="Start, send or interrupt"></button>
+    <p class="hint" id="voiceHeard"></p>
+    <p class="voice-reply" id="voiceReply"></p>
+    <p class="status" id="voiceNote" role="status"></p>
+    <div class="row"><button class="btn light" id="voiceMute" type="button" aria-pressed="false">Mute</button><button class="btn danger" id="voiceEnd" type="button">End</button></div>
   </div>
 </section>
 
 <section class="page" id="page-research" hidden>
   <div class="head"><h1>Legal Research</h1></div>
   <form class="panel" id="researchForm">
-    <details><summary>Professional profile (optional)</summary>
-      <p class="hint">Choose any that fit. Nothing is locked and no proof is needed.</p>
-      <div class="chips" id="rRoles"></div>
-      <label>Other profession or background<input id="rCustom"></label>
-    </details>
-    <label>Research question<textarea id="rQuestion" rows="3" required></textarea></label>
-    <label>Facts of the case with dates<textarea id="rFacts" rows="5"></textarea></label>
+    <label>Research topic or question<textarea id="rQuestion" rows="3" required placeholder="e.g. Whether a gift deed can be revoked for ingratitude in Himachal Pradesh"></textarea></label>
+    <label>Facts, with dates (optional)<textarea id="rFacts" rows="5" placeholder="Write the facts if your question depends on them."></textarea></label>
+    <div class="attach-wrap" id="rAttach"></div>
     <div class="cols">
       <label>Area of law<select id="rArea"></select></label>
       <label>Court / jurisdiction<select id="rForum"></select></label>
-      <label>Case type<input id="rCaseType"></label>
       <label>You act for<select id="rSide"><option>Not decided / neutral</option><option>Petitioner / Plaintiff / Complainant</option><option>Respondent / Defendant / Accused</option></select></label>
-      <label>Relief you want<input id="rRelief"></label>
-      <label>Project or folder name<input id="rProject"></label>
-    </div>
-    <details><summary>Research purpose and type</summary>
-      <h3>Purpose</h3><div class="chips" id="rPurposes"></div>
-      <h3>Type of research</h3><div class="chips" id="rTypes"></div>
-    </details>
-    <div class="cols">
-      <label>Depth<select id="rDepth"><option value="quick">Quick - short answer</option><option value="deep" selected>Deep - 4 parts</option><option value="exhaustive">Exhaustive - 6 parts</option></select></label>
-      <label>Explanation level<select id="rLevel"><option>Simple</option><option selected>Professional</option><option>Advanced</option></select></label>
+      <label>Depth<select id="rDepth"><option value="standard">Standard</option><option value="deep" selected>Deep</option><option value="comprehensive">Comprehensive</option></select></label>
       <label>Output language<select id="rLanguage"><option>English</option><option>Hindi</option><option>Hinglish</option></select></label>
     </div>
-    <details><summary>Advanced filters</summary>
-      <div class="cols" id="rFilters"></div>
-      <p class="hint">These guide the research. They are not a database filter, so check each authority against them.</p>
-      <button class="btn light" type="button" id="clearFilters">Clear filters</button>
-    </details>
     <div class="row"><button class="btn">Start research</button></div>
-    <p class="hint" id="webNote"></p>
+    <p class="hint" id="webNote">Each judgment named is looked for in the Supreme Court record and its PDF is read. Cases not in that record are marked, not treated as verified. High Court and tribunal judgments are not checked automatically.</p>
   </form>
   <div id="researchOut"></div>
   <div class="panel" id="followUp" hidden>
@@ -168,7 +173,10 @@
   <form class="panel" id="analysisForm">
     <p>Enter the facts of your case. NyayaAI will identify the legal issues, applicable laws, relevant judgments, evidence requirements and possible legal strategies automatically.</p>
     <label>Full facts of the case<textarea id="vFacts" rows="12" required placeholder="Write or paste all facts of your case here. Include dates, events, parties, disputes, police actions, court proceedings and any other relevant information, if available. You can write in English, Hindi or Hinglish."></textarea></label>
+    <div class="attach-wrap" id="aAttach"></div>
+    <label>Output language<select id="aLanguage"><option>English</option><option>Hindi</option><option>Hinglish</option></select></label>
     <button class="btn">ANALYSE FULL CASE</button>
+    <p class="status" id="aNote" role="status"></p>
     <p class="hint">Prepared in 5 parts in the language chosen at the top. Keep this page open until it finishes.</p>
   </form>
   <div id="analysisOut"></div>
@@ -182,6 +190,13 @@
       <label>Side<select id="mSide"><option>Petitioner / Appellant</option><option>Respondent</option><option>Both sides</option></select></label>
       <label>Prepare<select id="mOutput"><option>Problem analysis</option><option>Legal issues</option><option>Petitioner arguments</option><option>Respondent arguments</option><option>Memorial draft</option><option>Oral submissions</option><option>Rebuttals</option><option>Judge questions with suggested answers</option><option>Case law research leads</option></select></label>
     </div>
+    <details><summary>Memorial cover details (optional)</summary>
+      <div class="cols">
+        <label>Team code<input id="mTeam" placeholder="As given by the competition"></label>
+        <label>Competition name and year<input id="mCompetition"></label>
+        <label>Case number<input id="mNumber" placeholder="e.g. WRIT PETITION (CIVIL) NO. 123 OF 2026"></label>
+      </div>
+    </details>
     <p class="hint">Memorial draft makes a full memorial in formal English. Both sides gives two separate documents and takes several minutes.</p>
     <div class="row"><button class="btn">Prepare material</button><button class="btn light" type="button" id="practiceStart">Start practice mode</button></div>
   </form>
@@ -289,10 +304,11 @@
 </main>
 <div id="printArea" class="prose"></div>
 <noscript>NyayaAI needs JavaScript.</noscript>
-<script src="data.js?v=8"></script>
-<script src="docx.js?v=8"></script>
-<script src="cases.js?v=8"></script>
-<script src="legal.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="data.js?v=9"></script>
+<script src="docx.js?v=9"></script>
+<script src="cases.js?v=9"></script>
+<script src="legal.js?v=9"></script>
+<script src="assistant.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

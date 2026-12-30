@@ -135,3 +135,21 @@ details.panel{margin:0 0 14px}
   #printArea h1,#printArea h2,#printArea h3{break-after:avoid}
   #printArea sup{color:#000}
 }
+
+/* Assistant: attachments, microphone and the voice conversation */
+.attach-wrap{margin:0 0 10px}
+.attach-wrap .row{margin:0 0 6px}
+.attached{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.attached li{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:20px;padding:3px 6px 3px 10px;font-size:13px;background:#fff;overflow-wrap:anywhere}
+.attached button{background:none;border:0;cursor:pointer;color:var(--red);font:inherit}
+.composer .mic{flex:none;padding:9px 10px}
+.composer .mic.on{background:var(--red);border-color:var(--red);color:#fff}
+.voice:not([hidden]){position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;text-align:center}
+.voice .orb{width:168px;height:168px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#5b8def,var(--navy));box-shadow:0 0 0 0 #1d4ed866}
+.voice[data-state=listening] .orb{animation:breathe 1.4s ease-in-out infinite}
+.voice[data-state=speaking] .orb{animation:breathe .9s ease-in-out infinite}
+.voice[data-state=thinking] .orb{opacity:.6}
+.voice-reply{max-width:560px;max-height:30vh;overflow:auto;margin:0}
+body.voice-open .topbar,body.voice-open main{visibility:hidden}
+@keyframes breathe{50%{box-shadow:0 0 0 18px #1d4ed82e}}
+@media(prefers-reduced-motion:reduce){.voice .orb{animation:none!important}}

@@ -523,7 +523,6 @@ function openVoice() {
   $("voiceMute").textContent = "Mute";
   $("voiceHeard").textContent = $("voiceReply").textContent = "";
   $("voicePanel").hidden = false;
-  document.body.classList.add("voice-open");
   voiceState("idle", "");
   $("voiceOrb").focus();
   voiceListen();
@@ -537,7 +536,8 @@ function closeVoice() {
   if (chatAbort) chatAbort.abort();
   stopSpeaking();
   $("voicePanel").hidden = true;
-  document.body.classList.remove("voice-open");
+  $("voiceSettings").hidden = true;
+  $("voiceGear").setAttribute("aria-expanded", "false");
 }
 
 function setupAssistant() {
@@ -550,14 +550,20 @@ function setupAssistant() {
   const s = voiceSettings();
   $("vGender").value = s.gender;
   $("vSpeed").value = String(s.speed);
-  $("vNatural").value = s.natural ? "natural" : "device";
   $("vLang").value = speechLang();
   const changed = () => {
-    saveVoiceSettings({ gender: $("vGender").value, speed: Number($("vSpeed").value), natural: $("vNatural").value === "natural" });
+    saveVoiceSettings({ gender: $("vGender").value, speed: Number($("vSpeed").value), natural: true });
     naturalOffUntil = 0;
     try { localStorage.setItem("nyayaai_speak_in", $("vLang").value); } catch {}
   };
-  for (const id of ["vGender", "vSpeed", "vNatural", "vLang"]) $(id).addEventListener("change", changed);
+  for (const id of ["vGender", "vSpeed", "vLang"]) $(id).addEventListener("change", changed);
+  $("voiceGear").addEventListener("click", () => {
+    const open = $("voiceSettings").hidden;
+    $("voiceSettings").hidden = !open;
+    $("voiceGear").setAttribute("aria-expanded", String(open));
+  });
+  // Leaving the app or locking the screen ends the conversation, so nothing keeps talking or listening in the background.
+  document.addEventListener("visibilitychange", () => { if (document.hidden) closeVoice(); });
   $("chatInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey && matchMedia("(pointer: fine)").matches) { e.preventDefault(); if (!chatAbort) sendChat(e); }
   });

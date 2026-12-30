@@ -57,16 +57,18 @@ function attachBox(box) {
   const items = [];
   let waiting = 0;
   const input = el("input", { type: "file", accept: ".pdf,.jpg,.jpeg,.png,.webp,.txt,.docx", multiple: "", hidden: "" });
+  const camera = el("input", { type: "file", accept: "image/*", capture: "environment", hidden: "" });
   const button = el("button", { class: "btn light", type: "button", onclick: () => input.click() }, "📎 Upload file");
+  const photo = el("button", { class: "btn light", type: "button", onclick: () => camera.click() }, "📷 Photo");
   const chips = el("ul", { class: "attached" });
   const status = el("p", { class: "status", role: "status" });
   box.classList.add("attach");
-  box.replaceChildren(el("div", { class: "row" }, button, input), chips, status);
+  box.replaceChildren(el("div", { class: "row" }, button, photo, input, camera), chips, status);
   const draw = () => chips.replaceChildren(...items.map((item, i) => el("li", {}, el("span", {}, item.name),
     el("button", { type: "button", "aria-label": "Remove " + item.name, onclick: () => { items.splice(i, 1); draw(); } }, "✕"))));
-  input.addEventListener("change", async () => {
-    const chosen = [...input.files];
-    input.value = "";
+  const pick = async (picker) => {
+    const chosen = [...picker.files];
+    picker.value = "";
     status.className = "status";
     for (const file of chosen) {
       try {
@@ -91,7 +93,9 @@ function attachBox(box) {
         status.textContent = e.message;
       }
     }
-  });
+  };
+  input.addEventListener("change", () => pick(input));
+  camera.addEventListener("change", () => pick(camera));
   return {
     busy: () => waiting > 0,
     names: () => items.map((i) => i.name),
@@ -377,12 +381,12 @@ async function chatTurn(prompt, { spoken = false } = {}) {
   $("messages").append(question, waiting);
   $("messages").scrollTop = $("messages").scrollHeight;
   try {
-    const web = !spoken && features.webSearch && $("chatWeb").checked;
+    const web = false;
     const how = spoken
       ? "This is a spoken conversation: reply the way a person talks, in two to five short sentences unless more is asked for, with no headings, lists, tables or symbols. Name a section or case only if you are sure of it, and say it should be checked."
       : `If this is a legal question, give the direct answer first, then the legal basis with Act and section, the exceptions and what should be checked. Otherwise just answer naturally. ${CASE_LINE}`;
     const attached = chatFiles.text();
-    const data = await askAIData("Assistant", `${attached ? attached + "\n\n" : ""}${prompt}\n\n(${how})`, { context, quality: spoken ? undefined : "high", web, files: chatFiles.files(), signal: controller.signal });
+    const data = await askAIData("Assistant", `${attached ? attached + "\n\n" : ""}${prompt}\n\n(${how})`, { context, web, files: chatFiles.files(), signal: controller.signal });
     if (run !== chatRun) return "";
     const cases = new Map();
     let answer = takeCases(data.answer, cases);
@@ -542,7 +546,6 @@ function closeVoice() {
 
 function setupAssistant() {
   chatFiles = attachBox($("chatAttach"));
-  dictate($("chatMic"), $("chatInput"));
   $("voiceStart").addEventListener("click", openVoice);
   $("voiceOrb").addEventListener("click", voiceTap);
   $("voiceMute").addEventListener("click", toggleMute);

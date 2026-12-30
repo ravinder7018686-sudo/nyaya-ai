@@ -57,23 +57,6 @@
       <button class="btn" id="sendChat" type="submit">Send</button>
     </form>
   </div>
-  <details class="panel"><summary>Voice settings</summary>
-    <div class="cols">
-      <label>Voice<select id="vGender"><option value="female">Female</option><option value="male">Male</option></select></label>
-      <label>Speaking speed<select id="vSpeed"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.2">Faster</option></select></label>
-      <label>Voice quality<select id="vNatural"><option value="natural">Natural (needs internet)</option><option value="device">This device's voice</option></select></label>
-      <label>I speak<select id="vLang"><option value="hi-IN">Hindi or Hinglish</option><option value="en-IN">English (India)</option></select></label>
-    </div>
-    <p class="hint">Hindi and Hinglish speech work best with the Hindi setting. A voice choice may not be exact on every device.</p>
-  </details>
-  <div class="voice" id="voicePanel" data-state="idle" hidden role="dialog" aria-modal="true" aria-label="Voice conversation">
-    <p class="status" id="voiceState"></p>
-    <button class="orb" id="voiceOrb" type="button" aria-label="Start, send or interrupt"></button>
-    <p class="hint" id="voiceHeard"></p>
-    <p class="voice-reply" id="voiceReply"></p>
-    <p class="status" id="voiceNote" role="status"></p>
-    <div class="row"><button class="btn light" id="voiceMute" type="button" aria-pressed="false">Mute</button><button class="btn danger" id="voiceEnd" type="button">End</button></div>
-  </div>
 </section>
 
 <section class="page" id="page-research" hidden>
@@ -302,6 +285,20 @@
 </section>
 
 </main>
+<div class="voice" id="voicePanel" data-state="idle" hidden role="dialog" aria-modal="true" aria-label="Voice conversation">
+  <button class="gear" id="voiceGear" type="button" aria-label="Voice settings" aria-expanded="false" aria-controls="voiceSettings">&#9881;</button>
+  <div class="vset" id="voiceSettings" hidden>
+    <label>Voice<select id="vGender"><option value="female">Female</option><option value="male">Male</option></select></label>
+    <label>Speed<select id="vSpeed"><option value="0.85">Slow</option><option value="1">Normal</option><option value="1.2">Fast</option></select></label>
+    <label>Language<select id="vLang"><option value="hi-IN">Hindi / Hinglish</option><option value="en-IN">English</option></select></label>
+  </div>
+  <p class="status" id="voiceState"></p>
+  <button class="orb" id="voiceOrb" type="button" aria-label="Start, send or interrupt"></button>
+  <p class="hint" id="voiceHeard"></p>
+  <p class="voice-reply" id="voiceReply"></p>
+  <p class="status" id="voiceNote" role="status"></p>
+  <div class="row"><button class="btn light" id="voiceMute" type="button" aria-pressed="false">Mute</button><button class="btn danger" id="voiceEnd" type="button">End</button></div>
+</div>
 <div id="printArea" class="prose"></div>
 <noscript>NyayaAI needs JavaScript.</noscript>
 <script src="data.js?v=9"></script>

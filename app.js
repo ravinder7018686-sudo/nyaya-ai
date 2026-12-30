@@ -205,7 +205,6 @@ async function checkHealth() {
   } catch {
     features = {};
   }
-  $("chatWebWrap").hidden = !features.webSearch;
   $("webNote").textContent = features.webSearch
     ? "A final step searches the web for the latest position and lists the pages it used."
     : "Answers are written by AI and are not verified. Cases named are checked against the Supreme Court record; read the judgment before relying on any of them.";
